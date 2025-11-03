@@ -9,7 +9,8 @@ https://openjfx.io/openjfx-docs/#install-javafx
 
 
 
-compilation : 
-javac --module-path "$env:PATH_TO_FX" --add-modules javafx.controls,javafx.fxml file.java
-execution : 
-java --module-path "$env:PATH_TO_FX" --add-modules javafx.controls,javafx.fxml file
+# Compilation
+javac --module-path "$env:PATH_TO_FX" --add-modules javafx.controls HelloFX.java
+
+# Exécution
+java --module-path "$env:PATH_TO_FX" --add-modules javafx.controls HelloFX
