@@ -2,34 +2,19 @@ package io.github.epitale.screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
-import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.scenes.scene2d.Actor;
-import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.Image;
-import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import io.github.epitale.Main;
+import io.github.epitale.screens.menu.MenuAssets;
+import io.github.epitale.screens.menu.MenuUI;
 
-/**
- * Écran du menu principal style Undertale
- * - Fond noir
- * - 3 boutons avec effet d'agrandissement au survol
- * - Musique de fond
- */
 public class MenuScreen implements Screen {
 
     private final Main game;
     private Stage stage;
-    private Music menuMusic;
-
-    private Texture logoTexture;
-    private Texture buttonNewGameTexture;
-    private Texture buttonLoadGameTexture;
-    private Texture buttonQuitTexture;
+    private MenuAssets assets;
+    private MenuUI ui;
 
     public MenuScreen(Main game) {
         this.game = game;
@@ -40,103 +25,33 @@ public class MenuScreen implements Screen {
         stage = new Stage(new ScreenViewport());
         Gdx.input.setInputProcessor(stage);
 
-        loadAssets();
+        assets = new MenuAssets();
+        assets.load();
 
-        createUI();
+        ui = new MenuUI(stage, assets);
+        ui.build(this::startNewGame, this::loadGame, this::openOptions, this::quitGame);  // Modifié
 
-        menuMusic.setLooping(true);
-        menuMusic.setVolume(0.5f);
-        menuMusic.play();
-    }
-
-    private void loadAssets() {
-        logoTexture = new Texture(Gdx.files.internal("images/logo_epitale.png"));
-        buttonNewGameTexture = new Texture(Gdx.files.internal("images/button_newgame.png"));
-        buttonLoadGameTexture = new Texture(Gdx.files.internal("images/button_continue.png"));
-        buttonQuitTexture = new Texture(Gdx.files.internal("images/button_quit.png"));
-        menuMusic = Gdx.audio.newMusic(Gdx.files.internal("sounds/menu_music.mp3"));
-    }
-
-    /**
-     * Crée tous les éléments du menu
-     */
-    private void createUI() {
-        Table mainTable = new Table();
-        mainTable.setFillParent(true);
-
-        Image logo = new Image(logoTexture);
-        mainTable.add(logo)
-            .size(1224, 400)
-            .padBottom(80);
-        mainTable.row();
-
-        Image newGameButton = createHoverButton(
-            buttonNewGameTexture,
-            () -> startNewGame()
-        );
-        mainTable.add(newGameButton)
-            .size(380, 180)
-            .padBottom(25);
-        mainTable.row();
-
-        Image loadGameButton = createHoverButton(
-            buttonLoadGameTexture,
-            () -> loadGame()
-        );
-        mainTable.add(loadGameButton)
-            .size(380, 110)
-            .padBottom(25);
-        mainTable.row();
-
-        Image quitButton = createHoverButton(
-            buttonQuitTexture,
-            () -> quitGame()
-        );
-        mainTable.add(quitButton)
-            .size(380, 110);
-
-        stage.addActor(mainTable);
-    }
-
-    /**
-     * Bouton avec effet d'agrandissement au survol
-     */
-    private Image createHoverButton(Texture texture, Runnable onClick) {
-        Image button = new Image(texture);
-
-        button.addListener(new ClickListener() {
-            @Override
-            public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
-                button.setScale(1.05f);
-            }
-
-            @Override
-            public void exit(InputEvent event, float x, float y, int pointer, Actor toActor) {
-                button.setScale(1.0f);
-            }
-
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                onClick.run();
-            }
-        });
-
-        return button;
+        assets.playMusic();
     }
 
     private void startNewGame() {
-        System.out.println("🎮 Nouvelle partie lancée !");
-        menuMusic.stop();
+        assets.stopMusic();
         game.setScreen(new GameScreen(game));
         dispose();
     }
 
     private void loadGame() {
-        System.out.println("💾 Chargement d'une partie (à implémenter)");
+        System.out.println("💾 Chargement d'une partie");
+    }
+
+    // NOUVELLE MÉTHODE
+    private void openOptions() {
+        assets.stopMusic();
+        game.setScreen(new OptionsScreen(game));
+        dispose();
     }
 
     private void quitGame() {
-        System.out.println("👋 Fermeture du jeu...");
         Gdx.app.exit();
     }
 
@@ -144,7 +59,6 @@ public class MenuScreen implements Screen {
     public void render(float delta) {
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-
         stage.act(delta);
         stage.draw();
     }
@@ -152,6 +66,8 @@ public class MenuScreen implements Screen {
     @Override
     public void resize(int width, int height) {
         stage.getViewport().update(width, height, true);
+        stage.clear();
+        ui.build(this::startNewGame, this::loadGame, this::openOptions, this::quitGame);  // Modifié
     }
 
     @Override
@@ -161,15 +77,13 @@ public class MenuScreen implements Screen {
     public void resume() {}
 
     @Override
-    public void hide() {}
+    public void hide() {
+        assets.stopMusic();
+    }
 
     @Override
     public void dispose() {
         stage.dispose();
-        menuMusic.dispose();
-        logoTexture.dispose();
-        buttonNewGameTexture.dispose();
-        buttonLoadGameTexture.dispose();
-        buttonQuitTexture.dispose();
+        assets.dispose();
     }
 }
