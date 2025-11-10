@@ -1,0 +1,42 @@
+package io.github.epitale.screens.menu;
+
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+
+public class HoverButton {
+
+    private final Image image;
+    private static final float HOVER_SCALE = 1.05f;
+    private static final float NORMAL_SCALE = 1.0f;
+
+    public HoverButton(Texture texture, Runnable onClick) {
+        this.image = new Image(texture);
+        setupListeners(onClick);
+    }
+
+    private void setupListeners(Runnable onClick) {
+        image.addListener(new ClickListener() {
+            @Override
+            public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
+                image.setScale(HOVER_SCALE);
+            }
+
+            @Override
+            public void exit(InputEvent event, float x, float y, int pointer, Actor toActor) {
+                image.setScale(NORMAL_SCALE);
+            }
+
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                onClick.run();
+            }
+        });
+    }
+
+    public Image getImage() {
+        return image;
+    }
+}

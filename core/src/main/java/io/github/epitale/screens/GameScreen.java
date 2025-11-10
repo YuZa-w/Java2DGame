@@ -30,9 +30,9 @@ public class GameScreen implements Screen {
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
         game.batch.begin();
-        font.draw(game.batch, "Écran de jeu (placeholder)", 100, 300);
+        font.draw(game.batch, "Écran de jeu", 100, 300);
         font.draw(game.batch, "La map Tiled sera ajoutée ici", 100, 250);
-        font.draw(game.batch, "Appuie sur ÉCHAP pour revenir au menu (à implémenter)", 100, 200);
+        font.draw(game.batch, "Appuie sur ÉCHAP pour revenir au menu", 100, 200);
         game.batch.end();
     }
 
