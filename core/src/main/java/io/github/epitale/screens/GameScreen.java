@@ -7,13 +7,12 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import io.github.epitale.Main;
 
 /**
- * Écran de jeu (placeholder pour l'instant)
- * Tu ajouteras la map Tiled ici plus tard
+ * Écran de jeu
  */
 public class GameScreen implements Screen {
 
     private final Main game;
-    private BitmapFont font; // Pour afficher du texte
+    private BitmapFont font;
 
     public GameScreen(Main game) {
         this.game = game;
@@ -21,17 +20,15 @@ public class GameScreen implements Screen {
 
     @Override
     public void show() {
-        font = new BitmapFont(); // Police par défaut
-        font.getData().setScale(2); // Taille x2
+        font = new BitmapFont();
+        font.getData().setScale(2);
     }
 
     @Override
     public void render(float delta) {
-        // Fond blanc pour différencier du menu
         Gdx.gl.glClearColor(1, 1, 1, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-        // Afficher un texte temporaire
         game.batch.begin();
         font.draw(game.batch, "Écran de jeu (placeholder)", 100, 300);
         font.draw(game.batch, "La map Tiled sera ajoutée ici", 100, 250);

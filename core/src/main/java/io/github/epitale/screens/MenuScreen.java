@@ -65,28 +65,35 @@ public class MenuScreen implements Screen {
         mainTable.setFillParent(true);
 
         Image logo = new Image(logoTexture);
-        mainTable.add(logo).padBottom(80);
+        mainTable.add(logo)
+            .size(1224, 400)
+            .padBottom(80);
         mainTable.row();
 
         Image newGameButton = createHoverButton(
             buttonNewGameTexture,
             () -> startNewGame()
         );
-        mainTable.add(newGameButton).size(300, 60).padBottom(30);
+        mainTable.add(newGameButton)
+            .size(380, 180)
+            .padBottom(25);
         mainTable.row();
 
         Image loadGameButton = createHoverButton(
             buttonLoadGameTexture,
             () -> loadGame()
         );
-        mainTable.add(loadGameButton).size(300, 60).padBottom(30);
+        mainTable.add(loadGameButton)
+            .size(380, 110)
+            .padBottom(25);
         mainTable.row();
 
         Image quitButton = createHoverButton(
             buttonQuitTexture,
             () -> quitGame()
         );
-        mainTable.add(quitButton).size(300, 60);
+        mainTable.add(quitButton)
+            .size(380, 110);
 
         stage.addActor(mainTable);
     }
@@ -100,7 +107,7 @@ public class MenuScreen implements Screen {
         button.addListener(new ClickListener() {
             @Override
             public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
-                button.setScale(1.1f);
+                button.setScale(1.05f);
             }
 
             @Override
