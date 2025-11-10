@@ -51,10 +51,10 @@ public class MenuScreen implements Screen {
 
     private void loadAssets() {
         logoTexture = new Texture(Gdx.files.internal("images/logo_epitale.png"));
-        buttonNewGameTexture = new Texture(Gdx.files.internal("images/button_newgame.png"));
-        buttonLoadGameTexture = new Texture(Gdx.files.internal("images/button_continue.png"));
-        buttonQuitTexture = new Texture(Gdx.files.internal("images/button_quit.png"));
-        menuMusic = Gdx.audio.newMusic(Gdx.files.internal("sounds/menu_music.mp3"));
+        buttonNewGameTexture = new Texture(Gdx.files.internal("images/bouton_nouvelle_partie.png"));
+        buttonLoadGameTexture = new Texture(Gdx.files.internal("images/bouton_continuer.png"));
+        buttonQuitTexture = new Texture(Gdx.files.internal("images/bouton_quitter.png"));
+        menuMusic = Gdx.audio.newMusic(Gdx.files.internal("sounds/menu_theme.mp3"));
     }
 
     /**
