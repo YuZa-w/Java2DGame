@@ -25,6 +25,22 @@ public class MenuScreen implements Screen {
         stage = new Stage(new ScreenViewport());
         Gdx.input.setInputProcessor(stage);
 
+        loadAssets();
+
+        createUI();
+
+        menuMusic.setLooping(true);
+        menuMusic.setVolume(0.5f);
+        menuMusic.play();
+    }
+
+    private void loadAssets() {
+        logoTexture = new Texture(Gdx.files.internal("images/logo_epitale.png"));
+        buttonNewGameTexture = new Texture(Gdx.files.internal("images/bouton_nouvelle_partie.png"));
+        buttonLoadGameTexture = new Texture(Gdx.files.internal("images/bouton_continuer.png"));
+        buttonQuitTexture = new Texture(Gdx.files.internal("images/bouton_quitter.png"));
+        menuMusic = Gdx.audio.newMusic(Gdx.files.internal("sounds/menu_theme.mp3"));
+    }
         assets = new MenuAssets();
         assets.load();
 
