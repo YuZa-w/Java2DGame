@@ -8,6 +8,7 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import io.github.epitale.Main;
 import io.github.epitale.screens.menu.MenuAssets;
 import io.github.epitale.screens.menu.MenuUI;
+import io.github.epitale.screens.options.NouvellePartieEcran;
 
 public class MenuScreen implements Screen {
 
@@ -35,7 +36,7 @@ public class MenuScreen implements Screen {
 
     private void startNewGame() {
         assets.stopMusic();
-        game.setScreen(new GameScreen(game));
+        game.setScreen(new NouvellePartieEcran(game));
         dispose();
     }
 
