@@ -64,7 +64,7 @@ public class ResolutionSection {
         TextButton.TextButtonStyle style = new TextButton.TextButtonStyle();
         style.font = font;
         style.fontColor = Color.WHITE;
-        style.overFontColor = Color.YELLOW;
+        style.overFontColor = Color.RED;
         return style;
     }
 }

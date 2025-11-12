@@ -19,7 +19,6 @@ public class MenuScreen implements Screen {
     public MenuScreen(Main game) {
         this.game = game;
     }
-
     @Override
     public void show() {
         stage = new Stage(new ScreenViewport());
@@ -29,7 +28,7 @@ public class MenuScreen implements Screen {
         assets.load();
 
         ui = new MenuUI(stage, assets);
-        ui.build(this::startNewGame, this::loadGame, this::openOptions, this::quitGame);  // Modifié
+        ui.build(this::startNewGame, this::loadGame, this::openOptions, this::quitGame);
 
         assets.playMusic();
     }
@@ -40,9 +39,7 @@ public class MenuScreen implements Screen {
         dispose();
     }
 
-    private void loadGame() {
-        System.out.println("💾 Chargement d'une partie");
-    }
+    private void loadGame() {}
 
     private void openOptions() {
         assets.stopMusic();
@@ -66,7 +63,7 @@ public class MenuScreen implements Screen {
     public void resize(int width, int height) {
         stage.getViewport().update(width, height, true);
         stage.clear();
-        ui.build(this::startNewGame, this::loadGame, this::openOptions, this::quitGame);  // Modifié
+        ui.build(this::startNewGame, this::loadGame, this::openOptions, this::quitGame);
     }
 
     @Override

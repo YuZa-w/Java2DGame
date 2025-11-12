@@ -83,9 +83,9 @@ public class OptionsScreen implements Screen {
         TextButton.TextButtonStyle style = new TextButton.TextButtonStyle();
         style.font = font;
         style.fontColor = Color.WHITE;
-        style.overFontColor = Color.YELLOW;
+        style.overFontColor = Color.RED;
 
-        TextButton backBtn = new TextButton("<- Retour", style);
+        TextButton backBtn = new TextButton("RETOUR", style);
         backBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
