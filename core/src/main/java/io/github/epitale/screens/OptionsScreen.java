@@ -18,6 +18,8 @@ import io.github.epitale.Main;
 import io.github.epitale.screens.options.AudioSection;
 import io.github.epitale.screens.options.ControlsSection;
 import io.github.epitale.screens.options.ResolutionSection;
+import io.github.epitale.GameState;
+import io.github.epitale.utils.GameStateManager;
 
 public class OptionsScreen implements Screen {
 
@@ -89,7 +91,7 @@ public class OptionsScreen implements Screen {
         backBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(new MenuScreen(game));
+                GameStateManager.getInstance(game).setState(GameState.MENU);
                 dispose();
             }
         });
