@@ -9,6 +9,8 @@ import io.github.epitale.Main;
 import io.github.epitale.screens.menu.MenuAssets;
 import io.github.epitale.screens.menu.MenuUI;
 import io.github.epitale.screens.options.NouvellePartieEcran;
+import io.github.epitale.GameState;
+import io.github.epitale.utils.GameStateManager;
 
 public class MenuScreen implements Screen {
 
@@ -36,7 +38,7 @@ public class MenuScreen implements Screen {
 
     private void startNewGame() {
         assets.stopMusic();
-        game.setScreen(new NouvellePartieEcran(game));
+        GameStateManager.getInstance(game).setState(GameState.NOUVELLE_PARTIE);
         dispose();
     }
 
@@ -44,7 +46,7 @@ public class MenuScreen implements Screen {
 
     private void openOptions() {
         assets.stopMusic();
-        game.setScreen(new OptionsScreen(game));
+        GameStateManager.getInstance(game).setState(GameState.OPTIONS);
         dispose();
     }
 

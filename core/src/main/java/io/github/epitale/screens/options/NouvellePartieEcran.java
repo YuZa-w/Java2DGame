@@ -16,6 +16,8 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import io.github.epitale.Main;
 import org.w3c.dom.Text;
+import io.github.epitale.GameState;
+import io.github.epitale.utils.GameStateManager;
 
 public class NouvellePartieEcran  implements Screen {
     private final Main game;//permet de changer d'écran
@@ -42,17 +44,33 @@ public class NouvellePartieEcran  implements Screen {
         Table table = new Table();
         table.setFillParent(true);
         stage.addActor(table);//fait en sorte que ca soit interactive
+
         Label.LabelStyle labelStyle = new Label.LabelStyle(font, Color.WHITE);
         Label title = new Label("TUTO", labelStyle);
 
         TextButton.TextButtonStyle buttonStyle = new TextButton.TextButtonStyle();
         buttonStyle.font = font;
         buttonStyle.fontColor = Color.WHITE;
-        buttonStyle.overFontColor = Color.YELLOW;
+        buttonStyle.overFontColor = Color.RED;
 
         TextButton startButton = new TextButton("Commencer l'aventure", buttonStyle);
+        startButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                GameStateManager.getInstance(game).setState(GameState.EXPLORATION);
+                dispose();
+            }
+        });
 
-        TextButton backButton = new TextButton("<- Retour", buttonStyle);
+        TextButton backButton = new TextButton("RETOUR", buttonStyle);
+        backButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                GameStateManager.getInstance(game).setState(GameState.MENU);
+                dispose();
+            }
+        });
+
 
         table.add(title).padBottom(80);
         table.row();
