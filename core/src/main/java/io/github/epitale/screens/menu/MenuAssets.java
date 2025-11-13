@@ -3,6 +3,8 @@ package io.github.epitale.screens.menu;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Animation;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import io.github.epitale.utils.SettingsManager;
 
 public class MenuAssets {
@@ -15,6 +17,12 @@ public class MenuAssets {
     private Music menuMusic;
     private final SettingsManager settings;
 
+    private Texture character1Sheet;
+    private Texture character2Sheet;
+    private Animation<TextureRegion> character1Animation;
+    private Animation<TextureRegion> character2Animation;
+    private float stateTime;
+
     public MenuAssets() {
         this.settings = SettingsManager.getInstance();
     }
@@ -25,7 +33,45 @@ public class MenuAssets {
         buttonLoadGameTexture = new Texture(Gdx.files.internal("images/button_continue.png"));
         buttonOptionsTexture = new Texture(Gdx.files.internal("images/button_options.png"));
         buttonQuitTexture = new Texture(Gdx.files.internal("images/button_quit.png"));
-        menuMusic = Gdx.audio.newMusic(Gdx.files.internal("sounds/menu_theme.ogg"));
+        menuMusic = Gdx.audio.newMusic(Gdx.files.internal("sounds/menu_theme-V2.wav"));
+
+        // Chargement des sprites des personnages
+        character1Sheet = new Texture(Gdx.files.internal("images/.png"));
+        character2Sheet = new Texture(Gdx.files.internal("images/.png"));
+
+        character1Sheet.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
+        character2Sheet.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
+
+        // Suppose qu'il y a 4 frames horizontalement
+        TextureRegion[][] tmp1 = TextureRegion.split(
+            character1Sheet,
+            character1Sheet.getWidth() / 4,
+            character1Sheet.getHeight()
+        );
+
+        TextureRegion[][] tmp2 = TextureRegion.split(
+            character2Sheet,
+            character2Sheet.getWidth() / 4,
+            character2Sheet.getHeight()
+        );
+
+        // Animation à 4 frames
+        character1Animation = new Animation<>(0.25f, tmp1[0]);
+        character2Animation = new Animation<>(0.25f, tmp2[0]);
+
+        stateTime = 0f;
+    }
+
+    public void update(float delta) {
+        stateTime += delta;
+    }
+
+    public TextureRegion getCharacter1Frame() {
+        return character1Animation.getKeyFrame(stateTime, true);
+    }
+
+    public TextureRegion getCharacter2Frame() {
+        return character2Animation.getKeyFrame(stateTime, true);
     }
 
     public void playMusic() {
@@ -51,5 +97,7 @@ public class MenuAssets {
         buttonOptionsTexture.dispose();
         buttonQuitTexture.dispose();
         menuMusic.dispose();
+        character1Sheet.dispose();
+        character2Sheet.dispose();
     }
 }
