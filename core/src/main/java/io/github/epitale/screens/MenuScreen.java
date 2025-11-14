@@ -3,6 +3,8 @@ package io.github.epitale.screens;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import io.github.epitale.Main;
@@ -18,10 +20,12 @@ public class MenuScreen implements Screen {
     private Stage stage;
     private MenuAssets assets;
     private MenuUI ui;
+    private SpriteBatch batch;
 
     public MenuScreen(Main game) {
         this.game = game;
     }
+
     @Override
     public void show() {
         stage = new Stage(new ScreenViewport());
@@ -29,11 +33,12 @@ public class MenuScreen implements Screen {
 
         assets = new MenuAssets();
         assets.load();
+        assets.playMusic();
 
         ui = new MenuUI(stage, assets);
         ui.build(this::startNewGame, this::loadGame, this::openOptions, this::quitGame);
 
-        assets.playMusic();
+        batch = new SpriteBatch();
     }
 
     private void startNewGame() {
@@ -42,7 +47,9 @@ public class MenuScreen implements Screen {
         dispose();
     }
 
-    private void loadGame() {}
+    private void loadGame() {
+        // TODO: chargement des sauvegardes
+    }
 
     private void openOptions() {
         assets.stopMusic();
@@ -58,6 +65,17 @@ public class MenuScreen implements Screen {
     public void render(float delta) {
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+
+        assets.update(delta);
+
+        TextureRegion frame1 = assets.getCharacter1Frame();
+        TextureRegion frame2 = assets.getCharacter2Frame();
+
+        batch.begin();
+        batch.draw(frame1, 100, 80, 128, 128);  // gauche
+        batch.draw(frame2, 600, 80, 128, 128);  // droite
+        batch.end();
+
         stage.act(delta);
         stage.draw();
     }
@@ -69,11 +87,8 @@ public class MenuScreen implements Screen {
         ui.build(this::startNewGame, this::loadGame, this::openOptions, this::quitGame);
     }
 
-    @Override
-    public void pause() {}
-
-    @Override
-    public void resume() {}
+    @Override public void pause() {}
+    @Override public void resume() {}
 
     @Override
     public void hide() {
@@ -83,6 +98,7 @@ public class MenuScreen implements Screen {
     @Override
     public void dispose() {
         stage.dispose();
+        batch.dispose();
         assets.dispose();
     }
 }

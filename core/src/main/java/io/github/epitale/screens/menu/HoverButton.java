@@ -1,5 +1,6 @@
 package io.github.epitale.screens.menu;
 
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
@@ -12,8 +13,13 @@ public class HoverButton {
     private static final float HOVER_SCALE = 1.05f;
     private static final float NORMAL_SCALE = 1.0f;
 
+    // 🎨 Couleurs utilisées
+    private static final Color NORMAL_COLOR = Color.WHITE;
+    private static final Color HOVER_COLOR = Color.YELLOW; // devient jaune au hover
+
     public HoverButton(Texture texture, Runnable onClick) {
         this.image = new Image(texture);
+        image.setColor(NORMAL_COLOR);
         setupListeners(onClick);
     }
 
@@ -22,11 +28,13 @@ public class HoverButton {
             @Override
             public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
                 image.setScale(HOVER_SCALE);
+                image.setColor(HOVER_COLOR);
             }
 
             @Override
             public void exit(InputEvent event, float x, float y, int pointer, Actor toActor) {
                 image.setScale(NORMAL_SCALE);
+                image.setColor(NORMAL_COLOR);
             }
 
             @Override
