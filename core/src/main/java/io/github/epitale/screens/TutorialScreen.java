@@ -11,6 +11,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import io.github.epitale.Main;
+import io.github.epitale.screens.options.NouvellePartieEcran;
 
 public class TutorialScreen implements Screen {
 
@@ -18,12 +19,13 @@ public class TutorialScreen implements Screen {
     private Stage stage;
     private Label dialogueLabel;
     private String fullText;
-    private int currentIndex;
+    private int currentIndex = 0;
     private float timer = 0f;
-    private final float charSpeed = 0.05f;
-    private Texture character;
-    private final BitmapFont font = new BitmapFont();
+
     private Texture background;
+    private Texture character;
+    private BitmapFont font;
+
     private OrthographicCamera camera;
 
     public TutorialScreen(Main game) {
@@ -35,57 +37,41 @@ public class TutorialScreen implements Screen {
         stage = new Stage(new ScreenViewport());
         Gdx.input.setInputProcessor(stage);
 
-        background = new Texture(Gdx.files.internal("images/spawnflou.png"));
+        background = new Texture(Gdx.files.internal("images/Spawn.png"));
         character = new Texture(Gdx.files.internal("images/dasel.png"));
 
-        float screenWidth = Gdx.graphics.getWidth();
-        float screenHeight = Gdx.graphics.getHeight();
-        float mapWidth = background.getWidth();
-        float mapHeight = background.getHeight();
+        font = new BitmapFont();
+        font.getData().setScale(2f);
 
-        float scaleX = screenWidth / mapWidth;
-        float scaleY = screenHeight / mapHeight;
-        float zoom = Math.max(scaleX, scaleY);
+        fullText = "Je… je viens de voir Valentine se faire attraper. ...";
 
         camera = new OrthographicCamera();
-        camera.setToOrtho(false, screenWidth / zoom, screenHeight / zoom);
-        camera.position.set(mapWidth / 2f, mapHeight / 2f, 0);
+        camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         camera.update();
-
-
-        font.getData().setScale(2);
-        fullText = "Je… je viens de voir Valentine se faire attraper. Ça s’est passé tellement vite… J’ai rien pu faire. On était juste en train de parler, et d’un coup, l’ombre derrière elle s’est mise à bouger. Il l’a tirée vers lui, et avant que je comprenne ce qui se passait, il l’emmenait déjà vers le sous-sol. Aide-moi… je t’en supplie.";
 
         Label.LabelStyle style = new Label.LabelStyle(font, null);
         dialogueLabel = new Label("", style);
 
-
         Table table = new Table();
         table.setFillParent(true);
-        table.bottom().pad(30);
+        table.bottom().padBottom(30);
         table.add(dialogueLabel).width(800);
         stage.addActor(table);
     }
 
     @Override
     public void render(float delta) {
+        final float charSpeed = 0.05f;
+
+        Gdx.gl.glClearColor(0, 0, 0, 1);
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
         camera.update();
         game.batch.setProjectionMatrix(camera.combined);
 
-        Gdx.gl.glClearColor(0f, 0f, 0f, 1);
-        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-
         game.batch.begin();
-
-        game.batch.draw(background, 0, 0, background.getWidth(), background.getHeight());
-
-        game.batch.draw(character,
-            50,                      // X
-            100,                     // Y
-            character.getWidth() * 2f,
-            character.getHeight() * 2f
-        );
+        game.batch.draw(background, 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        game.batch.draw(character, 50, 100, character.getWidth() * 2f, character.getHeight() * 2f);
         game.batch.end();
 
         timer += delta;
@@ -97,11 +83,17 @@ public class TutorialScreen implements Screen {
 
         stage.act(delta);
         stage.draw();
+
+        if (currentIndex >= fullText.length() && Gdx.input.justTouched()) {
+            game.setScreen(new NouvellePartieEcran(game));
+            dispose();
+        }
     }
 
     @Override
     public void resize(int width, int height) {
         stage.getViewport().update(width, height, true);
+        camera.setToOrtho(false, width, height);
     }
 
     @Override
@@ -113,8 +105,8 @@ public class TutorialScreen implements Screen {
     @Override
     public void dispose() {
         stage.dispose();
+        font.dispose();
         background.dispose();
         character.dispose();
-        font.dispose();
     }
 }
