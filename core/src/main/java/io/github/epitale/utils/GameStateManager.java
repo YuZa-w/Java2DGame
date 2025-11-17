@@ -9,7 +9,7 @@ import io.github.epitale.screens.OptionsScreen;
 import io.github.epitale.screens.options.NouvellePartieEcran;
 
 /**
- * Gestionnaire simple pour changer d'écran.
+ * Gestionnaire pour changer d'écran
  */
 public class GameStateManager {
 
@@ -22,6 +22,13 @@ public class GameStateManager {
         this.currentState = GameState.MENU;
     }
 
+    /**
+     * Récupère l'instance unique du manager
+     * Si elle n'existe pas, on la crée
+     *
+     * @param game Jeu Principal
+     * @return l'instance du GameStateManager
+     */
     public static GameStateManager getInstance(Main game) {
         if (instance == null) {
             instance = new GameStateManager(game);
@@ -66,7 +73,7 @@ public class GameStateManager {
     }
 
     /**
-     * Récupère l'état actuel.
+     * @return l'état actuel du jeu
      */
     public GameState getCurrentState() {
         return currentState;

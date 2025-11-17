@@ -24,10 +24,19 @@ public class NouvellePartieEcran  implements Screen {
     private Stage stage;// gere l interface, il contient les boutons, labels et tout
     private BitmapFont font;//police d'écriture
 
+    /**
+     * Écran de création de nouvelle partie
+     *
+     * @param game
+     */
     public NouvellePartieEcran(Main game) {//en gros on dit qu on va passer le jeu dans l ecran
         this.game = game;
     }
 
+    /**
+     * Appeler quand on arrive sur cet écran
+     * On crée l'interface avec les boutons
+     */
     @Override
     public void show(){
         stage = new Stage(new ScreenViewport());//on fait en sorte que la fenetre soit adapte a l ecran
@@ -40,6 +49,9 @@ public class NouvellePartieEcran  implements Screen {
         createUI();
     }
 
+    /**
+     * Crée l'interface : titre + 2 boutons
+     */
     private void createUI() {
         Table table = new Table();
         table.setFillParent(true);

@@ -9,7 +9,7 @@ import io.github.epitale.Main;
 import io.github.epitale.utils.GameStateManager;
 
 /**
- * Écran de jeu
+ * Écran de jeu principal
  */
 public class GameScreen implements Screen {
 
@@ -20,12 +20,21 @@ public class GameScreen implements Screen {
         this.game = game;
     }
 
+    /**
+     * Appeler quand on arrive sur cet écran
+     */
     @Override
     public void show() {
         font = new BitmapFont();
         font.getData().setScale(2);
     }
 
+    /**
+     * Appeler à chaque frame
+     * On vérifie si le joueur appuie sur ECHAP pour retourner au menu
+     *
+     * @param delta
+     */
     @Override
     public void render(float delta) {
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
