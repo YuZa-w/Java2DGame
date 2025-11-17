@@ -12,6 +12,9 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import io.github.epitale.Main;
+import org.w3c.dom.Text;
+import io.github.epitale.GameState;
+import io.github.epitale.utils.GameStateManager;
 
 public class NouvellePartieEcran implements Screen {
 
@@ -20,10 +23,19 @@ public class NouvellePartieEcran implements Screen {
     private BitmapFont font;
     private Texture backgroundTexture;
 
-    public NouvellePartieEcran(Main game) {
+    /**
+     * Écran de création de nouvelle partie
+     *
+     * @param game
+     */
+    public NouvellePartieEcran(Main game) {//en gros on dit qu on va passer le jeu dans l ecran
         this.game = game;
     }
 
+    /**
+     * Appeler quand on arrive sur cet écran
+     * On crée l'interface avec les boutons
+     */
     @Override
     public void show() {
         stage = new Stage(new ScreenViewport());
@@ -38,6 +50,9 @@ public class NouvellePartieEcran implements Screen {
         createUI();
     }
 
+    /**
+     * Crée l'interface : titre + 2 boutons
+     */
     private void createUI() {
         Table table = new Table();
         table.setFillParent(true);
@@ -49,9 +64,26 @@ public class NouvellePartieEcran implements Screen {
         TextButton.TextButtonStyle buttonStyle = new TextButton.TextButtonStyle();
         buttonStyle.font = font;
         buttonStyle.fontColor = Color.WHITE;
-        buttonStyle.overFontColor = Color.YELLOW;
+        buttonStyle.overFontColor = Color.RED;
 
-        TextButton backButton = new TextButton("<- Retour", buttonStyle);
+        TextButton startButton = new TextButton("Commencer l'aventure", buttonStyle);
+        startButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                GameStateManager.getInstance(game).setState(GameState.EXPLORATION);
+                dispose();
+            }
+        });
+
+        TextButton backButton = new TextButton("RETOUR", buttonStyle);
+        backButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                GameStateManager.getInstance(game).setState(GameState.MENU);
+                dispose();
+            }
+        });
+
 
         table.add(title).padBottom(80);
         table.row();
