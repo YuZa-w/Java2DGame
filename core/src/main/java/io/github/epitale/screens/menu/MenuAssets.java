@@ -7,6 +7,9 @@ import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import io.github.epitale.utils.SettingsManager;
 
+/**
+ * Charge toutes les ressources du menu (images, musique)
+ */
 public class MenuAssets {
 
     private Texture logoTexture;
@@ -27,6 +30,9 @@ public class MenuAssets {
         this.settings = SettingsManager.getInstance();
     }
 
+    /**
+     * Charge toutes les ressources depuis le dossier assets
+     */
     public void load() {
         logoTexture = new Texture(Gdx.files.internal("images/logo_epitale.png"));
         buttonNewGameTexture = new Texture(Gdx.files.internal("images/button_newgame.png"));
@@ -74,12 +80,15 @@ public class MenuAssets {
         return character2Animation.getKeyFrame(stateTime, true);
     }
 
+    /**
+     * Lance la musique du menu en boucle
+     */
     public void playMusic() {
         menuMusic.setLooping(true);
         menuMusic.setVolume(settings.getVolume());
         menuMusic.play();
     }
-
+    
     public void stopMusic() {
         menuMusic.stop();
     }

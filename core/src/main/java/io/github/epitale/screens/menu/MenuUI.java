@@ -5,6 +5,10 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 
+/**
+ * Construit l'interface du menu principal
+ * Place le logo, les 4 boutons, et gère leur taille/position
+ */
 public class MenuUI {
 
     private final Stage stage;
@@ -15,6 +19,13 @@ public class MenuUI {
         this.assets = assets;
     }
 
+    /**
+     * Construit l'interface avec les boutons et leurs actions
+     * @param onNewGame
+     * @param onLoadGame
+     * @param onOptions
+     * @param onQuit
+     */
     public void build(Runnable onNewGame, Runnable onLoadGame, Runnable onOptions, Runnable onQuit) {
         Table mainTable = new Table();
         mainTable.setFillParent(true);

@@ -12,6 +12,9 @@ import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import io.github.epitale.Main;
 import io.github.epitale.utils.GameStateManager;
 
+/**
+ * Écran de jeu principal
+ */
 public class GameScreen implements Screen {
 
     private final Main game;
@@ -25,6 +28,9 @@ public class GameScreen implements Screen {
         this.game = game;
     }
 
+    /**
+     * Appeler quand on arrive sur cet écran
+     */
     @Override
     public void show() {
 
@@ -38,6 +44,12 @@ public class GameScreen implements Screen {
         mapRenderer = new OrthogonalTiledMapRenderer(map);
     }
 
+    /**
+     * Appeler à chaque frame
+     * On vérifie si le joueur appuie sur ECHAP pour retourner au menu
+     *
+     * @param delta
+     */
     @Override
     public void render(float delta) {
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
