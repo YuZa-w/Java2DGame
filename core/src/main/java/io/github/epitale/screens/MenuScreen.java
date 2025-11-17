@@ -54,9 +54,10 @@ public class MenuScreen implements Screen {
 
     private void startNewGame() {
         assets.stopMusic();
-        GameStateManager.getInstance(game).setState(GameState.NOUVELLE_PARTIE);
+        game.setScreen(new TutorialScreen(game)); // <-- lance le tutoriel
         dispose();
     }
+
 
     private void loadGame() {
         // TODO : Sauvegarde à faire plus tard

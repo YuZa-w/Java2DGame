@@ -9,12 +9,8 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
-import io.github.epitale.utils.GameStateManager;
 import io.github.epitale.Main;
 
-/**
- * Écran de jeu principal
- */
 public class GameScreen implements Screen {
 
     private final Main game;
@@ -28,12 +24,8 @@ public class GameScreen implements Screen {
         this.game = game;
     }
 
-    /**
-     * Appeler quand on arrive sur cet écran
-     */
     @Override
     public void show() {
-
         font = new BitmapFont();
         font.getData().setScale(2);
 
@@ -44,17 +36,11 @@ public class GameScreen implements Screen {
         mapRenderer = new OrthogonalTiledMapRenderer(map);
     }
 
-    /**
-     * Appeler à chaque frame
-     * On vérifie si le joueur appuie sur ECHAP pour retourner au menu
-     *
-     * @param delta
-     */
     @Override
     public void render(float delta) {
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
-            GameStateManager.getInstance(game).setState(io.github.epitale.GameState.MENU);
-            this.dispose();
+            game.setScreen(new io.github.epitale.screens.MenuScreen(game));
+            dispose();
             return;
         }
 
@@ -63,7 +49,6 @@ public class GameScreen implements Screen {
 
         camera.update();
         mapRenderer.setView(camera);
-
         mapRenderer.render();
 
         game.batch.begin();
@@ -80,13 +65,10 @@ public class GameScreen implements Screen {
 
     @Override
     public void pause() {}
-
     @Override
     public void resume() {}
-
     @Override
     public void hide() {}
-
     @Override
     public void dispose() {
         font.dispose();
