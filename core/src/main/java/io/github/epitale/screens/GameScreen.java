@@ -10,6 +10,8 @@ import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import io.github.epitale.Main;
+import io.github.epitale.dialogues.Dialogue;
+import io.github.epitale.dialogues.DialogueManager;
 
 public class GameScreen implements Screen {
 
@@ -34,10 +36,29 @@ public class GameScreen implements Screen {
 
         map = new TmxMapLoader().load("spawn.tmx");
         mapRenderer = new OrthogonalTiledMapRenderer(map);
+
+        Gdx.input.setInputProcessor(null);
     }
 
     @Override
     public void render(float delta) {
+        // Test du dialogue avec la touche D
+        if (Gdx.input.isKeyJustPressed(Input.Keys.D)) {
+            Gdx.app.log("GameScreen", "Touche D pressée !");
+
+            DialogueManager manager = DialogueManager.getInstance();
+            Dialogue testDialogue = manager.getDialogue("dasel_intro");
+
+            if (testDialogue != null) {
+                Gdx.app.log("GameScreen", "Lancement du DialogueScreen...");
+                game.setScreen(new DialogueScreen(game, testDialogue));
+                dispose();
+                return;
+            } else {
+                Gdx.app.error("GameScreen", "Le dialogue est null !");
+            }
+        }
+
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             game.setScreen(new io.github.epitale.screens.MenuScreen(game));
             dispose();
@@ -55,6 +76,7 @@ public class GameScreen implements Screen {
         font.draw(game.batch, "Écran de jeu", 100, 300);
         font.draw(game.batch, "La map Tiled est affichée ici", 100, 250);
         font.draw(game.batch, "Appuie sur ÉCHAP pour revenir au menu", 100, 200);
+        font.draw(game.batch, "Appuie sur D pour tester le dialogue", 100, 150);
         game.batch.end();
     }
 

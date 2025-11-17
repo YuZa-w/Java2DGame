@@ -3,6 +3,9 @@ package io.github.epitale.utils;
 import com.badlogic.gdx.Screen;
 import io.github.epitale.GameState;
 import io.github.epitale.Main;
+import io.github.epitale.dialogues.Dialogue;
+import io.github.epitale.dialogues.DialogueManager;
+import io.github.epitale.screens.DialogueScreen;
 import io.github.epitale.screens.GameScreen;
 import io.github.epitale.screens.MenuScreen;
 import io.github.epitale.screens.OptionsScreen;
@@ -60,9 +63,10 @@ public class GameStateManager {
             newScreen = new GameScreen(game);
 
         } else if (newState == GameState.DIALOGUE) {
-            // TODO : Créer DialogueScreen plus tard
-            newScreen = new GameScreen(game);
-            // newScreen = new DialogueScreen(game); Mettre ça à la place si le fichier est créer
+            // Pour tester : charge le dialogue "dasel_intro"
+            Dialogue testDialogue = DialogueManager.getInstance()
+                .getDialogue("dasel_intro");
+            newScreen = new DialogueScreen(game, testDialogue);
 
         } else if (newState == GameState.COMBAT) {
             // TODO : Créer CombatScreen plus tard
