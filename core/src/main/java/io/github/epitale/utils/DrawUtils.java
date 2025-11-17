@@ -1,4 +1,4 @@
-package io.github.epitale.screens.options;
+package io.github.epitale.utils;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;

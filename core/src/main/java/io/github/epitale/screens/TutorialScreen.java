@@ -25,7 +25,6 @@ public class TutorialScreen implements Screen {
     private Texture background;
     private Texture character;
     private BitmapFont font;
-
     private OrthographicCamera camera;
 
     public TutorialScreen(Main game) {
@@ -47,7 +46,6 @@ public class TutorialScreen implements Screen {
 
         camera = new OrthographicCamera();
         camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-        camera.update();
 
         Label.LabelStyle style = new Label.LabelStyle(font, null);
         dialogueLabel = new Label("", style);
@@ -84,6 +82,7 @@ public class TutorialScreen implements Screen {
         stage.act(delta);
         stage.draw();
 
+        // À la fin du tutoriel → NouvellePartieEcran
         if (currentIndex >= fullText.length() && Gdx.input.justTouched()) {
             game.setScreen(new NouvellePartieEcran(game));
             dispose();
