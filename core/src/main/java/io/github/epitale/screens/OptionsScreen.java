@@ -21,6 +21,10 @@ import io.github.epitale.screens.options.ResolutionSection;
 import io.github.epitale.GameState;
 import io.github.epitale.utils.GameStateManager;
 
+/**
+ * Écran des options de jeu
+ * On peut changer la résolution, le volume et les touches du clavier
+ */
 public class OptionsScreen implements Screen {
 
     private final Main game;
@@ -33,6 +37,9 @@ public class OptionsScreen implements Screen {
         this.game = game;
     }
 
+    /**
+     * Appeler quand on arrive sur l'écran
+     */
     @Override
     public void show() {
         stage = new Stage(new ScreenViewport());
@@ -45,6 +52,9 @@ public class OptionsScreen implements Screen {
         setupInput();
     }
 
+    /**
+     * Crée l'interface des options avec les 3 sections + le bouton retour
+     */
     private void createUI() {
         Table mainTable = new Table();
         mainTable.setFillParent(true);
@@ -70,6 +80,9 @@ public class OptionsScreen implements Screen {
         stage.addActor(mainTable);
     }
 
+    /**
+     * Configure les inputs pour pouvoir changer les touches du clavier
+     */
     private void setupInput() {
         stage.addListener(new InputListener() {
             @Override
@@ -81,6 +94,10 @@ public class OptionsScreen implements Screen {
         Gdx.input.setInputProcessor(stage);
     }
 
+    /**
+     * Ajoute le bouton "RETOUR" qui ramène au menu
+     * @param table
+     */
     private void addBackButton(Table table) {
         TextButton.TextButtonStyle style = new TextButton.TextButtonStyle();
         style.font = font;

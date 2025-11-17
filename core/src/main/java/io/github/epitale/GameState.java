@@ -1,5 +1,8 @@
 package io.github.epitale;
 
+/**
+ * Différents états possible du jeu
+ */
 public enum GameState {
     /**
      * État de menu principal
