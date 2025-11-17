@@ -36,6 +36,7 @@ public class GameStateManager {
         return instance;
     }
 
+
     /**
      * Change l'état du jeu et l'écran correspondant.
      *

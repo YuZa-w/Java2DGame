@@ -7,12 +7,11 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
-import io.github.epitale.Main;
 import io.github.epitale.screens.menu.MenuAssets;
 import io.github.epitale.screens.menu.MenuUI;
-import io.github.epitale.screens.options.NouvellePartieEcran;
 import io.github.epitale.GameState;
 import io.github.epitale.utils.GameStateManager;
+import io.github.epitale.Main;
 
 /**
  * Écran du menu principal
