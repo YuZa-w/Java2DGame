@@ -42,8 +42,8 @@ public class MenuAssets {
         menuMusic = Gdx.audio.newMusic(Gdx.files.internal("sounds/menu_theme-V2.wav"));
 
         // Chargement des sprites des personnages
-        character1Sheet = new Texture(Gdx.files.internal("images/.png"));
-        character2Sheet = new Texture(Gdx.files.internal("images/.png"));
+        character1Sheet = new Texture(Gdx.files.internal("images/cochon_menuscreen.png"));
+        character2Sheet = new Texture(Gdx.files.internal("images/cochon_menuscreen.png"));
 
         character1Sheet.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
         character2Sheet.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
@@ -88,7 +88,7 @@ public class MenuAssets {
         menuMusic.setVolume(settings.getVolume());
         menuMusic.play();
     }
-    
+
     public void stopMusic() {
         menuMusic.stop();
     }

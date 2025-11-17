@@ -11,10 +11,9 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
-import io.github.epitale.Main;
-import org.w3c.dom.Text;
 import io.github.epitale.GameState;
 import io.github.epitale.utils.GameStateManager;
+import io.github.epitale.Main;
 
 public class NouvellePartieEcran implements Screen {
 

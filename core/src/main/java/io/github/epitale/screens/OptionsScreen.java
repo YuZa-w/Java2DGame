@@ -14,12 +14,12 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
-import io.github.epitale.Main;
 import io.github.epitale.screens.options.AudioSection;
 import io.github.epitale.screens.options.ControlsSection;
 import io.github.epitale.screens.options.ResolutionSection;
 import io.github.epitale.GameState;
 import io.github.epitale.utils.GameStateManager;
+import io.github.epitale.Main;
 
 /**
  * Écran des options de jeu
