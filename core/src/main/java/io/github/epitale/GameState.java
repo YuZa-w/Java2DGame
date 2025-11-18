@@ -10,6 +10,11 @@ public enum GameState {
     MENU,
 
     /**
+     * État du tutoriel
+     */
+    TUTORIAL,
+
+    /**
      * État des options (résolutions, volume, contrôles)
      */
     OPTIONS,

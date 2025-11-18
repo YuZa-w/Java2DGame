@@ -1,0 +1,23 @@
+{
+  "dialogues": [
+    {
+      "id": "dasel_intro",
+      "npc": "Dasel",
+      "text": "Tu veux m'aider à sauver Valentine ?",
+      "choices": [
+        {
+          "text": "Oui, allons-y !",
+          "responseId": "response_yes"
+        },
+        {
+          "text": "Non, désolé...",
+          "responseId": "response_no"
+        }
+      ],
+      "responses": {
+        "response_yes": "Super ! Je savais que je pouvais compter sur toi.",
+        "response_no": "Oh... Je comprends, c'est dangereux..."
+      }
+    }
+  ]
+}

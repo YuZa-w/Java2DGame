@@ -1,9 +1,7 @@
 package io.github.epitale.screens;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
@@ -14,18 +12,19 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import io.github.epitale.GameState;
+import io.github.epitale.Main;
+import io.github.epitale.core.BaseScreen;
+import io.github.epitale.core.IRenderer;
 import io.github.epitale.screens.options.AudioSection;
 import io.github.epitale.screens.options.ControlsSection;
 import io.github.epitale.screens.options.ResolutionSection;
-import io.github.epitale.GameState;
 import io.github.epitale.utils.GameStateManager;
-import io.github.epitale.Main;
 
 /**
- * Écran des options de jeu
- * On peut changer la résolution, le volume et les touches du clavier
+ * Écran des options
  */
-public class OptionsScreen implements Screen {
+public class OptionsScreen extends BaseScreen {
 
     private final Main game;
     private Stage stage;
@@ -33,28 +32,27 @@ public class OptionsScreen implements Screen {
     private ControlsSection controlsSection;
     private AudioSection audioSection;
 
-    public OptionsScreen(Main game) {
+    public OptionsScreen(Main game, IRenderer renderer) {
+        super(renderer);
         this.game = game;
     }
 
-    /**
-     * Appeler quand on arrive sur l'écran
-     */
     @Override
-    public void show() {
-        stage = new Stage(new ScreenViewport());
+    public void onEnter() {
+        super.onEnter();
 
+        stage = new Stage(new ScreenViewport());
         font = new BitmapFont();
         font.getData().setScale(1.8f);
-        font.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+        font.getRegion().getTexture().setFilter(
+            Texture.TextureFilter.Linear,
+            Texture.TextureFilter.Linear
+        );
 
         createUI();
         setupInput();
     }
 
-    /**
-     * Crée l'interface des options avec les 3 sections + le bouton retour
-     */
     private void createUI() {
         Table mainTable = new Table();
         mainTable.setFillParent(true);
@@ -76,13 +74,9 @@ public class OptionsScreen implements Screen {
         mainTable.row();
 
         addBackButton(mainTable);
-
         stage.addActor(mainTable);
     }
 
-    /**
-     * Configure les inputs pour pouvoir changer les touches du clavier
-     */
     private void setupInput() {
         stage.addListener(new InputListener() {
             @Override
@@ -90,14 +84,9 @@ public class OptionsScreen implements Screen {
                 return controlsSection.handleKeyInput(keycode);
             }
         });
-
         Gdx.input.setInputProcessor(stage);
     }
 
-    /**
-     * Ajoute le bouton "RETOUR" qui ramène au menu
-     * @param table
-     */
     private void addBackButton(Table table) {
         TextButton.TextButtonStyle style = new TextButton.TextButtonStyle();
         style.font = font;
@@ -109,7 +98,6 @@ public class OptionsScreen implements Screen {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 GameStateManager.getInstance(game).setState(GameState.MENU);
-                dispose();
             }
         });
 
@@ -117,11 +105,13 @@ public class OptionsScreen implements Screen {
     }
 
     @Override
-    public void render(float delta) {
-        Gdx.gl.glClearColor(0, 0, 0, 1);
-        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+    public void update(float deltaTime) {
+        stage.act(deltaTime);
+    }
 
-        stage.act(delta);
+    @Override
+    public void render() {
+        renderer.clear(0, 0, 0, 1);
         stage.draw();
     }
 
@@ -131,18 +121,9 @@ public class OptionsScreen implements Screen {
     }
 
     @Override
-    public void pause() {}
-
-    @Override
-    public void resume() {}
-
-    @Override
-    public void hide() {}
-
-    @Override
-    public void dispose() {
-        stage.dispose();
-        font.dispose();
-        audioSection.dispose();
+    public void cleanup() {
+        if (stage != null) stage.dispose();
+        if (font != null) font.dispose();
+        if (audioSection != null) audioSection.dispose();
     }
 }
