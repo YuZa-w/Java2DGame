@@ -54,7 +54,7 @@ public class MenuScreen implements Screen {
 
     private void startNewGame() {
         assets.stopMusic();
-        game.setScreen(new TutorialScreen(game)); // <-- lance le tutoriel
+        game.setScreen(new TutorialScreen(game));
         dispose();
     }
 

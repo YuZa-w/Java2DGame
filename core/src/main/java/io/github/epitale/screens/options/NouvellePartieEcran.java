@@ -55,7 +55,6 @@ public class NouvellePartieEcran implements Screen {
         buttonStyle.fontColor = Color.WHITE;
         buttonStyle.overFontColor = Color.RED;
 
-        // Bouton "Commencer l’aventure" → ouvre GameScreen
         TextButton startButton = new TextButton("Commencer l'aventure", buttonStyle);
         startButton.addListener(new ClickListener() {
             @Override
@@ -65,12 +64,10 @@ public class NouvellePartieEcran implements Screen {
             }
         });
 
-        // Bouton "RETOUR" → retourne au menu
         TextButton backButton = new TextButton("RETOUR", buttonStyle);
         backButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                // Ici tu peux revenir à ton MenuScreen ou via GameStateManager si nécessaire
                 dispose();
             }
         });
