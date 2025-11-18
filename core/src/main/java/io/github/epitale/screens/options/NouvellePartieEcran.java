@@ -1,9 +1,7 @@
 package io.github.epitale.screens.options;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
@@ -15,32 +13,41 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import io.github.epitale.GameState;
 import io.github.epitale.Main;
-import io.github.epitale.screens.GameScreen;
+import io.github.epitale.core.BaseScreen;
+import io.github.epitale.core.IRenderer;
 import io.github.epitale.utils.DrawUtils;
 import io.github.epitale.utils.GameStateManager;
 
-public class NouvellePartieEcran implements Screen {
+/**
+ * Écran nouvelle partie
+ */
+public class NouvellePartieEcran extends BaseScreen {
 
     private final Main game;
     private Stage stage;
     private BitmapFont font;
     private Texture backgroundTexture;
 
-    public NouvellePartieEcran(Main game) {
+    public NouvellePartieEcran(Main game, IRenderer renderer) {
+        super(renderer);
         this.game = game;
     }
 
     @Override
-    public void show() {
+    public void onEnter() {
+        super.onEnter();
+
         stage = new Stage(new ScreenViewport());
         Gdx.input.setInputProcessor(stage);
 
         font = new BitmapFont();
         font.getData().setScale(2f);
-        font.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+        font.getRegion().getTexture().setFilter(
+            Texture.TextureFilter.Linear,
+            Texture.TextureFilter.Linear
+        );
 
         backgroundTexture = new Texture(Gdx.files.internal("images/Spawn.png"));
-
         createUI();
     }
 
@@ -57,23 +64,19 @@ public class NouvellePartieEcran implements Screen {
         buttonStyle.fontColor = Color.WHITE;
         buttonStyle.overFontColor = Color.RED;
 
-        // Bouton "Commencer l'aventure" → ouvre GameScreen
         TextButton startButton = new TextButton("Commencer l'aventure", buttonStyle);
         startButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 GameStateManager.getInstance(game).setState(GameState.EXPLORATION);
-                dispose();
             }
         });
 
-        // Bouton "RETOUR" → retourne au menu
         TextButton backButton = new TextButton("RETOUR", buttonStyle);
         backButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 GameStateManager.getInstance(game).setState(GameState.MENU);
-                dispose();
             }
         });
 
@@ -85,15 +88,18 @@ public class NouvellePartieEcran implements Screen {
     }
 
     @Override
-    public void render(float delta) {
-        Gdx.gl.glClearColor(0, 0, 0, 1);
-        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+    public void update(float deltaTime) {
+        stage.act(deltaTime);
+    }
 
-        game.batch.begin();
+    @Override
+    public void render() {
+        renderer.clear(0, 0, 0, 1);
+
+        renderer.begin();
         DrawUtils.drawFullScreen(game.batch, backgroundTexture);
-        game.batch.end();
+        renderer.end();
 
-        stage.act(delta);
         stage.draw();
     }
 
@@ -103,16 +109,9 @@ public class NouvellePartieEcran implements Screen {
     }
 
     @Override
-    public void pause() {}
-    @Override
-    public void resume() {}
-    @Override
-    public void hide() {}
-    @Override
-    public void dispose() {
-        stage.dispose();
-        font.dispose();
-        backgroundTexture.dispose();
+    public void cleanup() {
+        if (stage != null) stage.dispose();
+        if (font != null) font.dispose();
+        if (backgroundTexture != null) backgroundTexture.dispose();
     }
 }
-
