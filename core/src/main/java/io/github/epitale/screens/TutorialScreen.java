@@ -1,6 +1,9 @@
 package io.github.epitale.screens;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -23,6 +26,16 @@ public class TutorialScreen extends BaseScreen {
     private final Main game;
     private Stage stage;
     private Label dialogueLabel;
+    private Table dialogueTable;
+
+    private String[] dialogues;       // plusieurs dialogues
+    private int dialogueIndex = 0;    // index du dialogue actuel
+    private String currentText;       // texte actuel
+    private int currentCharIndex = 0; // index du caractère pour effet lettre par lettre
+    private float timer = 0f;
+    private final float charSpeed = 0.03f; // vitesse du texte
+    private boolean dialogueVisible = true;
+    private boolean persoVisible = true;
     private String fullText;
     private int currentIndex = 0;
     private float timer = 0f;
@@ -30,6 +43,12 @@ public class TutorialScreen extends BaseScreen {
     private Texture character;
     private BitmapFont font;
     private OrthographicCamera camera;
+    private float startDelay = 3f;
+    private boolean started = false;
+    private float charWidth;
+    private float charHeight;
+    private float charX;
+    private float charY;
 
     public TutorialScreen(Main game, IRenderer renderer) {
         super(renderer);
@@ -49,33 +68,99 @@ public class TutorialScreen extends BaseScreen {
         font = new BitmapFont();
         font.getData().setScale(2f);
 
-        fullText = "Je… je viens de voir Valentine se faire attraper. ...";
+        dialogues = new String[]{
+            "Je... je viens de voir Valentine se faire attraper. Ce truc... ce monstre, il est sorti de l'ombre sans un son.",
+            "Avant que j'aie le temps de réagir, il l'a attrapée et l'a traînée vers le sous-sol.",
+            "Aide-moi... je t'en supplie."
+        };
+        currentText = dialogues[dialogueIndex];
+
         camera = new OrthographicCamera();
         camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
 
-        Label.LabelStyle style = new Label.LabelStyle(font, null);
-        dialogueLabel = new Label("", style);
+        float scale = 6f;
+        charWidth = character.getWidth() * scale;
+        charHeight = character.getHeight() * scale;
+        charX = 0;
+        charY = -(character.getHeight() * scale * 0.15f);
 
-        Table table = new Table();
-        table.setFillParent(true);
-        table.bottom().padBottom(30);
-        table.add(dialogueLabel).width(800);
-        stage.addActor(table);
+        Label.LabelStyle style = new Label.LabelStyle(font, Color.WHITE);
+        dialogueLabel = new Label("", style);
+        dialogueLabel.setWrap(true);
+
+        dialogueTable = new Table();
+        float padding = 30f;
+        float tableX = charWidth + padding;
+        float tableY = padding;
+        float tableWidth = Gdx.graphics.getWidth() - charWidth - 2 * padding;
+        float tableHeight = Gdx.graphics.getHeight() * 0.35f;
+
+        dialogueTable.setSize(tableWidth, tableHeight);
+        dialogueTable.setPosition(tableX, tableY);
+        dialogueTable.add(dialogueLabel)
+            .width(tableWidth - padding)
+            .expandY()
+            .bottom()
+            .left();
+
+        stage.addActor(dialogueTable);
     }
 
     @Override
     public void update(float deltaTime) {
         final float charSpeed = 0.05f;
 
-        timer += deltaTime;
-        if (timer >= charSpeed && currentIndex < fullText.length()) {
-            currentIndex++;
-            dialogueLabel.setText(fullText.substring(0, currentIndex));
-            timer = 0f;
+        Gdx.gl.glClearColor(0, 0, 0, 1);
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+
+        camera.update();
+        game.batch.setProjectionMatrix(camera.combined);
+
+        game.batch.begin();
+        game.batch.draw(background, 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        if (persoVisible) {
+            game.batch.draw(character, charX, charY, charWidth, charHeight);
+        }
+        game.batch.end();
+
+        if (!started) {
+            startDelay -= delta;
+            if (startDelay <= 0) {
+                started = true;
+            }
         }
 
-        if (currentIndex >= fullText.length() && Gdx.input.justTouched()) {
-            GameStateManager.getInstance(game).setState(GameState.NOUVELLE_PARTIE);
+        if (started) {
+            timer += delta;
+            if (timer >= charSpeed && currentCharIndex < currentText.length()) {
+                currentCharIndex++;
+                dialogueLabel.setText(currentText.substring(0, currentCharIndex));
+                timer = 0f;
+            }
+        }
+
+        stage.act(delta);
+        stage.draw();
+
+        if (Gdx.input.justTouched() && dialogueVisible) {
+
+            if (currentCharIndex < currentText.length()) {
+                currentCharIndex = currentText.length();
+                dialogueLabel.setText(currentText);
+            }
+
+            else {
+                dialogueIndex++;
+                if (dialogueIndex < dialogues.length) {
+                    currentText = dialogues[dialogueIndex];
+                    currentCharIndex = 0;
+                    dialogueLabel.setText("");
+                } else {
+                    dialogueVisible = false;
+                    dialogueTable.setVisible(false);
+                    persoVisible = false;
+                }
+            }
         }
 
         stage.act(deltaTime);
@@ -97,12 +182,23 @@ public class TutorialScreen extends BaseScreen {
         stage.draw();
     }
 
+
     @Override
     public void resize(int width, int height) {
         stage.getViewport().update(width, height, true);
         camera.setToOrtho(false, width, height);
     }
 
+    @Override public void pause() {}
+    @Override public void resume() {}
+    @Override public void hide() {}
+
+    @Override
+    public void dispose() {
+        stage.dispose();
+        font.dispose();
+        background.dispose();
+        character.dispose();
     @Override
     public void cleanup() {
         if (stage != null) stage.dispose();

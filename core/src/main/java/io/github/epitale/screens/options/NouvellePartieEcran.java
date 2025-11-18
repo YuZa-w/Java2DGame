@@ -76,6 +76,7 @@ public class NouvellePartieEcran extends BaseScreen {
         backButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
+                dispose();
                 GameStateManager.getInstance(game).setState(GameState.MENU);
             }
         });
