@@ -6,6 +6,7 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.scenes.scene2d.EventListener;
 
 /**
  * Un bouton avec effet de zoom quand on passe la souris dessus
@@ -17,11 +18,7 @@ public class HoverButton {
     private static final float HOVER_SCALE = 1.05f;
     private static final float NORMAL_SCALE = 1.0f;
 
-    /**
-     * Crée un bouton avec une image
-     * @param onClick
-     */
-    // 🎨 Couleurs utilisées
+    // Couleurs utilisées
     private static final Color NORMAL_COLOR = Color.WHITE;
     private static final Color HOVER_COLOR = Color.YELLOW; // devient jaune au hover
 
@@ -33,7 +30,6 @@ public class HoverButton {
 
     /**
      * Configure les évènements (survol, clic)
-     * @param onClick
      */
     private void setupListeners(Runnable onClick) {
         image.addListener(new ClickListener() {
@@ -56,7 +52,17 @@ public class HoverButton {
         });
     }
 
+    /** Retourne l'image pour l'ajouter au Stage */
     public Image getImage() {
         return image;
+    }
+
+    /** Déclenche le clic du bouton (utile pour ENTER) */
+    public void click() {
+        for (EventListener listener : image.getListeners()) {
+            if (listener instanceof ClickListener) {
+                ((ClickListener) listener).clicked(null, 0, 0);
+            }
+        }
     }
 }
