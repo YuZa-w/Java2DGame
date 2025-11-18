@@ -13,9 +13,11 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import io.github.epitale.GameState;
 import io.github.epitale.Main;
 import io.github.epitale.screens.GameScreen;
 import io.github.epitale.utils.DrawUtils;
+import io.github.epitale.utils.GameStateManager;
 
 public class NouvellePartieEcran implements Screen {
 
@@ -55,12 +57,12 @@ public class NouvellePartieEcran implements Screen {
         buttonStyle.fontColor = Color.WHITE;
         buttonStyle.overFontColor = Color.RED;
 
-        // Bouton "Commencer l’aventure" → ouvre GameScreen
+        // Bouton "Commencer l'aventure" → ouvre GameScreen
         TextButton startButton = new TextButton("Commencer l'aventure", buttonStyle);
         startButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(new GameScreen(game));
+                GameStateManager.getInstance(game).setState(GameState.EXPLORATION);
                 dispose();
             }
         });
@@ -70,7 +72,7 @@ public class NouvellePartieEcran implements Screen {
         backButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                // Ici tu peux revenir à ton MenuScreen ou via GameStateManager si nécessaire
+                GameStateManager.getInstance(game).setState(GameState.MENU);
                 dispose();
             }
         });
