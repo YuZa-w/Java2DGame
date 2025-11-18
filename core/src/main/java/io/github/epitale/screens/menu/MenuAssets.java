@@ -26,6 +26,12 @@ public class MenuAssets {
     private Animation<TextureRegion> character2Animation;
     private float stateTime;
 
+    private Texture cursorTexture;
+
+    public Texture getCursor() {
+        return cursorTexture;
+    }
+
     public MenuAssets() {
         this.settings = SettingsManager.getInstance();
     }
@@ -40,6 +46,7 @@ public class MenuAssets {
         buttonOptionsTexture = new Texture(Gdx.files.internal("images/button_options.png"));
         buttonQuitTexture = new Texture(Gdx.files.internal("images/button_quit.png"));
         menuMusic = Gdx.audio.newMusic(Gdx.files.internal("sounds/menu_theme-V2.wav"));
+        cursorTexture = new Texture(Gdx.files.internal("images/curseur.png"));
 
         // Chargement des sprites des personnages
         character1Sheet = new Texture(Gdx.files.internal("images/cochon_menuscreen.png"));
@@ -49,17 +56,8 @@ public class MenuAssets {
         character2Sheet.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
 
         // Suppose qu'il y a 4 frames horizontalement
-        TextureRegion[][] tmp1 = TextureRegion.split(
-            character1Sheet,
-            character1Sheet.getWidth() / 4,
-            character1Sheet.getHeight()
-        );
-
-        TextureRegion[][] tmp2 = TextureRegion.split(
-            character2Sheet,
-            character2Sheet.getWidth() / 4,
-            character2Sheet.getHeight()
-        );
+        TextureRegion[][] tmp1 = TextureRegion.split(character1Sheet, character1Sheet.getWidth() / 4, character1Sheet.getHeight());
+        TextureRegion[][] tmp2 = TextureRegion.split(character2Sheet, character2Sheet.getWidth() / 4, character2Sheet.getHeight());
 
         // Animation à 4 frames
         character1Animation = new Animation<>(0.25f, tmp1[0]);
@@ -106,6 +104,7 @@ public class MenuAssets {
         buttonOptionsTexture.dispose();
         buttonQuitTexture.dispose();
         menuMusic.dispose();
+        cursorTexture.dispose();
         character1Sheet.dispose();
         character2Sheet.dispose();
     }
