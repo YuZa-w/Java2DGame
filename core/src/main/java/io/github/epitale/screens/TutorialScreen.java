@@ -1,102 +1,108 @@
 package io.github.epitale.screens;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Animation;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
-import io.github.epitale.GameState;
 import io.github.epitale.Main;
 import io.github.epitale.core.BaseScreen;
 import io.github.epitale.core.IRenderer;
-import io.github.epitale.screens.options.NouvellePartieEcran;
-import io.github.epitale.utils.GameStateManager;
 
-/**
- * Écran du tutoriel
- */
 public class TutorialScreen extends BaseScreen {
 
-    private final Main game;
     private Stage stage;
     private Label dialogueLabel;
     private Table dialogueTable;
 
-    private String[] dialogues;       // plusieurs dialogues
-    private int dialogueIndex = 0;    // index du dialogue actuel
-    private String currentText;       // texte actuel
-    private int currentCharIndex = 0; // index du caractère pour effet lettre par lettre
-    private float timer = 0f;
-    private final float charSpeed = 0.03f; // vitesse du texte
+    private String[] dialogues;
+    private int dialogueIndex = 0;
+    private String currentText;
+    private int currentCharIndex = 0;
+    private float textTimer = 0f;
     private boolean dialogueVisible = true;
-    private boolean persoVisible = true;
-    private String fullText;
-    private int currentIndex = 0;
-    private float timer = 0f;
+    private boolean started = false;
+    private float startDelay = 1.5f;
+
     private Texture background;
-    private Texture character;
+    private Texture[] characterFrames;
+    private Animation<TextureRegion> walkAnimation;
+    private TextureRegion idleFrame;
+    private float animationTime = 0f;
+    private float charX, charY, charWidth, charHeight;
+
     private BitmapFont font;
     private OrthographicCamera camera;
-    private float startDelay = 3f;
-    private boolean started = false;
-    private float charWidth;
-    private float charHeight;
-    private float charX;
-    private float charY;
 
     public TutorialScreen(Main game, IRenderer renderer) {
         super(renderer);
-        this.game = game;
     }
 
     @Override
     public void onEnter() {
         super.onEnter();
 
+        // Caméra
+        camera = new OrthographicCamera();
+        camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+
+        // Stage et dialogue
         stage = new Stage(new ScreenViewport());
         Gdx.input.setInputProcessor(stage);
 
-        background = new Texture(Gdx.files.internal("images/Spawn.png"));
-        character = new Texture(Gdx.files.internal("images/dasel.png"));
+        background = new Texture(Gdx.files.internal("images/dasel/Spawn.png"));
+        background.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
 
+        // Personnage
+        characterFrames = new Texture[]{
+            new Texture(Gdx.files.internal("images/dasel/dasel de devant qui bouge pas.png")),
+            new Texture(Gdx.files.internal("images/dasel/dasel marche a droite-1.png")),
+            new Texture(Gdx.files.internal("images/dasel/dasel marche a droite-2.png"))
+        };
+
+        idleFrame = new TextureRegion(characterFrames[0]);
+
+        TextureRegion[] walkFrames = new TextureRegion[]{
+            new TextureRegion(characterFrames[1]),
+            new TextureRegion(characterFrames[2])
+        };
+        walkAnimation = new Animation<>(0.15f, walkFrames);
+        walkAnimation.setPlayMode(Animation.PlayMode.LOOP);
+
+        charWidth = idleFrame.getRegionWidth() * 2f;
+        charHeight = idleFrame.getRegionHeight() * 2f;
+        charX = 150;
+        charY = 150;
+
+        // Dialogue
         font = new BitmapFont();
         font.getData().setScale(2f);
+        Label.LabelStyle style = new Label.LabelStyle(font, Color.WHITE);
 
         dialogues = new String[]{
-            "Je... je viens de voir Valentine se faire attraper. Ce truc... ce monstre, il est sorti de l'ombre sans un son.",
-            "Avant que j'aie le temps de réagir, il l'a attrapée et l'a traînée vers le sous-sol.",
+            "Je... je viens de voir Valentine se faire attraper.",
+            "Avant que j'aie le temps de réagir, il l'a attrapée.",
             "Aide-moi... je t'en supplie."
         };
         currentText = dialogues[dialogueIndex];
 
-        camera = new OrthographicCamera();
-        camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-
-        float scale = 6f;
-        charWidth = character.getWidth() * scale;
-        charHeight = character.getHeight() * scale;
-        charX = 0;
-        charY = -(character.getHeight() * scale * 0.15f);
-
-        Label.LabelStyle style = new Label.LabelStyle(font, Color.WHITE);
         dialogueLabel = new Label("", style);
         dialogueLabel.setWrap(true);
 
         dialogueTable = new Table();
         float padding = 30f;
-        float tableX = charWidth + padding;
-        float tableY = padding;
         float tableWidth = Gdx.graphics.getWidth() - charWidth - 2 * padding;
         float tableHeight = Gdx.graphics.getHeight() * 0.35f;
 
         dialogueTable.setSize(tableWidth, tableHeight);
-        dialogueTable.setPosition(tableX, tableY);
+        dialogueTable.setPosition(charWidth + padding, padding);
         dialogueTable.add(dialogueLabel)
             .width(tableWidth - padding)
             .expandY()
@@ -108,48 +114,57 @@ public class TutorialScreen extends BaseScreen {
 
     @Override
     public void update(float deltaTime) {
-        final float charSpeed = 0.05f;
-
-        Gdx.gl.glClearColor(0, 0, 0, 1);
-        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-
-        camera.update();
-        game.batch.setProjectionMatrix(camera.combined);
-
-        game.batch.begin();
-        game.batch.draw(background, 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-        if (persoVisible) {
-            game.batch.draw(character, charX, charY, charWidth, charHeight);
-        }
-        game.batch.end();
 
         if (!started) {
-            startDelay -= delta;
-            if (startDelay <= 0) {
-                started = true;
-            }
+            startDelay -= deltaTime;
+            if (startDelay <= 0) started = true;
         }
 
-        if (started) {
-            timer += delta;
-            if (timer >= charSpeed && currentCharIndex < currentText.length()) {
+        animationTime += deltaTime;
+
+        float mapWidth = background.getWidth();
+        float mapHeight = background.getHeight();
+
+        // Mouvement personnage + caméra
+        if (!dialogueVisible) {
+            float dx = 0, dy = 0;
+            float speed = 200f;
+
+            if (Gdx.input.isKeyPressed(Input.Keys.RIGHT) || Gdx.input.isKeyPressed(Input.Keys.D)) dx += speed * deltaTime;
+            if (Gdx.input.isKeyPressed(Input.Keys.LEFT)  || Gdx.input.isKeyPressed(Input.Keys.A)) dx -= speed * deltaTime;
+            if (Gdx.input.isKeyPressed(Input.Keys.UP)    || Gdx.input.isKeyPressed(Input.Keys.W)) dy += speed * deltaTime;
+            if (Gdx.input.isKeyPressed(Input.Keys.DOWN)  || Gdx.input.isKeyPressed(Input.Keys.S)) dy -= speed * deltaTime;
+
+            // Limiter le personnage dans la map
+            charX = Math.max(0, Math.min(charX + dx, mapWidth - charWidth));
+            charY = Math.max(0, Math.min(charY + dy, mapHeight - charHeight));
+
+            // Limiter la caméra
+            float cameraHalfWidth = camera.viewportWidth / 2f;
+            float cameraHalfHeight = camera.viewportHeight / 2f;
+
+            float camX = Math.max(cameraHalfWidth, Math.min(charX + charWidth / 2f, mapWidth - cameraHalfWidth));
+            float camY = Math.max(cameraHalfHeight, Math.min(charY + charHeight / 2f, mapHeight - cameraHalfHeight));
+
+            camera.position.set(camX, camY, 0);
+        }
+
+        if (started && dialogueVisible && currentCharIndex < currentText.length()) {
+            textTimer += deltaTime;
+            float charSpeed = 0.03f;
+            if (textTimer >= charSpeed) {
                 currentCharIndex++;
                 dialogueLabel.setText(currentText.substring(0, currentCharIndex));
-                timer = 0f;
+                textTimer = 0f;
             }
         }
 
-        stage.act(delta);
-        stage.draw();
-
+        // Avancer dialogue au clic
         if (Gdx.input.justTouched() && dialogueVisible) {
-
             if (currentCharIndex < currentText.length()) {
                 currentCharIndex = currentText.length();
                 dialogueLabel.setText(currentText);
-            }
-
-            else {
+            } else {
                 dialogueIndex++;
                 if (dialogueIndex < dialogues.length) {
                     currentText = dialogues[dialogueIndex];
@@ -158,52 +173,44 @@ public class TutorialScreen extends BaseScreen {
                 } else {
                     dialogueVisible = false;
                     dialogueTable.setVisible(false);
-                    persoVisible = false;
                 }
             }
         }
 
+        camera.update();
         stage.act(deltaTime);
     }
 
     @Override
     public void render() {
         renderer.clear(0, 0, 0, 1);
-
-        camera.update();
+        renderer.setProjectionMatrix(camera.combined);
 
         renderer.begin();
-        renderer.draw(background, 0, 0,
-            Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-        renderer.draw(character, 50, 100,
-            character.getWidth() * 2f, character.getHeight() * 2f);
+        renderer.draw(background, 0, 0);
+
+        if (dialogueVisible) {
+            renderer.draw(idleFrame, charX, charY, charWidth, charHeight);
+        } else {
+            TextureRegion frame = walkAnimation.getKeyFrame(animationTime);
+            renderer.draw(frame, charX, charY, charWidth, charHeight);
+        }
         renderer.end();
 
         stage.draw();
     }
 
-
     @Override
     public void resize(int width, int height) {
-        stage.getViewport().update(width, height, true);
+        if (stage != null) stage.getViewport().update(width, height, true);
         camera.setToOrtho(false, width, height);
     }
 
-    @Override public void pause() {}
-    @Override public void resume() {}
-    @Override public void hide() {}
-
     @Override
-    public void dispose() {
+    public void cleanup() {
         stage.dispose();
         font.dispose();
         background.dispose();
-        character.dispose();
-    @Override
-    public void cleanup() {
-        if (stage != null) stage.dispose();
-        if (font != null) font.dispose();
-        if (background != null) background.dispose();
-        if (character != null) character.dispose();
+        for (Texture t : characterFrames) t.dispose();
     }
 }

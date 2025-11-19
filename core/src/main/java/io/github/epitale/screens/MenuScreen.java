@@ -60,9 +60,11 @@ public class MenuScreen extends BaseScreen {
 
     private void startNewGame() {
         assets.stopMusic();
-        game.setScreen(new TutorialScreen(game));
-        dispose();
+        GameStateManager.getInstance(game).setState(GameState.TUTORIAL);
+        cleanup();
     }
+
+
 
     private void loadGame() {
         // TODO: Chargement des sauvegardes
