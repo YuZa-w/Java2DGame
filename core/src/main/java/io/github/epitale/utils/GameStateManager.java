@@ -59,8 +59,7 @@ public class GameStateManager {
                 return new NouvellePartieEcran(game, renderer);
 
             case EXPLORATION:
-                return new GameScreen(renderer);
-
+                return new GameScreen(game, renderer);
 
             case DIALOGUE:
                 Dialogue testDialogue = DialogueManager.getInstance()
@@ -68,8 +67,7 @@ public class GameStateManager {
                 return new DialogueScreen(game, testDialogue, renderer);
 
             case COMBAT:
-                // TODO: Créer CombatScreen plus tard
-                return new GameScreen(renderer);
+                return new FightScreen(game, renderer);
 
             default:
                 return null;
