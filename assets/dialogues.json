@@ -1,75 +1,49 @@
 {
   "dialogues": [
     {
-      "id": "Dasel_intro",
+      "id": "intro",
       "npc": "Dasel",
-      "text": [
-        "Tu veux m'aider à sauver Valentine ?"
-      ],
+      "text": "Je... je viens de voir Valentine se faire attraper.\nAvant que j'aie le temps de réagir, il l'a attrapée.\nAide-moi... je t'en supplie.",
+      "choices": [],
+      "responses": {}
+    },
+    {
+      "id": "dasel_intro",
+      "npc": "Dasel",
+      "text": "Tu as trouvé quelque chose ?\nQu'est-ce que tu me réponds ?",
       "choices": [
         {
-          "text": "Oui, allons-y !",
-          "responseId": "response_yes",
-          "nextId": "Dasel_plan"
+          "text": "Oui, j'ai une piste !",
+          "responseId": "response_yes"
         },
         {
-          "text": "Non, désolé...",
-          "responseId": "response_no",
-          "nextId": "Dasel_goodbye"
+          "text": "Non, pas encore...",
+          "responseId": "response_no"
         }
       ],
       "responses": {
-        "response_yes": ["Super ! Je savais que je pouvais compter sur toi."],
-        "response_no": ["Oh... Je comprends, c'est dangereux..."]
+        "response_yes": "Dasel : Super ! On y va ensemble !",
+        "response_no": "Dasel : Continue de chercher, je compte sur toi."
       }
     },
-
     {
-      "id": "Dasel_plan",
-      "npc": "Dasel",
-      "text": [
-        "Maintenant, suis-moi, on va voir ce que tu as dans le ventre."
-      ]
-    },
-
-    {
-      "id": "Dasel_goodbye",
-      "npc": "Dasel",
-      "text": [
-        "Tant pis, nous sommes tous voués à disparaître.",
-        "Je pensais que tu étais l'élu.",
-        "Pas grave...",
-        "Laisse tomber...",
-        "C'est pas comme si t'étais le seul à pouvoir nous aider..."
-      ],
+      "id": "boss_intro",
+      "npc": "???",
+      "text": "Tu oses me défier ?\nPrépare-toi à souffrir !",
       "choices": [
         {
-          "text": "Finalement, je veux bien relever le défi",
-          "responseId": "response_retry",
-          "nextId": "Dasel_plan"
+          "text": "Je suis prêt !",
+          "responseId": "response_ready"
         },
         {
-          "text": "Au revoir.",
-          "responseId": "response_bye",
-          "nextId": "end_dialogue"
+          "text": "Attendez...",
+          "responseId": "response_wait"
         }
       ],
       "responses": {
-        "response_retry": ["...Très bien. On a perdu assez de temps."],
-        "response_bye": ["Adieu alors."]
+        "response_ready": "??? : Alors viens !",
+        "response_wait": "??? : Il est trop tard pour fuir !"
       }
-    },
-
-    {
-      "id": "end_dialogue",
-      "npc": "Narrateur",
-      "text": ["Vous vous éloignez définitivement de Dasel."]
-    },
-
-    {
-      "id": "start_adventure",
-      "npc": "Dasel",
-      "text": [""]
     }
   ]
 }
