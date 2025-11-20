@@ -2,226 +2,183 @@ package io.github.epitale.screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
-import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.Animation;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import com.badlogic.gdx.maps.MapLayer;
+import com.badlogic.gdx.maps.MapObject;
+import com.badlogic.gdx.maps.objects.RectangleMapObject;
+import com.badlogic.gdx.maps.tiled.TiledMap;
+import com.badlogic.gdx.maps.tiled.TmxMapLoader;
+import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
+import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.utils.Array;
+
+import io.github.epitale.GameState;
 import io.github.epitale.Main;
 import io.github.epitale.core.BaseScreen;
 import io.github.epitale.core.IRenderer;
+import io.github.epitale.entity.Player;
+import io.github.epitale.entity.Monster;
+import io.github.epitale.utils.GameStateManager;
 
 public class GameScreen extends BaseScreen {
 
-    private Stage stage;
-    private Label dialogueLabel;
-    private Table dialogueTable;
-
-    private String[] dialogues;
-    private int dialogueIndex = 0;
-    private String currentText;
-    private int currentCharIndex = 0;
-    private float textTimer = 0f;
-    private final float charSpeed = 0.03f;
-    private boolean dialogueVisible = true;
-
-    private boolean started = false;
-    private float startDelay = 1.5f;
-
-    private Texture background;
-    private Texture[] characterFrames;
-    private Animation<TextureRegion> walkAnimation;
-    private TextureRegion idleFrame;
-    private float animationTime = 0f;
-    private float charX, charY, charWidth, charHeight;
-
+    private final Main game;
     private BitmapFont font;
     private OrthographicCamera camera;
+    private TiledMap map;
+    private OrthogonalTiledMapRenderer mapRenderer;
 
-    /**
-     * Crée l'écran de jeu
-     * @param game l'instance principale du jeu
-     * @param renderer le renderer pour dessiner
-     */
+    private Player player;
+    private Monster monster;
+
+    private Array<Rectangle> collisionRects;
+    private Array<RectangleMapObject> doors;
+
     public GameScreen(Main game, IRenderer renderer) {
         super(renderer);
+        this.game = game;
     }
 
-    /**
-     * Initialise tout quand on arrive sur l'écran
-     * Charge la map et prépare la caméra
-     */
     @Override
     public void onEnter() {
         super.onEnter();
 
-        camera = new OrthographicCamera();
-        camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-
-        stage = new Stage(new ScreenViewport());
-        Gdx.input.setInputProcessor(stage);
-
-        background = new Texture(Gdx.files.internal("images/dasel/Spawn.png"));
-        background.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
-
-        characterFrames = new Texture[]{
-            new Texture(Gdx.files.internal("images/dasel/dasel de devant qui bouge pas.png")),
-            new Texture(Gdx.files.internal("images/dasel/dasel marche a droite-1.png")),
-            new Texture(Gdx.files.internal("images/dasel/dasel marche a droite-2.png"))
-        };
-
-        idleFrame = new TextureRegion(characterFrames[0]);
-
-        charWidth = idleFrame.getRegionWidth() * 2f;
-        charHeight = idleFrame.getRegionHeight() * 2f;
-        charX = 150;
-        charY = 150;
-
         font = new BitmapFont();
-        font.getData().setScale(2f);
-        Label.LabelStyle style = new Label.LabelStyle(font, Color.WHITE);
+        font.getData().setScale(2);
 
-        dialogues = new String[]{
-            "Je... je viens de voir Valentine se faire attraper.",
-            "Avant que j'aie le temps de réagir, il l'a attrapée.",
-            "Aide-moi... je t'en supplie."
-        };
-        currentText = dialogues[dialogueIndex];
+        camera = new OrthographicCamera();
+        camera.setToOrtho(false, 800, 600);
 
-        dialogueLabel = new Label("", style);
-        dialogueLabel.setWrap(true);
+        loadMap("Spawn.tmx");
 
-        dialogueTable = new Table();
-        float padding = 30f;
-        float tableWidth = Gdx.graphics.getWidth() - charWidth - 2 * padding;
-        float tableHeight = Gdx.graphics.getHeight() * 0.35f;
-
-        dialogueTable.setSize(tableWidth, tableHeight);
-        dialogueTable.setPosition(charWidth + padding, padding);
-        dialogueTable.add(dialogueLabel)
-            .width(tableWidth - padding)
-            .expandY()
-            .bottom()
-            .left();
-
-        stage.addActor(dialogueTable);
+        // Créer les entités
+        player = new Player(100, 100);   // position initiale
+        monster = new Monster(300, 100); // position initiale
     }
 
-    /**
-     * Gère les inputs du joueur
-     * D pour dialogue, ÉCHAP pour retour au menu
-     * @param deltaTime temps écoulé depuis la dernière frame
-     */
+    /** Charge la map et initialise collisions + portes */
+    private void loadMap(String mapName) {
+        if (map != null) map.dispose();
+        if (mapRenderer != null) mapRenderer.dispose();
+
+        map = new TmxMapLoader().load(mapName);
+        mapRenderer = new OrthogonalTiledMapRenderer(map);
+
+        loadCollisions();
+        loadDoors();
+    }
+
+    private void loadCollisions() {
+        collisionRects = new Array<>();
+        MapLayer layer = map.getLayers().get("Collisions");
+        if (layer == null) return;
+
+        for (MapObject obj : layer.getObjects()) {
+            if (obj instanceof RectangleMapObject rectObj) {
+                collisionRects.add(rectObj.getRectangle());
+            }
+        }
+    }
+
+    private void loadDoors() {
+        doors = new Array<>();
+        MapLayer layer = map.getLayers().get("Doors");
+        if (layer == null) return;
+
+        for (MapObject obj : layer.getObjects()) {
+            if (obj instanceof RectangleMapObject rectObj) {
+                doors.add(rectObj);
+            }
+        }
+    }
+
     @Override
     public void update(float deltaTime) {
-
-        if (!started) {
-            startDelay -= deltaTime;
-            if (startDelay <= 0) started = true;
+        // touches de test
+        if (Gdx.input.isKeyJustPressed(Input.Keys.D)) {
+            GameStateManager.getInstance(game).setState(GameState.DIALOGUE);
+            return;
         }
 
-        animationTime += deltaTime;
-
-        float mapWidth = background.getWidth();
-        float mapHeight = background.getHeight();
-
-        if (!dialogueVisible) {
-            float dx = 0, dy = 0;
-            float speed = 200f;
-
-            if (Gdx.input.isKeyPressed(Input.Keys.RIGHT) || Gdx.input.isKeyPressed(Input.Keys.D)) dx += speed * deltaTime;
-            if (Gdx.input.isKeyPressed(Input.Keys.LEFT)  || Gdx.input.isKeyPressed(Input.Keys.A)) dx -= speed * deltaTime;
-            if (Gdx.input.isKeyPressed(Input.Keys.UP)    || Gdx.input.isKeyPressed(Input.Keys.W)) dy += speed * deltaTime;
-            if (Gdx.input.isKeyPressed(Input.Keys.DOWN)  || Gdx.input.isKeyPressed(Input.Keys.S)) dy -= speed * deltaTime;
-
-            charX = Math.max(0, Math.min(charX + dx, mapWidth - charWidth));
-            charY = Math.max(0, Math.min(charY + dy, mapHeight - charHeight));
-
-            float cameraHalfWidth = camera.viewportWidth / 2f;
-            float cameraHalfHeight = camera.viewportHeight / 2f;
-
-            float camX = Math.max(cameraHalfWidth, Math.min(charX + charWidth / 2f, mapWidth - cameraHalfWidth));
-            float camY = Math.max(cameraHalfHeight, Math.min(charY + charHeight / 2f, mapHeight - cameraHalfHeight));
-
-            camera.position.set(camX, camY, 0);
+        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+            GameStateManager.getInstance(game).setState(GameState.MENU);
+            return;
         }
 
-        if (started && dialogueVisible && currentCharIndex < currentText.length()) {
-            textTimer += deltaTime;
-            if (textTimer >= charSpeed) {
-                currentCharIndex++;
-                dialogueLabel.setText(currentText.substring(0, currentCharIndex));
-                textTimer = 0f;
-            }
-        }
+        // Mise à jour des entités
+        player.update(deltaTime);
+        monster.update(deltaTime);
 
-        if (Gdx.input.justTouched() && dialogueVisible) {
-            if (currentCharIndex < currentText.length()) {
-                currentCharIndex = currentText.length();
-                dialogueLabel.setText(currentText);
-            } else {
-                dialogueIndex++;
-                if (dialogueIndex < dialogues.length) {
-                    currentText = dialogues[dialogueIndex];
-                    currentCharIndex = 0;
-                    dialogueLabel.setText("");
-                } else {
-                    dialogueVisible = false;
-                    dialogueTable.setVisible(false);
-                }
-            }
-        }
+        // Collisions pour le joueur
+        checkCollisions();
 
+        // Portes
+        checkDoors();
+
+        // Caméra centrée sur le joueur
+        camera.position.set(player.getX(), player.getY(), 0);
         camera.update();
-        stage.act(deltaTime);
     }
 
-    /**
-     * Dessine la map et les textes d'aide
-     */
+    /** Vérifie collisions du joueur avec le layer Collisions */
+    private void checkCollisions() {
+        Rectangle playerBounds = player.getBounds();
+        for (Rectangle rect : collisionRects) {
+            if (playerBounds.overlaps(rect)) {
+                player.undoMovement();
+            }
+        }
+    }
+
+    /** Vérifie si le joueur touche une porte et change de map */
+    private void checkDoors() {
+        Rectangle playerBounds = player.getBounds();
+        for (RectangleMapObject door : doors) {
+            Rectangle rect = door.getRectangle();
+
+            if (playerBounds.overlaps(rect)) {
+                String target = (String) door.getProperties().get("targetMap");
+                float newX = (float) door.getProperties().get("targetX");
+                float newY = (float) door.getProperties().get("targetY");
+
+                loadMap(target);
+                player.setPosition(newX, newY);
+                return;
+            }
+        }
+    }
+
     @Override
     public void render() {
-        renderer.clear(0, 0, 0, 1);
-        renderer.setProjectionMatrix(camera.combined);
+        renderer.clear(1, 1, 1, 1);
+
+        mapRenderer.setView(camera);
+        mapRenderer.render();
 
         renderer.begin();
-        renderer.draw(background, 0, 0);
+        // Rendu des entités
+        player.render(renderer);
+        monster.render(renderer);
 
-        if (dialogueVisible) {
-            renderer.draw(idleFrame, charX, charY, charWidth, charHeight);
-        } else {
-            TextureRegion frame = walkAnimation.getKeyFrame(animationTime);
-            renderer.draw(frame, charX, charY, charWidth, charHeight);
-        }
+        // Texte debug
+        renderer.drawText(font, "Écran de jeu", 100, 300);
+        renderer.drawText(font, "Appuie sur ÉCHAP pour revenir au menu", 100, 250);
+        renderer.drawText(font, "Appuie sur D pour tester le dialogue", 100, 200);
         renderer.end();
-
-        stage.draw();
     }
 
-    /**
-     * Ajuste la caméra quand on redimensionne
-     * @param width nouvelle largeur
-     * @param height nouvelle hauteur
-     */
     @Override
     public void resize(int width, int height) {
-        if (stage != null) stage.getViewport().update(width, height, true);
         camera.setToOrtho(false, width, height);
     }
 
-    /**
-     * Nettoie tout proprement
-     */
     @Override
     public void cleanup() {
-        stage.dispose();
-        font.dispose();
-        background.dispose();
-        for (Texture t : characterFrames) t.dispose();
+        if (font != null) font.dispose();
+        if (map != null) map.dispose();
+        if (mapRenderer != null) mapRenderer.dispose();
+        if (player != null) player = null;
+        if (monster != null) monster = null;
     }
 }

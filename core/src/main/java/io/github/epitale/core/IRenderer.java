@@ -29,4 +29,6 @@ public interface IRenderer {
 
     void setProjectionMatrix(Matrix4 combined);
     void dispose();
+
+    void drawRect(float x, float y, float width, float height);
 }

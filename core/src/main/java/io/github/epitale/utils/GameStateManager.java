@@ -13,7 +13,6 @@ import io.github.epitale.screens.options.NouvellePartieEcran;
 
 /**
  * Gestionnaire central des états du jeu
- * Gère la création et le changement d'écrans
  */
 public class GameStateManager {
 
@@ -22,22 +21,12 @@ public class GameStateManager {
     private final IRenderer renderer;
     private GameState currentState;
 
-    /**
-     * Constructeur privé
-     * @param game l'instance du jeu
-     */
     private GameStateManager(Main game) {
         this.game = game;
-        this.renderer = new LibGDXRenderer(game.batch);
+        this.renderer = new LibGDXRenderer(); // <-- constructeur sans arguments
         this.currentState = GameState.MENU;
     }
 
-    /**
-     * Récupère l'instance unique du GameStateManager
-     * Crée l'instance si elle n'existe pas encore
-     * @param game l'instance du jeu
-     * @return l'instance du manager
-     */
     public static GameStateManager getInstance(Main game) {
         if (instance == null) {
             instance = new GameStateManager(game);
@@ -45,11 +34,6 @@ public class GameStateManager {
         return instance;
     }
 
-    /**
-     * Change l'état du jeu et l'écran correspondant
-     * Utilise automatiquement LibGDXScreenAdapter pour encapsuler nos écrans
-     * @param newState le nouvel état (MENU, EXPLORATION, etc.)
-     */
     public void setState(GameState newState) {
         this.currentState = newState;
         IScreen newScreen = createScreen(newState);
@@ -60,11 +44,6 @@ public class GameStateManager {
         }
     }
 
-    /**
-     * Crée l'écran correspondant à un état
-     * @param state l'état pour lequel créer un écran
-     * @return l'écran créé
-     */
     private IScreen createScreen(GameState state) {
         switch (state) {
             case MENU:
@@ -96,18 +75,10 @@ public class GameStateManager {
         }
     }
 
-    /**
-     * Récupère l'état actuel du jeu
-     * @return l'état actuel
-     */
     public GameState getCurrentState() {
         return currentState;
     }
 
-    /**
-     * Retourne le renderer utilisé par le jeu
-     * @return le renderer
-     */
     public IRenderer getRenderer() {
         return renderer;
     }

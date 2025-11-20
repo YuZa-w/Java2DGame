@@ -33,20 +33,11 @@ public class MenuScreen extends BaseScreen {
     private List<HoverButton> buttons;
     private int selectedIndex = 0;
 
-    /**
-     * Crée le menu principal
-     * @param game l'instance du jeu
-     * @param renderer le renderer pour dessiner
-     */
     public MenuScreen(Main game, IRenderer renderer) {
         super(renderer);
         this.game = game;
     }
 
-    /**
-     * Initialise tout quand on arrive sur le menu
-     * Charge les assets, crée l'interface et lance la musique
-     */
     @Override
     public void onEnter() {
         super.onEnter();
@@ -67,41 +58,24 @@ public class MenuScreen extends BaseScreen {
         updateButtonHover();
     }
 
-    /**
-     * Lance une nouvelle partie
-     * Arrête la musique et va sur l'écran de tutoriel
-     */
     private void startNewGame() {
         assets.stopMusic();
         GameStateManager.getInstance(game).setState(GameState.TUTORIAL);
-        cleanup();
     }
-
-
 
     private void loadGame() {
         // TODO: Chargement des sauvegardes
     }
 
-    /**
-     * Ouvre le menu des options
-     */
     private void openOptions() {
         assets.stopMusic();
         GameStateManager.getInstance(game).setState(GameState.OPTIONS);
     }
 
-    /**
-     * Quitte le jeu complètement
-     */
     private void quitGame() {
         Gdx.app.exit();
     }
 
-    /**
-     * Met à jour le menu chaque frame
-     * @param deltaTime temps depuis la dernière frame
-     */
     @Override
     public void update(float deltaTime) {
         assets.update(deltaTime);
@@ -109,10 +83,6 @@ public class MenuScreen extends BaseScreen {
         stage.act(deltaTime);
     }
 
-    /**
-     * Dessine tout le menu
-     * Les sprites animés, le curseur et les boutons
-     */
     @Override
     public void render() {
         renderer.clear(0, 0, 0, 1);
@@ -120,18 +90,37 @@ public class MenuScreen extends BaseScreen {
         TextureRegion frame1 = assets.getCharacter1Frame();
         TextureRegion frame2 = assets.getCharacter2Frame();
 
+        // Dessiner tous les éléments du renderer en une seule fois
         renderer.begin();
+
+        // Personnages
         renderer.draw(frame1, 100, 80, 128, 128);
         renderer.draw(frame2, 600, 80, 128, 128);
-        renderer.end();
 
-        drawCursor();
+        // Curseur
+        if (!buttons.isEmpty()) {
+            Image selected = buttons.get(selectedIndex).getImage();
+            TextureRegion cursorTex = new TextureRegion(assets.getCursor());
+
+            float cursorWidth = 64f;
+            float cursorHeight = 64f;
+
+            Vector2 buttonPos = new Vector2(0, 0);
+            selected.localToStageCoordinates(buttonPos);
+
+            float cursorX = buttonPos.x - cursorWidth - 20f;
+            float buttonHeight = selected.getHeight() * selected.getScaleY();
+            float cursorY = buttonPos.y + (buttonHeight / 2f) - (cursorHeight / 2f);
+
+            renderer.draw(cursorTex, cursorX, cursorY, cursorWidth, cursorHeight);
+        }
+
+        renderer.end();
         stage.draw();
     }
 
     /**
      * Applique le hover sur le bouton sélectionné par le curseur
-     * Change la couleur et la taille du bouton actif
      */
     private void updateButtonHover() {
         for (int i = 0; i < buttons.size(); i++) {
@@ -147,10 +136,6 @@ public class MenuScreen extends BaseScreen {
         }
     }
 
-    /**
-     * Gère toutes les entrées clavier et souris
-     * Flèches pour naviguer, ENTER pour valider, souris pour survoler
-     */
     private void handleInput() {
         // Clavier ↑ ↓
         if (Gdx.input.isKeyJustPressed(Input.Keys.DOWN)) {
@@ -181,36 +166,6 @@ public class MenuScreen extends BaseScreen {
         }
     }
 
-    /**
-     * Dessine le curseur à côté du bouton sélectionné
-     */
-    private void drawCursor() {
-        if (buttons.isEmpty()) return;
-
-        Image selected = buttons.get(selectedIndex).getImage();
-        Vector2 pos = new Vector2(0, selected.getHeight() / 2f);
-        selected.localToStageCoordinates(pos);
-
-        float cursorWidth = 64f;
-        float cursorHeight = 64f;
-
-        renderer.begin();
-        renderer.draw(
-            assets.getCursor(),
-            pos.x - cursorWidth - 10,
-            pos.y - cursorHeight / 2f,
-            cursorWidth,
-            cursorHeight
-        );
-        renderer.end();
-    }
-
-    /**
-     * Appelé quand on redimensionne la fenêtre
-     * Reconstruit toute l'interface pour qu'elle s'adapte
-     * @param width nouvelle largeur
-     * @param height nouvelle hauteur
-     */
     @Override
     public void resize(int width, int height) {
         stage.getViewport().update(width, height, true);
@@ -220,9 +175,6 @@ public class MenuScreen extends BaseScreen {
         selectedIndex = 0;
     }
 
-    /**
-     * Nettoie tout à la fin
-     */
     @Override
     public void cleanup() {
         if (stage != null) stage.dispose();
