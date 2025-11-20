@@ -1,5 +1,7 @@
 package io.github.epitale.core;
 
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.math.Matrix4;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
@@ -51,6 +53,9 @@ class BaseScreenTest {
         public void draw(com.badlogic.gdx.graphics.Texture texture, float x, float y, float width, float height) {}
 
         @Override
+        public void draw(Texture texture, int x, int y) {}
+
+        @Override
         public void draw(com.badlogic.gdx.graphics.g2d.TextureRegion region, float x, float y, float width, float height) {}
 
         @Override
@@ -60,7 +65,18 @@ class BaseScreenTest {
         public void clear(float r, float g, float b, float a) {}
 
         @Override
+        public void drawRect(float x, float y, float width, float height, float r, float g, float b, float a) {
+
+        }
+
+        @Override
+        public void setProjectionMatrix(Matrix4 combined) {}
+
+        @Override
         public void dispose() {}
+
+        @Override
+        public void drawRect(float x, float y, float width, float height) {}
     }
 
     @BeforeEach
