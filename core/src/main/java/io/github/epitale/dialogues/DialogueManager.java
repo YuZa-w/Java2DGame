@@ -7,17 +7,27 @@ import java.util.Map;
 
 /**
  * Charge et gère tous les dialogues depuis le fichier JSON
+ * C'est lui qui s'occupe de tout charger au démarrage
  */
 public class DialogueManager {
 
     private static DialogueManager instance;
     private Map<String, Dialogue> dialogues;
 
+    /**
+     * Constructeur privé pour le singleton
+     * On charge directement les dialogues à la création
+     */
     private DialogueManager() {
         dialogues = new HashMap<>();
         loadDialogues();
     }
 
+    /**
+     * Retourne l'instance unique du DialogueManager
+     * Crée l'instance si elle n'existe pas encore
+     * @return l'instance du manager
+     */
     public static DialogueManager getInstance() {
         if (instance == null) {
             instance = new DialogueManager();
@@ -25,6 +35,10 @@ public class DialogueManager {
         return instance;
     }
 
+    /**
+     * Charge tous les dialogues depuis le fichier dialogues.json
+     * Met tout dans la map pour pouvoir les récupérer après
+     */
     private void loadDialogues() {
         try {
             Gdx.app.log("DialogueManager", "Chargement des dialogues...");
@@ -52,6 +66,12 @@ public class DialogueManager {
         }
     }
 
+    /**
+     * Récupère un dialogue avec son id
+     * Affiche une erreur si le dialogue n'existe pas
+     * @param id l'identifiant du dialogue à récupérer
+     * @return le dialogue correspondant ou null si introuvable
+     */
     public Dialogue getDialogue(String id) {
         Dialogue d = dialogues.get(id);
         if (d == null) {

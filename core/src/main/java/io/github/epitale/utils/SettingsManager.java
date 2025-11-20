@@ -23,12 +23,18 @@ public class SettingsManager {
     private static final int DEFAULT_HEIGHT = 720;
     private static final float DEFAULT_VOLUME = 0.8f;
 
+    /**
+     * Constructeur privé
+     * Charge les préférences depuis le fichier
+     */
     private SettingsManager() {
         prefs = Gdx.app.getPreferences(PREF_NAME);
     }
 
     /**
      * Récupère l'instance unique
+     * Crée l'instance si elle n'existe pas
+     * @return l'instance du manager
      */
     public static SettingsManager getInstance() {
         if (instance == null) {
@@ -39,9 +45,8 @@ public class SettingsManager {
 
     /**
      * Sauvegarde une résolution en mode fenêtré
-     *
-     * @param width Largeur de la fenêtre
-     * @param height Hauteur de la fenêtre
+     * @param width largeur de la fenêtre
+     * @param height hauteur de la fenêtre
      */
     public void saveWindowedResolution(int width, int height) {
         prefs.putInteger(KEY_WIDTH, width);
@@ -59,8 +64,8 @@ public class SettingsManager {
     }
 
     /**
-     * Applique la résolution sauvegardée
-     * Appeler au démarrage du jeu
+     * Applique la résolution sauvegardée au démarrage
+     * Soit en plein écran, soit en fenêtré
      */
     public void applyResolution() {
         boolean isFullscreen = prefs.getBoolean(KEY_FULLSCREEN, false);
@@ -75,9 +80,8 @@ public class SettingsManager {
     }
 
     /**
-     * Sauvegarde le volume
-     *
-     * @param volume
+     * Sauvegarde le volume audio
+     * @param volume le volume entre 0 et 1
      */
     public void saveVolume(float volume) {
         prefs.putFloat(KEY_VOLUME, volume);
@@ -85,7 +89,8 @@ public class SettingsManager {
     }
 
     /**
-     * @return Le volume sauvegardé
+     * Récupère le volume sauvegardé
+     * @return le volume entre 0 et 1
      */
     public float getVolume() {
         return prefs.getFloat(KEY_VOLUME, DEFAULT_VOLUME);
@@ -93,10 +98,9 @@ public class SettingsManager {
 
     /**
      * Sauvegarde un nombre entier avec une clé donnée
-     * Utiliser par InputManager pour sauvegarder les touches
-     *
-     * @param key
-     * @param value
+     * Utilisé par InputManager pour sauvegarder les touches
+     * @param key le nom de la clé
+     * @param value la valeur à sauvegarder
      */
     public void saveInt(String key, int value) {
         prefs.putInteger(key, value);
@@ -106,10 +110,9 @@ public class SettingsManager {
     /**
      * Récupère un nombre entier sauvegardé
      * Si la clé n'existe pas, retourne la valeur par défaut
-     *
-     * @param key
-     * @param defaultValue
-     * @return
+     * @param key le nom de la clé
+     * @param defaultValue la valeur par défaut
+     * @return la valeur sauvegardée ou la valeur par défaut
      */
     public int getInt(String key, int defaultValue) {
         return prefs.getInteger(key, defaultValue);

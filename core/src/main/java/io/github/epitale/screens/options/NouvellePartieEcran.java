@@ -20,6 +20,7 @@ import io.github.epitale.utils.GameStateManager;
 
 /**
  * Écran nouvelle partie
+ * C'est là où le joueur arrive quand il clique sur "Nouvelle Partie"
  */
 public class NouvellePartieEcran extends BaseScreen {
 
@@ -28,11 +29,20 @@ public class NouvellePartieEcran extends BaseScreen {
     private BitmapFont font;
     private Texture backgroundTexture;
 
+    /**
+     * Constructeur
+     * @param game l'instance du jeu
+     * @param renderer le renderer pour afficher
+     */
     public NouvellePartieEcran(Main game, IRenderer renderer) {
         super(renderer);
         this.game = game;
     }
 
+    /**
+     * Appelé quand on entre dans cet écran
+     * Initialise tout ce qu'il faut
+     */
     @Override
     public void onEnter() {
         super.onEnter();
@@ -51,6 +61,9 @@ public class NouvellePartieEcran extends BaseScreen {
         createUI();
     }
 
+    /**
+     * Crée l'interface avec les boutons
+     */
     private void createUI() {
         Table table = new Table();
         table.setFillParent(true);
@@ -76,6 +89,7 @@ public class NouvellePartieEcran extends BaseScreen {
         backButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
+                cleanup();
                 GameStateManager.getInstance(game).setState(GameState.MENU);
             }
         });
@@ -87,11 +101,18 @@ public class NouvellePartieEcran extends BaseScreen {
         table.add(backButton).width(300).height(60);
     }
 
+    /**
+     * Met à jour la logique de l'écran
+     * @param deltaTime le temps écoulé depuis la dernière frame
+     */
     @Override
     public void update(float deltaTime) {
         stage.act(deltaTime);
     }
 
+    /**
+     * Affiche l'écran
+     */
     @Override
     public void render() {
         renderer.clear(0, 0, 0, 1);
@@ -103,11 +124,19 @@ public class NouvellePartieEcran extends BaseScreen {
         stage.draw();
     }
 
+    /**
+     * Appelé quand on redimensionne la fenêtre
+     * @param width nouvelle largeur
+     * @param height nouvelle hauteur
+     */
     @Override
     public void resize(int width, int height) {
         stage.getViewport().update(width, height, true);
     }
 
+    /**
+     * Nettoie les ressources
+     */
     @Override
     public void cleanup() {
         if (stage != null) stage.dispose();
