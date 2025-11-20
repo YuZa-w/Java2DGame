@@ -50,10 +50,19 @@ public class TutorialScreen extends BaseScreen {
     private enum Direction { IDLE, UP, DOWN, LEFT, RIGHT }
     private Direction currentDirection = Direction.IDLE;
 
+    /**
+     * Crée l'écran de tutoriel
+     * @param game l'instance du jeu
+     * @param renderer le renderer pour dessiner
+     */
     public TutorialScreen(Main game, IRenderer renderer) {
         super(renderer);
     }
 
+    /**
+     * Initialise tout quand on arrive sur l'écran
+     * Charge les textures, prépare les dialogues et le stage
+     */
     @Override
     public void onEnter() {
         super.onEnter();
@@ -166,6 +175,11 @@ public class TutorialScreen extends BaseScreen {
         stage.addActor(dialogueTable);
     }
 
+    /**
+     * Met à jour le tutoriel chaque frame
+     * Gère l'effet lettre par lettre et le passage aux dialogues suivants
+     * @param deltaTime temps écoulé depuis la dernière frame
+     */
     @Override
     public void update(float deltaTime) {
         if (!started) {
@@ -236,6 +250,9 @@ public class TutorialScreen extends BaseScreen {
         stage.act(deltaTime);
     }
 
+    /**
+     * Dessine le fond, le perso et le stage
+     */
     @Override
     public void render() {
         renderer.clear(0, 0, 0, 1);

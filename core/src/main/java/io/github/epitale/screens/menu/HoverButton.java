@@ -22,6 +22,11 @@ public class HoverButton {
     private static final Color NORMAL_COLOR = Color.WHITE;
     private static final Color HOVER_COLOR = Color.YELLOW; // devient jaune au hover
 
+    /**
+     * Constructeur du bouton
+     * @param texture l'image du bouton
+     * @param onClick l'action à faire quand on clique
+     */
     public HoverButton(Texture texture, Runnable onClick) {
         this.image = new Image(texture);
         image.setColor(NORMAL_COLOR);
@@ -29,7 +34,9 @@ public class HoverButton {
     }
 
     /**
-     * Configure les évènements (survol, clic)
+     * Configure les événements (survol, clic)
+     * Gère le changement de couleur et de taille
+     * @param onClick ce qui se passe quand on clique
      */
     private void setupListeners(Runnable onClick) {
         image.addListener(new ClickListener() {
@@ -52,12 +59,18 @@ public class HoverButton {
         });
     }
 
-    /** Retourne l'image pour l'ajouter au Stage */
+    /**
+     * Retourne l'image pour l'ajouter au Stage
+     * @return l'image du bouton
+     */
     public Image getImage() {
         return image;
     }
 
-    /** Déclenche le clic du bouton (utile pour ENTER) */
+    /**
+     * Déclenche le clic du bouton manuellement
+     * Utile pour simuler un clic avec la touche ENTER
+     */
     public void click() {
         for (EventListener listener : image.getListeners()) {
             if (listener instanceof ClickListener) {

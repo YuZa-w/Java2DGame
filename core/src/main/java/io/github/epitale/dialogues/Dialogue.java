@@ -5,6 +5,7 @@ import java.util.Map;
 
 /**
  * Représente un dialogue complet avec un PNJ
+ * C'est ici qu'on stocke tout ce qu'un PNJ peut dire
  */
 public class Dialogue {
 
@@ -15,6 +16,7 @@ public class Dialogue {
     private Map<String, String> responses;
 
     /**
+     * Récupère l'id du dialogue
      * @return l'identifiant unique du dialogue
      */
     public String getId() {
@@ -22,6 +24,7 @@ public class Dialogue {
     }
 
     /**
+     * Donne le nom du PNJ
      * @return le nom du PNJ qui parle
      */
     public String getNpc() {
@@ -29,6 +32,7 @@ public class Dialogue {
     }
 
     /**
+     * Retourne ce que le PNJ dit au début
      * @return le texte initial du dialogue
      */
     public String getText() {
@@ -36,6 +40,7 @@ public class Dialogue {
     }
 
     /**
+     * Retourne tous les choix qu'on peut faire
      * @return la liste des choix possibles
      */
     public List<DialogueChoice> getChoices() {
@@ -43,8 +48,8 @@ public class Dialogue {
     }
 
     /**
-     * Récupère la réponse correspondant à un choix
-     * @param responseId l'identifiant de la réponse
+     * Cherche la réponse qui correspond au choix qu'on a fait
+     * @param responseId l'id de la réponse qu'on veut
      * @return le texte de la réponse
      */
     public String getResponse(String responseId) {

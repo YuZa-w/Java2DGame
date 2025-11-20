@@ -21,6 +21,7 @@ import io.github.epitale.utils.GameStateManager;
 
 /**
  * Écran des dialogues
+ * C'est là qu'on parle avec les PNJ et qu'on fait nos choix
  */
 public class DialogueScreen extends BaseScreen {
 
@@ -32,12 +33,22 @@ public class DialogueScreen extends BaseScreen {
     private Label dialogueLabel;
     private Table choicesTable;
 
+    /**
+     * Crée l'écran de dialogue
+     * @param game l'instance principale du jeu
+     * @param dialogue le dialogue à afficher
+     * @param renderer le renderer pour dessiner
+     */
     public DialogueScreen(Main game, Dialogue dialogue, IRenderer renderer) {
         super(renderer);
         this.game = game;
         this.currentDialogue = dialogue;
     }
 
+    /**
+     * S'exécute quand on arrive sur l'écran
+     * Initialise le stage, la font et crée l'interface
+     */
     @Override
     public void onEnter() {
         super.onEnter();
@@ -56,6 +67,10 @@ public class DialogueScreen extends BaseScreen {
         createUI();
     }
 
+    /**
+     * Construit toute l'interface du dialogue
+     * Crée le nom du PNJ, son texte et les boutons de choix
+     */
     private void createUI() {
         Table mainTable = new Table();
         mainTable.setFillParent(true);
@@ -78,6 +93,10 @@ public class DialogueScreen extends BaseScreen {
         buildChoices();
     }
 
+    /**
+     * Crée tous les boutons de choix
+     * Un bouton par choix possible dans le dialogue
+     */
     private void buildChoices() {
         choicesTable.clear();
 
@@ -100,6 +119,11 @@ public class DialogueScreen extends BaseScreen {
         }
     }
 
+    /**
+     * Gère ce qui se passe quand on clique sur un choix
+     * Affiche la réponse du PNJ et met un bouton Continuer
+     * @param choice le choix qu'on a fait
+     */
     private void handleChoice(DialogueChoice choice) {
         String response = currentDialogue.getResponse(choice.getResponseId());
         dialogueLabel.setText(response);
@@ -121,11 +145,19 @@ public class DialogueScreen extends BaseScreen {
         choicesTable.add(continueBtn).width(300).height(60);
     }
 
+    /**
+     * Met à jour l'écran à chaque frame
+     * @param deltaTime le temps écoulé depuis la dernière frame
+     */
     @Override
     public void update(float deltaTime) {
         stage.act(deltaTime);
     }
 
+    /**
+     * Dessine tout à l'écran
+     * Le fond d'abord puis le stage avec les textes
+     */
     @Override
     public void render() {
         renderer.clear(0, 0, 0, 1);
@@ -138,11 +170,19 @@ public class DialogueScreen extends BaseScreen {
         stage.draw();
     }
 
+    /**
+     * Appeler quand on redimensionne la fenêtre
+     * @param width nouvelle largeur
+     * @param height nouvelle hauteur
+     */
     @Override
     public void resize(int width, int height) {
         stage.getViewport().update(width, height, true);
     }
 
+    /**
+     * Libère toutes les ressources
+     */
     @Override
     public void cleanup() {
         if (stage != null) stage.dispose();

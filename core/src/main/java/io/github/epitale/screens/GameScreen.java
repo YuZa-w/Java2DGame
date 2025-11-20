@@ -43,10 +43,19 @@ public class GameScreen extends BaseScreen {
     private BitmapFont font;
     private OrthographicCamera camera;
 
+    /**
+     * Crée l'écran de jeu
+     * @param game l'instance principale du jeu
+     * @param renderer le renderer pour dessiner
+     */
     public GameScreen(Main game, IRenderer renderer) {
         super(renderer);
     }
 
+    /**
+     * Initialise tout quand on arrive sur l'écran
+     * Charge la map et prépare la caméra
+     */
     @Override
     public void onEnter() {
         super.onEnter();
@@ -103,6 +112,11 @@ public class GameScreen extends BaseScreen {
         stage.addActor(dialogueTable);
     }
 
+    /**
+     * Gère les inputs du joueur
+     * D pour dialogue, ÉCHAP pour retour au menu
+     * @param deltaTime temps écoulé depuis la dernière frame
+     */
     @Override
     public void update(float deltaTime) {
 
@@ -167,6 +181,9 @@ public class GameScreen extends BaseScreen {
         stage.act(deltaTime);
     }
 
+    /**
+     * Dessine la map et les textes d'aide
+     */
     @Override
     public void render() {
         renderer.clear(0, 0, 0, 1);
@@ -186,12 +203,20 @@ public class GameScreen extends BaseScreen {
         stage.draw();
     }
 
+    /**
+     * Ajuste la caméra quand on redimensionne
+     * @param width nouvelle largeur
+     * @param height nouvelle hauteur
+     */
     @Override
     public void resize(int width, int height) {
         if (stage != null) stage.getViewport().update(width, height, true);
         camera.setToOrtho(false, width, height);
     }
 
+    /**
+     * Nettoie tout proprement
+     */
     @Override
     public void cleanup() {
         stage.dispose();

@@ -1,7 +1,8 @@
 package io.github.epitale;
 
 /**
- * Différents états possible du jeu
+ * Différents états possibles du jeu
+ * Permet de savoir dans quel écran on est
  */
 public enum GameState {
     /**

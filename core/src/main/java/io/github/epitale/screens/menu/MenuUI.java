@@ -17,9 +17,14 @@ public class MenuUI {
     private final Stage stage;
     private final MenuAssets assets;
 
-    // ↓ LISTE DES BOUTONS POUR MenuScreen
+    // Liste des boutons pour la navigation au clavier
     private final List<HoverButton> buttons = new ArrayList<>();
 
+    /**
+     * Constructeur
+     * @param stage le stage où on ajoute les éléments
+     * @param assets les ressources du menu (textures)
+     */
     public MenuUI(Stage stage, MenuAssets assets) {
         this.stage = stage;
         this.assets = assets;
@@ -27,6 +32,10 @@ public class MenuUI {
 
     /**
      * Construit l'interface avec les boutons et leurs actions
+     * @param onNewGame action pour nouvelle partie
+     * @param onLoadGame action pour charger
+     * @param onOptions action pour les options
+     * @param onQuit action pour quitter
      */
     public void build(Runnable onNewGame, Runnable onLoadGame, Runnable onOptions, Runnable onQuit) {
         buttons.clear(); // éviter duplication si resize
@@ -46,11 +55,21 @@ public class MenuUI {
         stage.addActor(mainTable);
     }
 
-    /** Retourne la liste des HoverButton pour MenuScreen */
+    /**
+     * Retourne la liste des boutons
+     * Utilisé pour la navigation au clavier
+     * @return la liste de tous les boutons
+     */
     public List<HoverButton> getButtons() {
         return buttons;
     }
 
+    /**
+     * Ajoute le logo en haut du menu
+     * @param table la table où ajouter
+     * @param screenWidth largeur de l'écran
+     * @param screenHeight hauteur de l'écran
+     */
     private void addLogo(Table table, float screenWidth, float screenHeight) {
         Image logo = new Image(assets.getLogo());
 
@@ -63,6 +82,13 @@ public class MenuUI {
         table.row();
     }
 
+    /**
+     * Ajoute le bouton nouvelle partie
+     * @param table la table où ajouter
+     * @param screenWidth largeur de l'écran
+     * @param screenHeight hauteur de l'écran
+     * @param action ce qui se passe au clic
+     */
     private void addNewGameButton(Table table, float screenWidth, float screenHeight, Runnable action) {
         HoverButton button = new HoverButton(assets.getButtonNewGame(), action);
         buttons.add(button);
@@ -73,6 +99,13 @@ public class MenuUI {
         table.row();
     }
 
+    /**
+     * Ajoute le bouton charger partie
+     * @param table la table où ajouter
+     * @param screenWidth largeur de l'écran
+     * @param screenHeight hauteur de l'écran
+     * @param action ce qui se passe au clic
+     */
     private void addLoadGameButton(Table table, float screenWidth, float screenHeight, Runnable action) {
         HoverButton button = new HoverButton(assets.getButtonLoadGame(), action);
         buttons.add(button);
@@ -83,6 +116,13 @@ public class MenuUI {
         table.row();
     }
 
+    /**
+     * Ajoute le bouton options
+     * @param table la table où ajouter
+     * @param screenWidth largeur de l'écran
+     * @param screenHeight hauteur de l'écran
+     * @param action ce qui se passe au clic
+     */
     private void addOptionsButton(Table table, float screenWidth, float screenHeight, Runnable action) {
         HoverButton button = new HoverButton(assets.getButtonOptions(), action);
         buttons.add(button);
@@ -93,6 +133,13 @@ public class MenuUI {
         table.row();
     }
 
+    /**
+     * Ajoute le bouton quitter
+     * @param table la table où ajouter
+     * @param screenWidth largeur de l'écran
+     * @param screenHeight hauteur de l'écran
+     * @param action ce qui se passe au clic
+     */
     private void addQuitButton(Table table, float screenWidth, float screenHeight, Runnable action) {
         HoverButton button = new HoverButton(assets.getButtonQuit(), action);
         buttons.add(button);
