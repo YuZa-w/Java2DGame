@@ -34,7 +34,7 @@ public class MenuAssets {
         buttonLoadGameTexture = new Texture(Gdx.files.internal("images/button_continue.png"));
         buttonOptionsTexture = new Texture(Gdx.files.internal("images/button_options.png"));
         buttonQuitTexture = new Texture(Gdx.files.internal("images/button_quit.png"));
-        cursorTexture = new Texture(Gdx.files.internal("images/curseur.png"));
+        cursorTexture = new Texture(Gdx.files.internal("images/cursor.png"));
         menuMusic = Gdx.audio.newMusic(Gdx.files.internal("sounds/menu_theme-V2.wav"));
 
         character1Sheet = new Texture(Gdx.files.internal("images/cochon_menuscreen.png"));
@@ -45,13 +45,13 @@ public class MenuAssets {
 
         TextureRegion[][] tmp1 = TextureRegion.split(
             character1Sheet,
-            character1Sheet.getWidth() / 4,
+            character1Sheet.getWidth() / 2,
             character1Sheet.getHeight()
         );
 
         TextureRegion[][] tmp2 = TextureRegion.split(
             character2Sheet,
-            character2Sheet.getWidth() / 4,
+            character2Sheet.getWidth() / 2,
             character2Sheet.getHeight()
         );
 

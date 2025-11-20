@@ -1,23 +1,75 @@
 {
   "dialogues": [
     {
-      "id": "dasel_intro",
+      "id": "Dasel_intro",
       "npc": "Dasel",
-      "text": "Tu veux m'aider à sauver Valentine ?",
+      "text": [
+        "Tu veux m'aider à sauver Valentine ?"
+      ],
       "choices": [
         {
           "text": "Oui, allons-y !",
-          "responseId": "response_yes"
+          "responseId": "response_yes",
+          "nextId": "Dasel_plan"
         },
         {
           "text": "Non, désolé...",
-          "responseId": "response_no"
+          "responseId": "response_no",
+          "nextId": "Dasel_goodbye"
         }
       ],
       "responses": {
-        "response_yes": "Super ! Je savais que je pouvais compter sur toi.",
-        "response_no": "Oh... Je comprends, c'est dangereux..."
+        "response_yes": ["Super ! Je savais que je pouvais compter sur toi."],
+        "response_no": ["Oh... Je comprends, c'est dangereux..."]
       }
+    },
+
+    {
+      "id": "Dasel_plan",
+      "npc": "Dasel",
+      "text": [
+        "Maintenant, suis-moi, on va voir ce que tu as dans le ventre."
+      ]
+    },
+
+    {
+      "id": "Dasel_goodbye",
+      "npc": "Dasel",
+      "text": [
+        "Tant pis, nous sommes tous voués à disparaître.",
+        "Je pensais que tu étais l'élu.",
+        "Pas grave...",
+        "Laisse tomber...",
+        "C'est pas comme si t'étais le seul à pouvoir nous aider..."
+      ],
+      "choices": [
+        {
+          "text": "Finalement, je veux bien relever le défi",
+          "responseId": "response_retry",
+          "nextId": "Dasel_plan"
+        },
+        {
+          "text": "Au revoir.",
+          "responseId": "response_bye",
+          "nextId": "end_dialogue"
+        }
+      ],
+      "responses": {
+        "response_retry": ["...Très bien. On a perdu assez de temps."],
+        "response_bye": ["Adieu alors."]
+      }
+    },
+
+    {
+      "id": "end_dialogue",
+      "npc": "Narrateur",
+      "text": ["Vous vous éloignez définitivement de Dasel."]
+    },
+
+    {
+      "id": "start_adventure",
+      "npc": "Dasel",
+      "text": [""]
     }
   ]
 }

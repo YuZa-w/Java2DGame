@@ -6,18 +6,22 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import io.github.epitale.core.IRenderer;
 
 /**
  * Implémentation LibGDX de IRenderer
- * Encapsule SpriteBatch pour le rendre interchangeable
+ * Permet de dessiner textures, texte et rectangles
  */
 public class LibGDXRenderer implements IRenderer {
 
     private final SpriteBatch batch;
+    private final ShapeRenderer shapeRenderer;
 
-    public LibGDXRenderer(SpriteBatch batch) {
-        this.batch = batch;
+    /** Constructeur unique qui initialise batch et ShapeRenderer */
+    public LibGDXRenderer() {
+        this.batch = new SpriteBatch();
+        this.shapeRenderer = new ShapeRenderer();
     }
 
     @Override
@@ -52,7 +56,21 @@ public class LibGDXRenderer implements IRenderer {
     }
 
     @Override
+    public void drawRect(float x, float y, float width, float height) {
+        // On utilise ShapeRenderer pour les rectangles
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+        shapeRenderer.rect(x, y, width, height);
+        shapeRenderer.end();
+    }
+
+    @Override
     public void dispose() {
         batch.dispose();
+        shapeRenderer.dispose();
+    }
+
+    /** Accesseur pour récupérer le SpriteBatch si nécessaire */
+    public SpriteBatch getBatch() {
+        return batch;
     }
 }

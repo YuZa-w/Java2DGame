@@ -62,4 +62,6 @@ public interface IRenderer {
      * Libère les ressources du renderer
      */
     void dispose();
+
+    void drawRect(float x, float y, float width, float height);
 }

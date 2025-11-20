@@ -13,7 +13,6 @@ import io.github.epitale.screens.options.NouvellePartieEcran;
 
 /**
  * Gestionnaire central des états du jeu
- * Gère la création et le changement d'écrans
  */
 public class GameStateManager {
 
@@ -24,7 +23,7 @@ public class GameStateManager {
 
     private GameStateManager(Main game) {
         this.game = game;
-        this.renderer = new LibGDXRenderer(game.batch);
+        this.renderer = new LibGDXRenderer(); // <-- constructeur sans arguments
         this.currentState = GameState.MENU;
     }
 
@@ -35,12 +34,6 @@ public class GameStateManager {
         return instance;
     }
 
-    /**
-     * Change l'état du jeu et l'écran correspondant
-     * Utilise automatiquement LibGDXScreenAdapter pour wrapper nos écrans
-     *
-     * @param newState Le nouvel état (MENU, EXPLORATION, etc.)
-     */
     public void setState(GameState newState) {
         this.currentState = newState;
         IScreen newScreen = createScreen(newState);
@@ -86,10 +79,6 @@ public class GameStateManager {
         return currentState;
     }
 
-    /**
-     * Retourne le renderer utilisé par le jeu
-     * @return le renderer
-     */
     public IRenderer getRenderer() {
         return renderer;
     }

@@ -90,12 +90,32 @@ public class MenuScreen extends BaseScreen {
         TextureRegion frame1 = assets.getCharacter1Frame();
         TextureRegion frame2 = assets.getCharacter2Frame();
 
+        // Dessiner tous les éléments du renderer en une seule fois
         renderer.begin();
+
+        // Personnages
         renderer.draw(frame1, 100, 80, 128, 128);
         renderer.draw(frame2, 600, 80, 128, 128);
-        renderer.end();
 
-        drawCursor();
+        // Curseur
+        if (!buttons.isEmpty()) {
+            Image selected = buttons.get(selectedIndex).getImage();
+            TextureRegion cursorTex = new TextureRegion(assets.getCursor());
+
+            float cursorWidth = 64f;
+            float cursorHeight = 64f;
+
+            Vector2 buttonPos = new Vector2(0, 0);
+            selected.localToStageCoordinates(buttonPos);
+
+            float cursorX = buttonPos.x - cursorWidth - 20f;
+            float buttonHeight = selected.getHeight() * selected.getScaleY();
+            float cursorY = buttonPos.y + (buttonHeight / 2f) - (cursorHeight / 2f);
+
+            renderer.draw(cursorTex, cursorX, cursorY, cursorWidth, cursorHeight);
+        }
+
+        renderer.end();
         stage.draw();
     }
 
@@ -144,27 +164,6 @@ public class MenuScreen extends BaseScreen {
                 updateButtonHover();
             }
         }
-    }
-
-    private void drawCursor() {
-        if (buttons.isEmpty()) return;
-
-        Image selected = buttons.get(selectedIndex).getImage();
-        Vector2 pos = new Vector2(0, selected.getHeight() / 2f);
-        selected.localToStageCoordinates(pos);
-
-        float cursorWidth = 64f;
-        float cursorHeight = 64f;
-
-        renderer.begin();
-        renderer.draw(
-            assets.getCursor(),
-            pos.x - cursorWidth - 10,
-            pos.y - cursorHeight / 2f,
-            cursorWidth,
-            cursorHeight
-        );
-        renderer.end();
     }
 
     @Override

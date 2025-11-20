@@ -16,7 +16,7 @@ public class Main extends Game {
     @Override
     public void create() {
         batch = new SpriteBatch();
-        renderer = new LibGDXRenderer(batch);
+        renderer = new LibGDXRenderer();
 
         SettingsManager.getInstance().applyResolution();
 
