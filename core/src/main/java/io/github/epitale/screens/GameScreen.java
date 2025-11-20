@@ -68,13 +68,6 @@ public class GameScreen extends BaseScreen {
 
         idleFrame = new TextureRegion(characterFrames[0]);
 
-        TextureRegion[] walkFrames = new TextureRegion[]{
-            new TextureRegion(characterFrames[1]),
-            new TextureRegion(characterFrames[2])
-        };
-        walkAnimation = new Animation<>(0.15f, walkFrames);
-        walkAnimation.setPlayMode(Animation.PlayMode.LOOP);
-
         charWidth = idleFrame.getRegionWidth() * 2f;
         charHeight = idleFrame.getRegionHeight() * 2f;
         charX = 150;
@@ -132,11 +125,9 @@ public class GameScreen extends BaseScreen {
             if (Gdx.input.isKeyPressed(Input.Keys.UP)    || Gdx.input.isKeyPressed(Input.Keys.W)) dy += speed * deltaTime;
             if (Gdx.input.isKeyPressed(Input.Keys.DOWN)  || Gdx.input.isKeyPressed(Input.Keys.S)) dy -= speed * deltaTime;
 
-            // Limiter le personnage dans la map
             charX = Math.max(0, Math.min(charX + dx, mapWidth - charWidth));
             charY = Math.max(0, Math.min(charY + dy, mapHeight - charHeight));
 
-            // Limiter la caméra
             float cameraHalfWidth = camera.viewportWidth / 2f;
             float cameraHalfHeight = camera.viewportHeight / 2f;
 

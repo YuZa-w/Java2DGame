@@ -56,7 +56,6 @@ public class LibGDXRenderer implements IRenderer {
     @Override
     public void drawRect(float x, float y, float width, float height,
                          float r, float g, float b, float a) {
-        // Optionnel : laisser vide si tu n'utilises pas encore
     }
 
     @Override

@@ -32,14 +32,23 @@ public class TutorialScreen extends BaseScreen {
     private float startDelay = 1.5f;
 
     private Texture background;
-    private Texture[] characterFrames;
-    private Animation<TextureRegion> walkAnimation;
-    private TextureRegion idleFrame;
+    private Texture[] daselFrames;
+    private TextureRegion daselIdleFrame;
+
+    private Texture[] playerFrames;
+    private TextureRegion playerIdleFrame;
+    private Animation<TextureRegion> playerWalkRight, playerWalkLeft, playerWalkUp, playerWalkDown;
+
     private float animationTime = 0f;
-    private float charX, charY, charWidth, charHeight;
+    private float playerX, playerY, playerWidth, playerHeight;
+    private float daselX = 300; // Position fixe de Dasel
+    private float daselY = 250;
 
     private BitmapFont font;
     private OrthographicCamera camera;
+
+    private enum Direction { IDLE, UP, DOWN, LEFT, RIGHT }
+    private Direction currentDirection = Direction.IDLE;
 
     public TutorialScreen(Main game, IRenderer renderer) {
         super(renderer);
@@ -49,39 +58,84 @@ public class TutorialScreen extends BaseScreen {
     public void onEnter() {
         super.onEnter();
 
-        // Caméra
         camera = new OrthographicCamera();
         camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
 
-        // Stage et dialogue
         stage = new Stage(new ScreenViewport());
         Gdx.input.setInputProcessor(stage);
 
+        // Background
         background = new Texture(Gdx.files.internal("images/dasel/Spawn.png"));
         background.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
 
-        // Personnage
-        characterFrames = new Texture[]{
-            new Texture(Gdx.files.internal("images/dasel/dasel de devant qui bouge pas.png")),
-            new Texture(Gdx.files.internal("images/dasel/dasel marche a droite-1.png")),
-            new Texture(Gdx.files.internal("images/dasel/dasel marche a droite-2.png"))
+        // Dasel
+        daselFrames = new Texture[]{
+            new Texture(Gdx.files.internal("images/dasel/dasel de devant qui bouge pas.png"))
+        };
+        daselIdleFrame = new TextureRegion(daselFrames[0]);
+
+        // Player
+        playerFrames = new Texture[]{
+            new Texture(Gdx.files.internal("images/png/de-dos-1.png")),
+            new Texture(Gdx.files.internal("images/png/marche-a-droite-1.png")),
+            new Texture(Gdx.files.internal("images/png/marche-a-droite-2.png")),
+            new Texture(Gdx.files.internal("images/png/marche-a-droite-3.png")),
+            new Texture(Gdx.files.internal("images/png/marche-a-droite-4.png")),
+            new Texture(Gdx.files.internal("images/png/marche-a-droite-5.png")),
+            new Texture(Gdx.files.internal("images/png/marche-a-gauche-1.png")),
+            new Texture(Gdx.files.internal("images/png/marche-a-gauche-2.png")),
+            new Texture(Gdx.files.internal("images/png/marche-a-gauche-3.png")),
+            new Texture(Gdx.files.internal("images/png/marche-a-gauche-4.png")),
+            new Texture(Gdx.files.internal("images/png/marche-a-gauche-5.png")),
+            new Texture(Gdx.files.internal("images/png/marche-de-dos-1.png")),
+            new Texture(Gdx.files.internal("images/png/marche-de-dos-2.png")),
+            new Texture(Gdx.files.internal("images/png/marche-de-dos-3.png")),
+            new Texture(Gdx.files.internal("images/png/marche-de-face-1.png")),
+            new Texture(Gdx.files.internal("images/png/marche-de-face-2.png")),
+            new Texture(Gdx.files.internal("images/png/marche-de-face-3.png"))
         };
 
-        idleFrame = new TextureRegion(characterFrames[0]);
+        playerIdleFrame = new TextureRegion(playerFrames[0]);
 
-        TextureRegion[] walkFrames = new TextureRegion[]{
-            new TextureRegion(characterFrames[1]),
-            new TextureRegion(characterFrames[2])
-        };
-        walkAnimation = new Animation<>(0.15f, walkFrames);
-        walkAnimation.setPlayMode(Animation.PlayMode.LOOP);
+        playerWalkUp = new Animation<>(0.15f,
+            new TextureRegion(playerFrames[11]),
+            new TextureRegion(playerFrames[12]),
+            new TextureRegion(playerFrames[13])
+        );
+        playerWalkUp.setPlayMode(Animation.PlayMode.LOOP);
 
-        charWidth = idleFrame.getRegionWidth() * 2f;
-        charHeight = idleFrame.getRegionHeight() * 2f;
-        charX = 150;
-        charY = 150;
+        playerWalkDown = new Animation<>(0.15f,
+            new TextureRegion(playerFrames[14]),
+            new TextureRegion(playerFrames[15]),
+            new TextureRegion(playerFrames[16])
+        );
+        playerWalkDown.setPlayMode(Animation.PlayMode.LOOP);
 
-        // Dialogue
+        playerWalkRight = new Animation<>(0.15f,
+            new TextureRegion(playerFrames[1]),
+            new TextureRegion(playerFrames[2]),
+            new TextureRegion(playerFrames[3]),
+            new TextureRegion(playerFrames[4]),
+            new TextureRegion(playerFrames[5])
+        );
+        playerWalkRight.setPlayMode(Animation.PlayMode.LOOP);
+
+        playerWalkLeft = new Animation<>(0.15f,
+            new TextureRegion(playerFrames[6]),
+            new TextureRegion(playerFrames[7]),
+            new TextureRegion(playerFrames[8]),
+            new TextureRegion(playerFrames[9]),
+            new TextureRegion(playerFrames[10])
+        );
+        playerWalkLeft.setPlayMode(Animation.PlayMode.LOOP);
+
+        // Taille et position du joueur
+        playerWidth = daselIdleFrame.getRegionWidth() * 2f;
+        playerHeight = daselIdleFrame.getRegionHeight() * 2f;
+        playerX = 150;
+        playerY = 150;
+
+        // Dialogues
         font = new BitmapFont();
         font.getData().setScale(2f);
         Label.LabelStyle style = new Label.LabelStyle(font, Color.WHITE);
@@ -98,11 +152,11 @@ public class TutorialScreen extends BaseScreen {
 
         dialogueTable = new Table();
         float padding = 30f;
-        float tableWidth = Gdx.graphics.getWidth() - charWidth - 2 * padding;
+        float tableWidth = Gdx.graphics.getWidth() - playerWidth - 2 * padding;
         float tableHeight = Gdx.graphics.getHeight() * 0.35f;
 
         dialogueTable.setSize(tableWidth, tableHeight);
-        dialogueTable.setPosition(charWidth + padding, padding);
+        dialogueTable.setPosition(playerWidth + padding, padding);
         dialogueTable.add(dialogueLabel)
             .width(tableWidth - padding)
             .expandY()
@@ -114,7 +168,6 @@ public class TutorialScreen extends BaseScreen {
 
     @Override
     public void update(float deltaTime) {
-
         if (!started) {
             startDelay -= deltaTime;
             if (startDelay <= 0) started = true;
@@ -125,27 +178,30 @@ public class TutorialScreen extends BaseScreen {
         float mapWidth = background.getWidth();
         float mapHeight = background.getHeight();
 
-        // Mouvement personnage + caméra
+        // Déplacement joueur après dialogue
         if (!dialogueVisible) {
             float dx = 0, dy = 0;
             float speed = 200f;
 
             if (Gdx.input.isKeyPressed(Input.Keys.RIGHT) || Gdx.input.isKeyPressed(Input.Keys.D)) dx += speed * deltaTime;
-            if (Gdx.input.isKeyPressed(Input.Keys.LEFT)  || Gdx.input.isKeyPressed(Input.Keys.A)) dx -= speed * deltaTime;
-            if (Gdx.input.isKeyPressed(Input.Keys.UP)    || Gdx.input.isKeyPressed(Input.Keys.W)) dy += speed * deltaTime;
-            if (Gdx.input.isKeyPressed(Input.Keys.DOWN)  || Gdx.input.isKeyPressed(Input.Keys.S)) dy -= speed * deltaTime;
+            if (Gdx.input.isKeyPressed(Input.Keys.LEFT) || Gdx.input.isKeyPressed(Input.Keys.A)) dx -= speed * deltaTime;
+            if (Gdx.input.isKeyPressed(Input.Keys.UP) || Gdx.input.isKeyPressed(Input.Keys.W)) dy += speed * deltaTime;
+            if (Gdx.input.isKeyPressed(Input.Keys.DOWN) || Gdx.input.isKeyPressed(Input.Keys.S)) dy -= speed * deltaTime;
 
-            // Limiter le personnage dans la map
-            charX = Math.max(0, Math.min(charX + dx, mapWidth - charWidth));
-            charY = Math.max(0, Math.min(charY + dy, mapHeight - charHeight));
+            if (dx > 0) currentDirection = Direction.RIGHT;
+            else if (dx < 0) currentDirection = Direction.LEFT;
+            else if (dy > 0) currentDirection = Direction.UP;
+            else if (dy < 0) currentDirection = Direction.DOWN;
+            else currentDirection = Direction.IDLE;
 
-            // Limiter la caméra
+            playerX = Math.max(0, Math.min(playerX + dx, mapWidth - playerWidth));
+            playerY = Math.max(0, Math.min(playerY + dy, mapHeight - playerHeight));
+
+            // Camera
             float cameraHalfWidth = camera.viewportWidth / 2f;
             float cameraHalfHeight = camera.viewportHeight / 2f;
-
-            float camX = Math.max(cameraHalfWidth, Math.min(charX + charWidth / 2f, mapWidth - cameraHalfWidth));
-            float camY = Math.max(cameraHalfHeight, Math.min(charY + charHeight / 2f, mapHeight - cameraHalfHeight));
-
+            float camX = Math.max(cameraHalfWidth, Math.min(playerX + playerWidth / 2f, mapWidth - cameraHalfWidth));
+            float camY = Math.max(cameraHalfHeight, Math.min(playerY + playerHeight / 2f, mapHeight - cameraHalfHeight));
             camera.position.set(camX, camY, 0);
         }
 
@@ -159,7 +215,6 @@ public class TutorialScreen extends BaseScreen {
             }
         }
 
-        // Avancer dialogue au clic
         if (Gdx.input.justTouched() && dialogueVisible) {
             if (currentCharIndex < currentText.length()) {
                 currentCharIndex = currentText.length();
@@ -189,14 +244,19 @@ public class TutorialScreen extends BaseScreen {
         renderer.begin();
         renderer.draw(background, 0, 0);
 
-        if (dialogueVisible) {
-            renderer.draw(idleFrame, charX, charY, charWidth, charHeight);
-        } else {
-            TextureRegion frame = walkAnimation.getKeyFrame(animationTime);
-            renderer.draw(frame, charX, charY, charWidth, charHeight);
-        }
-        renderer.end();
+        renderer.draw(daselIdleFrame, daselX, daselY, playerWidth, playerHeight);
 
+        TextureRegion frame;
+        switch (currentDirection) {
+            case RIGHT: frame = playerWalkRight.getKeyFrame(animationTime); break;
+            case LEFT: frame = playerWalkLeft.getKeyFrame(animationTime); break;
+            case UP: frame = playerWalkUp.getKeyFrame(animationTime); break;
+            case DOWN: frame = playerWalkDown.getKeyFrame(animationTime); break;
+            default: frame = playerIdleFrame; break;
+        }
+        renderer.draw(frame, playerX, playerY, playerWidth, playerHeight);
+
+        renderer.end();
         stage.draw();
     }
 
@@ -211,6 +271,7 @@ public class TutorialScreen extends BaseScreen {
         stage.dispose();
         font.dispose();
         background.dispose();
-        for (Texture t : characterFrames) t.dispose();
+        for (Texture t : daselFrames) t.dispose();
+        for (Texture t : playerFrames) t.dispose();
     }
 }
