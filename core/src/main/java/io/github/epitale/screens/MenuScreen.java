@@ -33,11 +33,20 @@ public class MenuScreen extends BaseScreen {
     private List<HoverButton> buttons;
     private int selectedIndex = 0;
 
+    /**
+     * Crée le menu principal
+     * @param game l'instance du jeu
+     * @param renderer le renderer pour dessiner
+     */
     public MenuScreen(Main game, IRenderer renderer) {
         super(renderer);
         this.game = game;
     }
 
+    /**
+     * Initialise tout quand on arrive sur le menu
+     * Charge les assets, crée l'interface et lance la musique
+     */
     @Override
     public void onEnter() {
         super.onEnter();
@@ -58,25 +67,43 @@ public class MenuScreen extends BaseScreen {
         updateButtonHover();
     }
 
+    /**
+     * Lance une nouvelle partie
+     * Arrête la musique et va sur l'écran de tutoriel
+     */
     private void startNewGame() {
         assets.stopMusic();
         game.setScreen(new TutorialScreen(game));
         dispose();
     }
 
+    /**
+     * Charge une partie sauvegardée
+     * Pas encore implémenté
+     */
     private void loadGame() {
         // TODO: Chargement des sauvegardes
     }
 
+    /**
+     * Ouvre le menu des options
+     */
     private void openOptions() {
         assets.stopMusic();
         GameStateManager.getInstance(game).setState(GameState.OPTIONS);
     }
 
+    /**
+     * Quitte le jeu complètement
+     */
     private void quitGame() {
         Gdx.app.exit();
     }
 
+    /**
+     * Met à jour le menu chaque frame
+     * @param deltaTime temps depuis la dernière frame
+     */
     @Override
     public void update(float deltaTime) {
         assets.update(deltaTime);
@@ -84,6 +111,10 @@ public class MenuScreen extends BaseScreen {
         stage.act(deltaTime);
     }
 
+    /**
+     * Dessine tout le menu
+     * Les sprites animés, le curseur et les boutons
+     */
     @Override
     public void render() {
         renderer.clear(0, 0, 0, 1);
@@ -102,6 +133,7 @@ public class MenuScreen extends BaseScreen {
 
     /**
      * Applique le hover sur le bouton sélectionné par le curseur
+     * Change la couleur et la taille du bouton actif
      */
     private void updateButtonHover() {
         for (int i = 0; i < buttons.size(); i++) {
@@ -117,6 +149,10 @@ public class MenuScreen extends BaseScreen {
         }
     }
 
+    /**
+     * Gère toutes les entrées clavier et souris
+     * Flèches pour naviguer, ENTER pour valider, souris pour survoler
+     */
     private void handleInput() {
         // Clavier ↑ ↓
         if (Gdx.input.isKeyJustPressed(Input.Keys.DOWN)) {
@@ -147,6 +183,9 @@ public class MenuScreen extends BaseScreen {
         }
     }
 
+    /**
+     * Dessine le curseur à côté du bouton sélectionné
+     */
     private void drawCursor() {
         if (buttons.isEmpty()) return;
 
@@ -168,6 +207,12 @@ public class MenuScreen extends BaseScreen {
         renderer.end();
     }
 
+    /**
+     * Appelé quand on redimensionne la fenêtre
+     * Reconstruit toute l'interface pour qu'elle s'adapte
+     * @param width nouvelle largeur
+     * @param height nouvelle hauteur
+     */
     @Override
     public void resize(int width, int height) {
         stage.getViewport().update(width, height, true);
@@ -177,6 +222,9 @@ public class MenuScreen extends BaseScreen {
         selectedIndex = 0;
     }
 
+    /**
+     * Nettoie tout à la fin
+     */
     @Override
     public void cleanup() {
         if (stage != null) stage.dispose();

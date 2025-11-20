@@ -20,6 +20,7 @@ import io.github.epitale.utils.GameStateManager;
 
 /**
  * Écran du tutoriel
+ * Montre l'intro avec Dasel qui parle lettre par lettre
  */
 public class TutorialScreen extends BaseScreen {
 
@@ -50,11 +51,20 @@ public class TutorialScreen extends BaseScreen {
     private float charX;
     private float charY;
 
+    /**
+     * Crée l'écran de tutoriel
+     * @param game l'instance du jeu
+     * @param renderer le renderer pour dessiner
+     */
     public TutorialScreen(Main game, IRenderer renderer) {
         super(renderer);
         this.game = game;
     }
 
+    /**
+     * Initialise tout quand on arrive sur l'écran
+     * Charge les textures, prépare les dialogues et le stage
+     */
     @Override
     public void onEnter() {
         super.onEnter();
@@ -106,6 +116,11 @@ public class TutorialScreen extends BaseScreen {
         stage.addActor(dialogueTable);
     }
 
+    /**
+     * Met à jour le tutoriel chaque frame
+     * Gère l'effet lettre par lettre et le passage aux dialogues suivants
+     * @param deltaTime temps écoulé depuis la dernière frame
+     */
     @Override
     public void update(float deltaTime) {
         final float charSpeed = 0.05f;
@@ -142,6 +157,7 @@ public class TutorialScreen extends BaseScreen {
         stage.act(delta);
         stage.draw();
 
+        // Gère le clic pour avancer dans le dialogue
         if (Gdx.input.justTouched() && dialogueVisible) {
 
             if (currentCharIndex < currentText.length()) {
@@ -166,6 +182,9 @@ public class TutorialScreen extends BaseScreen {
         stage.act(deltaTime);
     }
 
+    /**
+     * Dessine le fond, le perso et le stage
+     */
     @Override
     public void render() {
         renderer.clear(0, 0, 0, 1);
@@ -182,23 +201,46 @@ public class TutorialScreen extends BaseScreen {
         stage.draw();
     }
 
-
+    /**
+     * Gère le redimensionnement de la fenêtre
+     * @param width nouvelle largeur
+     * @param height nouvelle hauteur
+     */
     @Override
     public void resize(int width, int height) {
         stage.getViewport().update(width, height, true);
         camera.setToOrtho(false, width, height);
     }
 
+    /**
+     * Appeler quand le jeu se met en pause
+     */
     @Override public void pause() {}
+
+    /**
+     * Appeler quand le jeu reprend après une pause
+     */
     @Override public void resume() {}
+
+    /**
+     * Appeler quand on quitte l'écran
+     */
     @Override public void hide() {}
 
+    /**
+     * Libère toutes les ressources
+     */
     @Override
     public void dispose() {
         stage.dispose();
         font.dispose();
         background.dispose();
         character.dispose();
+    }
+
+    /**
+     * Nettoie les ressources
+     */
     @Override
     public void cleanup() {
         if (stage != null) stage.dispose();

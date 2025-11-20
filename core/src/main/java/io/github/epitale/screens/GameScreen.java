@@ -15,6 +15,7 @@ import io.github.epitale.utils.GameStateManager;
 
 /**
  * Écran de jeu principal (exploration)
+ * C'est là qu'on se déplace dans la map
  */
 public class GameScreen extends BaseScreen {
 
@@ -24,11 +25,20 @@ public class GameScreen extends BaseScreen {
     private TiledMap map;
     private OrthogonalTiledMapRenderer mapRenderer;
 
+    /**
+     * Crée l'écran de jeu
+     * @param game l'instance principale du jeu
+     * @param renderer le renderer pour dessiner
+     */
     public GameScreen(Main game, IRenderer renderer) {
         super(renderer);
         this.game = game;
     }
 
+    /**
+     * Initialise tout quand on arrive sur l'écran
+     * Charge la map et prépare la caméra
+     */
     @Override
     public void onEnter() {
         super.onEnter();
@@ -45,6 +55,11 @@ public class GameScreen extends BaseScreen {
         Gdx.input.setInputProcessor(null);
     }
 
+    /**
+     * Gère les inputs du joueur
+     * D pour dialogue, ÉCHAP pour retour au menu
+     * @param deltaTime temps écoulé depuis la dernière frame
+     */
     @Override
     public void update(float deltaTime) {
         if (Gdx.input.isKeyJustPressed(Input.Keys.D)) {
@@ -57,6 +72,9 @@ public class GameScreen extends BaseScreen {
         }
     }
 
+    /**
+     * Dessine la map et les textes d'aide
+     */
     @Override
     public void render() {
         renderer.clear(1, 1, 1, 1);
@@ -73,11 +91,19 @@ public class GameScreen extends BaseScreen {
         renderer.end();
     }
 
+    /**
+     * Ajuste la caméra quand on redimensionne
+     * @param width nouvelle largeur
+     * @param height nouvelle hauteur
+     */
     @Override
     public void resize(int width, int height) {
         camera.setToOrtho(false, width, height);
     }
 
+    /**
+     * Nettoie tout proprement
+     */
     @Override
     public void cleanup() {
         if (font != null) font.dispose();

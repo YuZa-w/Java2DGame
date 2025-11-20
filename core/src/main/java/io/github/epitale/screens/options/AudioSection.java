@@ -12,6 +12,9 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import io.github.epitale.utils.SettingsManager;
 
+/**
+ * Section pour gérer les paramètres audio du jeu
+ */
 public class AudioSection {
 
     private final SettingsManager settings;
@@ -19,12 +22,20 @@ public class AudioSection {
     private Texture sliderBgTexture;
     private Texture sliderKnobTexture;
 
+    /**
+     * Constructeur de la section audio
+     * @param font la police à utiliser pour les textes
+     */
     public AudioSection(BitmapFont font) {
         this.font = font;
         this.settings = SettingsManager.getInstance();
         createSliderTextures();
     }
 
+    /**
+     * Crée les textures pour le slider de volume
+     * Une pour le fond et une pour le bouton du volume qu'on déplace
+     */
     private void createSliderTextures() {
         Pixmap bgPixmap = new Pixmap(10, 10, Pixmap.Format.RGBA8888);
         bgPixmap.setColor(0.3f, 0.3f, 0.3f, 1);
@@ -39,6 +50,11 @@ public class AudioSection {
         knobPixmap.dispose();
     }
 
+    /**
+     * Construit l'interface graphique de la section audio
+     * Ajoute le titre, le slider de volume et le pourcentage
+     * @param parentTable la table où on ajoute nos éléments
+     */
     public void build(Table parentTable) {
         Label.LabelStyle labelStyle = new Label.LabelStyle(font, Color.WHITE);
 
@@ -71,6 +87,9 @@ public class AudioSection {
         parentTable.row();
     }
 
+    /**
+     * Libère les ressources (les textures)
+     */
     public void dispose() {
         sliderBgTexture.dispose();
         sliderKnobTexture.dispose();
