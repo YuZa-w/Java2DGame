@@ -8,7 +8,6 @@ import io.github.epitale.core.IRenderer;
 import io.github.epitale.core.IScreen;
 import io.github.epitale.screens.*;
 import io.github.epitale.screens.exploration.MapConfig;
-import io.github.epitale.screens.options.NouvellePartieEcran;
 
 /**
  * Gestionnaire central des états du jeu
@@ -53,9 +52,6 @@ public class GameStateManager {
 
             case OPTIONS:
                 return new OptionsScreen(game, renderer);
-
-            case NOUVELLE_PARTIE:
-                return new NouvellePartieEcran(game, renderer);
 
             case EXPLORATION:
                 return new GameScreen(game, renderer);

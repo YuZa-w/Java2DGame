@@ -16,7 +16,6 @@ import io.github.epitale.utils.InputManager;
 
 /**
  * Écran d'exploration
- * Premier écran de jeu après le menu
  */
 public class ExplorationScreen extends BaseScreen {
 
@@ -40,16 +39,10 @@ public class ExplorationScreen extends BaseScreen {
 
     private enum PlayerDirection { IDLE, UP, DOWN, LEFT, RIGHT }
 
-    /**
-     * Crée l'écran avec la map SPAWN par défaut
-     */
     public ExplorationScreen(Main game, IRenderer renderer) {
         this(game, renderer, MapConfig.MapType.SPAWN);
     }
 
-    /**
-     * Crée l'écran avec une map spécifique
-     */
     public ExplorationScreen(Main game, IRenderer renderer, MapConfig.MapType mapType) {
         super(renderer);
         this.game = game;
@@ -80,17 +73,31 @@ public class ExplorationScreen extends BaseScreen {
 
         enemy = MapConfig.createEnemy(currentMap);
 
-        // Initialise le dialogue
         dialogue = new ExplorationDialogue();
         dialogue.initialize(stage);
 
-        // Lance TOUJOURS le dialogue d'intro
         Gdx.app.log("ExplorationScreen", "Lancement du dialogue intro");
         dialogue.startDialogue("intro");
+
+        // Initialise le menu pause
+        initPauseMenu(game);
+    }
+
+    @Override
+    protected void resumeInputProcessor() {
+        Gdx.input.setInputProcessor(stage);
     }
 
     @Override
     public void update(float deltaTime) {
+        // Gère la pause EN PREMIER
+        handlePauseInput();
+
+        if (isPaused()) {
+            pauseMenu.update(deltaTime);
+            return;
+        }
+
         animationTime += deltaTime;
         dialogue.update(deltaTime);
 
@@ -109,9 +116,6 @@ public class ExplorationScreen extends BaseScreen {
         stage.act(deltaTime);
     }
 
-    /**
-     * Gère le mouvement du joueur
-     */
     private void handlePlayerMovement(float deltaTime) {
         float dx = 0, dy = 0;
         float speed = 200f;
@@ -147,9 +151,6 @@ public class ExplorationScreen extends BaseScreen {
         playerY = Math.max(0, Math.min(playerY + dy, mapH - playerHeight));
     }
 
-    /**
-     * Gère l'interaction avec enemy
-     */
     private void handleEnemyInteraction() {
         if (enemy != null && Gdx.input.isKeyJustPressed(inputManager.getActionKey())) {
             if (enemy.isInRange(playerX, playerY)) {
@@ -178,11 +179,13 @@ public class ExplorationScreen extends BaseScreen {
 
         renderer.end();
         stage.draw();
+
+        // Affiche le menu pause
+        if (pauseMenu != null) {
+            pauseMenu.render();
+        }
     }
 
-    /**
-     * Récupère la frame d'animation du joueur
-     */
     private TextureRegion getPlayerFrame() {
         switch (currentDirection) {
             case RIGHT:
@@ -200,6 +203,7 @@ public class ExplorationScreen extends BaseScreen {
 
     @Override
     public void resize(int width, int height) {
+        super.resize(width, height);
         if (stage != null) {
             stage.getViewport().update(width, height, true);
         }
@@ -212,5 +216,8 @@ public class ExplorationScreen extends BaseScreen {
         stage.dispose();
         assets.dispose();
         dialogue.dispose();
+        if (pauseMenu != null) {
+            pauseMenu.dispose();
+        }
     }
 }
