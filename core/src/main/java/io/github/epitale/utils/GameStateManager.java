@@ -6,9 +6,8 @@ import io.github.epitale.adapters.LibGDXRenderer;
 import io.github.epitale.adapters.LibGDXScreenAdapter;
 import io.github.epitale.core.IRenderer;
 import io.github.epitale.core.IScreen;
-import io.github.epitale.dialogues.Dialogue;
-import io.github.epitale.dialogues.DialogueManager;
 import io.github.epitale.screens.*;
+import io.github.epitale.screens.exploration.MapConfig;
 import io.github.epitale.screens.options.NouvellePartieEcran;
 
 /**
@@ -50,7 +49,7 @@ public class GameStateManager {
                 return new MenuScreen(game, renderer);
 
             case TUTORIAL:
-                return new TutorialScreen(game, renderer);
+                return new ExplorationScreen(game, renderer, MapConfig.MapType.SPAWN);
 
             case OPTIONS:
                 return new OptionsScreen(game, renderer);
@@ -60,11 +59,6 @@ public class GameStateManager {
 
             case EXPLORATION:
                 return new GameScreen(game, renderer);
-
-            case DIALOGUE:
-                Dialogue testDialogue = DialogueManager.getInstance()
-                    .getDialogue("dasel_intro");
-                return new DialogueScreen(game, testDialogue, renderer);
 
             case COMBAT:
                 return new FightScreen(game, renderer);

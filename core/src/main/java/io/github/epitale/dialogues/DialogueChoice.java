@@ -10,6 +10,14 @@ public class DialogueChoice {
     private String responseId;
 
     /**
+     * Constructeur pour créer un choix
+     */
+    public DialogueChoice(String text, String responseId) {
+        this.text = text;
+        this.responseId = responseId;
+    }
+
+    /**
      * Donne le texte du choix
      * @return le texte affiché pour ce choix
      */

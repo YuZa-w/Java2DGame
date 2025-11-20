@@ -16,6 +16,19 @@ public class Dialogue {
     private Map<String, String> responses;
 
     /**
+     * Constructeur pour créer un dialogue
+     */
+    public Dialogue(String id, String npc, String text,
+                    List<DialogueChoice> choices,
+                    Map<String, String> responses) {
+        this.id = id;
+        this.npc = npc;
+        this.text = text;
+        this.choices = choices;
+        this.responses = responses;
+    }
+
+    /**
      * Récupère l'id du dialogue
      * @return l'identifiant unique du dialogue
      */
