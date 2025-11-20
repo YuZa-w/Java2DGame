@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.Matrix4;
 import io.github.epitale.core.IRenderer;
 
 /**
@@ -40,6 +41,9 @@ public class LibGDXRenderer implements IRenderer {
     }
 
     @Override
+    public void draw(Texture texture, int x, int y) {}
+
+    @Override
     public void draw(TextureRegion region, float x, float y, float width, float height) {
         batch.draw(region, x, y, width, height);
     }
@@ -54,6 +58,12 @@ public class LibGDXRenderer implements IRenderer {
         Gdx.gl.glClearColor(r, g, b, a);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
     }
+
+    @Override
+    public void drawRect(float x, float y, float width, float height, float r, float g, float b, float a) {}
+
+    @Override
+    public void setProjectionMatrix(Matrix4 combined) {}
 
     @Override
     public void drawRect(float x, float y, float width, float height) {
