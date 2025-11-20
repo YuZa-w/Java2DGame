@@ -27,7 +27,8 @@ public class Player extends Entity implements IMovable {
      * @param walk animation de marche
      */
     public Player(float x, float y, TextureRegion idle, Animation<TextureRegion> walk) {
-        super(x, y, idle.getRegionWidth() * 2f, idle.getRegionHeight() * 2f);
+        super(x, y, idle.getRegionWidth() * 2f, idle.getRegionHeight() * 2f,
+            100, EntityType.PLAYER);
         this.idleFrame = idle;
         this.walkAnimation = walk;
     }
@@ -35,7 +36,7 @@ public class Player extends Entity implements IMovable {
     @Override
     public void update(float delta) {
         animTime += delta;
-        move(delta);  // appelle l’interface
+        move(delta);
         bounds.setPosition(x, y);
     }
 
