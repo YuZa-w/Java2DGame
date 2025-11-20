@@ -108,11 +108,12 @@ public class ExplorationDialogue {
 
     /**
      * Démarre un dialogue depuis son ID
-     * @param dialogueId l'ID du dialogue
+     * @param dialogueId l'ID du dialogue dans le JSON
      */
     public void startDialogue(String dialogueId) {
-        // Utilise DialogueDatabase au lieu de DialogueManager
-        Dialogue dialogue = DialogueDatabase.getDialogue(dialogueId);
+        // Utilise DialogueManager au lieu de DialogueDatabase
+        Dialogue dialogue = io.github.epitale.dialogues.DialogueManager.getInstance()
+            .getDialogue(dialogueId);
 
         if (dialogue == null) {
             Gdx.app.error("ExplorationDialogue", "Dialogue introuvable : " + dialogueId);
@@ -120,7 +121,7 @@ public class ExplorationDialogue {
         }
 
         this.currentDialogue = dialogue;
-        this.textLines = dialogue.getText().split("\n");
+        this.textLines = dialogue.getText().split("\\n");
         this.lineIndex = 0;
         this.currentCharIndex = 0;
         this.dialogueVisible = true;

@@ -80,8 +80,12 @@ public class ExplorationScreen extends BaseScreen {
 
         enemy = MapConfig.createEnemy(currentMap);
 
+        // Initialise le dialogue
         dialogue = new ExplorationDialogue();
         dialogue.initialize(stage);
+
+        // Lance TOUJOURS le dialogue d'intro
+        Gdx.app.log("ExplorationScreen", "Lancement du dialogue intro");
         dialogue.startDialogue("intro");
     }
 

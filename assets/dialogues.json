@@ -6,44 +6,6 @@
       "text": "Je... je viens de voir Valentine se faire attraper.\nAvant que j'aie le temps de réagir, il l'a attrapée.\nAide-moi... je t'en supplie.",
       "choices": [],
       "responses": {}
-    },
-    {
-      "id": "dasel_intro",
-      "npc": "Dasel",
-      "text": "Tu as trouvé quelque chose ?\nQu'est-ce que tu me réponds ?",
-      "choices": [
-        {
-          "text": "Oui, j'ai une piste !",
-          "responseId": "response_yes"
-        },
-        {
-          "text": "Non, pas encore...",
-          "responseId": "response_no"
-        }
-      ],
-      "responses": {
-        "response_yes": "Dasel : Super ! On y va ensemble !",
-        "response_no": "Dasel : Continue de chercher, je compte sur toi."
-      }
-    },
-    {
-      "id": "boss_intro",
-      "npc": "???",
-      "text": "Tu oses me défier ?\nPrépare-toi à souffrir !",
-      "choices": [
-        {
-          "text": "Je suis prêt !",
-          "responseId": "response_ready"
-        },
-        {
-          "text": "Attendez...",
-          "responseId": "response_wait"
-        }
-      ],
-      "responses": {
-        "response_ready": "??? : Alors viens !",
-        "response_wait": "??? : Il est trop tard pour fuir !"
-      }
     }
   ]
 }
