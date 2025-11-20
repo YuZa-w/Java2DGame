@@ -20,8 +20,7 @@ import io.github.epitale.utils.GameStateManager;
 import java.util.List;
 
 /**
- * Écran du menu principal avec curseur façon Undertale
- * Utilise IRenderer au lieu de SpriteBatch directement
+ * Écran du menu principal
  */
 public class MenuScreen extends BaseScreen {
 
@@ -42,6 +41,8 @@ public class MenuScreen extends BaseScreen {
     public void onEnter() {
         super.onEnter();
 
+        disablePause();
+
         stage = new Stage(new ScreenViewport());
         Gdx.input.setInputProcessor(stage);
 
@@ -58,13 +59,18 @@ public class MenuScreen extends BaseScreen {
         updateButtonHover();
     }
 
+    @Override
+    protected void resumeInputProcessor() {
+        Gdx.input.setInputProcessor(stage);
+    }
+
     private void startNewGame() {
         assets.stopMusic();
         GameStateManager.getInstance(game).setState(GameState.TUTORIAL);
     }
 
     private void loadGame() {
-        // TODO: Chargement des sauvegardes
+        // TODO
     }
 
     private void openOptions() {
@@ -90,14 +96,11 @@ public class MenuScreen extends BaseScreen {
         TextureRegion frame1 = assets.getCharacter1Frame();
         TextureRegion frame2 = assets.getCharacter2Frame();
 
-        // Dessiner tous les éléments du renderer en une seule fois
         renderer.begin();
 
-        // Personnages
         renderer.draw(frame1, 100, 80, 128, 128);
         renderer.draw(frame2, 600, 80, 128, 128);
 
-        // Curseur
         if (!buttons.isEmpty()) {
             Image selected = buttons.get(selectedIndex).getImage();
             TextureRegion cursorTex = new TextureRegion(assets.getCursor());
@@ -119,9 +122,6 @@ public class MenuScreen extends BaseScreen {
         stage.draw();
     }
 
-    /**
-     * Applique le hover sur le bouton sélectionné par le curseur
-     */
     private void updateButtonHover() {
         for (int i = 0; i < buttons.size(); i++) {
             HoverButton hb = buttons.get(i);
@@ -137,7 +137,6 @@ public class MenuScreen extends BaseScreen {
     }
 
     private void handleInput() {
-        // Clavier ↑ ↓
         if (Gdx.input.isKeyJustPressed(Input.Keys.DOWN)) {
             selectedIndex = (selectedIndex + 1) % buttons.size();
             updateButtonHover();
@@ -147,12 +146,10 @@ public class MenuScreen extends BaseScreen {
             updateButtonHover();
         }
 
-        // Validation ENTER
         if (Gdx.input.isKeyJustPressed(Input.Keys.ENTER)) {
             buttons.get(selectedIndex).click();
         }
 
-        // Survol souris
         float mouseX = Gdx.input.getX();
         float mouseY = Gdx.graphics.getHeight() - Gdx.input.getY();
 

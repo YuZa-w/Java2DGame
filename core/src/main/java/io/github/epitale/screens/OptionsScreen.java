@@ -23,7 +23,6 @@ import io.github.epitale.utils.GameStateManager;
 
 /**
  * Écran des options
- * Permet de régler le son, les contrôles et la résolution
  */
 public class OptionsScreen extends BaseScreen {
 
@@ -33,23 +32,16 @@ public class OptionsScreen extends BaseScreen {
     private ControlsSection controlsSection;
     private AudioSection audioSection;
 
-    /**
-     * Crée l'écran des options
-     * @param game l'instance du jeu
-     * @param renderer le renderer pour dessiner
-     */
     public OptionsScreen(Main game, IRenderer renderer) {
         super(renderer);
         this.game = game;
     }
 
-    /**
-     * Initialise tout au début
-     * Crée la font, l'interface et configure les inputs
-     */
     @Override
     public void onEnter() {
         super.onEnter();
+
+        disablePause();
 
         stage = new Stage(new ScreenViewport());
         font = new BitmapFont();
@@ -63,10 +55,11 @@ public class OptionsScreen extends BaseScreen {
         setupInput();
     }
 
-    /**
-     * Construit toute l'interface des options
-     * Met les 3 sections dans une table avec scroll
-     */
+    @Override
+    protected void resumeInputProcessor() {
+        Gdx.input.setInputProcessor(stage);
+    }
+
     private void createUI() {
         Table mainTable = new Table();
         mainTable.setFillParent(true);
@@ -91,10 +84,6 @@ public class OptionsScreen extends BaseScreen {
         stage.addActor(mainTable);
     }
 
-    /**
-     * Configure les inputs pour le remapping des touches
-     * Écoute les touches du clavier pour changer les contrôles
-     */
     private void setupInput() {
         stage.addListener(new InputListener() {
             @Override
@@ -105,10 +94,6 @@ public class OptionsScreen extends BaseScreen {
         Gdx.input.setInputProcessor(stage);
     }
 
-    /**
-     * Ajoute le bouton retour en bas de l'écran
-     * @param table la table où ajouter le bouton
-     */
     private void addBackButton(Table table) {
         TextButton.TextButtonStyle style = new TextButton.TextButtonStyle();
         style.font = font;
@@ -126,37 +111,22 @@ public class OptionsScreen extends BaseScreen {
         table.add(backBtn).width(250).height(60).padBottom(30);
     }
 
-    /**
-     * Met à jour le stage chaque frame
-     * @param deltaTime temps écoulé
-     */
     @Override
     public void update(float deltaTime) {
         stage.act(deltaTime);
     }
 
-    /**
-     * Dessine l'écran des options
-     */
     @Override
     public void render() {
         renderer.clear(0, 0, 0, 1);
         stage.draw();
     }
 
-    /**
-     * Gère le redimensionnement
-     * @param width nouvelle largeur
-     * @param height nouvelle hauteur
-     */
     @Override
     public void resize(int width, int height) {
         stage.getViewport().update(width, height, true);
     }
 
-    /**
-     * Libère les ressources
-     */
     @Override
     public void cleanup() {
         if (stage != null) stage.dispose();

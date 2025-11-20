@@ -18,7 +18,6 @@ import io.github.epitale.utils.InputManager;
 
 /**
  * Écran principal du jeu
- * Gère le joueur, les enemies, les NPCs et la map
  */
 public class GameScreen extends BaseScreen {
 
@@ -66,20 +65,21 @@ public class GameScreen extends BaseScreen {
 
         entityManager = new EntityManager(player);
 
-        // Ajouter des entités de test
         addTestEntities();
+
+        initPauseMenu(game);
     }
 
-    /**
-     * Ajoute des entités de test sur la map
-     */
+    @Override
+    protected void resumeInputProcessor() {
+        Gdx.input.setInputProcessor(stage);
+    }
+
     private void addTestEntities() {
-        // Enemy de test (fixe)
         Texture enemyTexture = new Texture("images/dasel/dasel de devant qui bouge pas.png");
         Enemy enemy1 = new Enemy(400, 200, enemyTexture, 50);
         entityManager.addEntity(enemy1);
 
-        // NPC de test
         Texture npcTexture = new Texture("images/dasel/dasel de devant qui bouge pas.png");
         NPC npc1 = new NPC(300, 300, npcTexture, "dasel_intro");
         entityManager.addEntity(npc1);
@@ -87,8 +87,14 @@ public class GameScreen extends BaseScreen {
 
     @Override
     public void update(float delta) {
-        player.update(delta);
+        handlePauseInput();
 
+        if (isPaused()) {
+            pauseMenu.update(delta);
+            return;
+        }
+
+        player.update(delta);
         entityManager.update(delta);
 
         if (Gdx.input.isKeyJustPressed(inputManager.getActionKey())) {
@@ -96,13 +102,10 @@ public class GameScreen extends BaseScreen {
 
             if (nearby != null) {
                 if (nearby instanceof Enemy) {
-                    // Lancer le combat
                     GameStateManager.getInstance(game)
                         .setState(GameState.COMBAT);
                 } else if (nearby instanceof NPC) {
-                    // Lancer le dialogue
                     nearby.interact();
-                    // TODO: Lancer DialogueScreen
                 }
             }
         }
@@ -111,9 +114,6 @@ public class GameScreen extends BaseScreen {
         stage.act(delta);
     }
 
-    /**
-     * Met à jour la caméra pour suivre le joueur
-     */
     private void updateCamera() {
         float halfW = camera.viewportWidth / 2f;
         float halfH = camera.viewportHeight / 2f;
@@ -139,22 +139,22 @@ public class GameScreen extends BaseScreen {
 
         renderer.begin();
 
-        // Map
         renderer.draw(background, 0, 0);
-
-        // Entities (enemies + NPCs)
         entityManager.render(renderer);
-
-        // Player
         player.render(renderer);
 
         renderer.end();
 
         stage.draw();
+
+        if (pauseMenu != null) {
+            pauseMenu.render();
+        }
     }
 
     @Override
     public void resize(int width, int height) {
+        super.resize(width, height);
         stage.getViewport().update(width, height, true);
         camera.setToOrtho(false, width, height);
     }
@@ -163,5 +163,8 @@ public class GameScreen extends BaseScreen {
     public void cleanup() {
         stage.dispose();
         background.dispose();
+        if (pauseMenu != null) {
+            pauseMenu.dispose();
+        }
     }
 }
