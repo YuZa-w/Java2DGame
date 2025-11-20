@@ -81,4 +81,18 @@ public class DialogueManager {
         }
         return d;
     }
+
+    /**
+     * Récupère les lignes d'un dialogue sous forme de tableau de String
+     * Pratique pour l'utiliser directement avec DialogueBox
+     * @param id l'identifiant du dialogue
+     * @return tableau de lignes de dialogue, ou tableau vide si introuvable
+     */
+    public String[] getDialogueLines(String id) {
+        Dialogue dialogue = getDialogue(id);
+        if (dialogue != null && dialogue.getText() != null) {
+            return dialogue.getText().split("\n");
+        }
+        return new String[0]; // retourne un tableau vide si dialogue introuvable
+    }
 }

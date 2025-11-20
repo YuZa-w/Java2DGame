@@ -1,6 +1,6 @@
 package io.github.epitale.entity;
 
-public interface Movable {
+public interface IMovable {
 
     void move(float deltaTime);
 
