@@ -10,16 +10,27 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import io.github.epitale.utils.SettingsManager;
 
+/**
+ * Section pour changer la résolution du jeu
+ */
 public class ResolutionSection {
 
     private final SettingsManager settings;
     private final BitmapFont font;
 
+    /**
+     * Constructeur
+     * @param font la police pour les textes
+     */
     public ResolutionSection(BitmapFont font) {
         this.font = font;
         this.settings = SettingsManager.getInstance();
     }
 
+    /**
+     * Construit l'interface de la section résolution
+     * @param parentTable la table où on ajoute nos boutons
+     */
     public void build(Table parentTable) {
         Label.LabelStyle labelStyle = new Label.LabelStyle(font, Color.WHITE);
         TextButton.TextButtonStyle btnStyle = createButtonStyle();
@@ -33,6 +44,14 @@ public class ResolutionSection {
         addFullscreenButton(parentTable, btnStyle);
     }
 
+    /**
+     * Ajoute un bouton pour une résolution spécifique
+     * @param table la table
+     * @param style le style du bouton
+     * @param text le texte à afficher
+     * @param width la largeur de la résolution
+     * @param height la hauteur de la résolution
+     */
     private void addResolutionButton(Table table, TextButton.TextButtonStyle style,
                                      String text, int width, int height) {
         TextButton btn = new TextButton(text, style);
@@ -47,6 +66,11 @@ public class ResolutionSection {
         table.row();
     }
 
+    /**
+     * Ajoute le bouton pour passer en plein écran
+     * @param table la table
+     * @param style le style du bouton
+     */
     private void addFullscreenButton(Table table, TextButton.TextButtonStyle style) {
         TextButton btn = new TextButton("Plein ecran", style);
         btn.addListener(new ClickListener() {
@@ -60,6 +84,10 @@ public class ResolutionSection {
         table.row();
     }
 
+    /**
+     * Crée le style pour les boutons
+     * @return le style créé
+     */
     private TextButton.TextButtonStyle createButtonStyle() {
         TextButton.TextButtonStyle style = new TextButton.TextButtonStyle();
         style.font = font;
