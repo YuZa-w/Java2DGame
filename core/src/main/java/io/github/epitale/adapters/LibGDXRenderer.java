@@ -9,6 +9,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Matrix4;
 import io.github.epitale.core.IRenderer;
+import com.badlogic.gdx.math.Matrix4;
 
 /**
  * Implémentation LibGDX de IRenderer
@@ -33,6 +34,11 @@ public class LibGDXRenderer implements IRenderer {
     @Override
     public void end() {
         batch.end();
+    }
+
+    @Override
+    public void draw(Texture texture, int x, int y) {
+        batch.draw(texture, x, y);
     }
 
     @Override
@@ -67,16 +73,27 @@ public class LibGDXRenderer implements IRenderer {
 
     @Override
     public void drawRect(float x, float y, float width, float height) {
-        // On utilise ShapeRenderer pour les rectangles
-        shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
-        shapeRenderer.rect(x, y, width, height);
-        shapeRenderer.end();
+        // implémentation simple par défaut
+        drawRect(x, y, width, height, 1f, 1f, 1f, 1f); // blanc par défaut
     }
+
+    @Override
+    public void drawRect(float x, float y, float width, float height,
+                         float r, float g, float b, float a) {
+        // ton code LibGDX pour dessiner un rectangle coloré
+    }
+
 
     @Override
     public void dispose() {
         batch.dispose();
         shapeRenderer.dispose();
+    }
+
+    @Override
+    public void setProjectionMatrix(Matrix4 matrix) {
+        batch.setProjectionMatrix(matrix);
+        shapeRenderer.setProjectionMatrix(matrix);
     }
 
     /** Accesseur pour récupérer le SpriteBatch si nécessaire */
