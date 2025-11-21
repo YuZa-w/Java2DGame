@@ -1,8 +1,11 @@
 package io.github.epitale.core;
 
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.math.Matrix4;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
 
@@ -10,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Tests unitaires pour BaseScreen
+ * Vérifie le cycle de vie d'un écran de jeu
  */
 @DisplayName("Test de BaseScreen")
 class BaseScreenTest {
@@ -17,13 +21,22 @@ class BaseScreenTest {
     private TestScreen screen;
     private MockRenderer mockRenderer;
 
+    /**
+     * Écran de test qui étend BaseScreen
+     */
     private static class TestScreen extends BaseScreen {
         boolean updateCalled = false;
         boolean renderCalled = false;
         boolean cleanupCalled = false;
+        boolean resumeInputCalled = false;
 
         public TestScreen(IRenderer renderer) {
             super(renderer);
+        }
+
+        @Override
+        protected void resumeInputProcessor() {
+            resumeInputCalled = true;
         }
 
         @Override
@@ -42,7 +55,12 @@ class BaseScreenTest {
         }
     }
 
+    /**
+     * Mock Renderer qui ne fait rien
+     */
     private static class MockRenderer implements IRenderer {
+        boolean disposed = false;
+
         @Override
         public void begin() {}
 
@@ -50,33 +68,33 @@ class BaseScreenTest {
         public void end() {}
 
         @Override
-        public void draw(com.badlogic.gdx.graphics.Texture texture, float x, float y, float width, float height) {}
+        public void draw(Texture texture, float x, float y, float width, float height) {}
 
         @Override
         public void draw(Texture texture, int x, int y) {}
 
         @Override
-        public void draw(com.badlogic.gdx.graphics.g2d.TextureRegion region, float x, float y, float width, float height) {}
+        public void draw(TextureRegion region, float x, float y, float width, float height) {}
 
         @Override
-        public void drawText(com.badlogic.gdx.graphics.g2d.BitmapFont font, String text, float x, float y) {}
+        public void drawText(BitmapFont font, String text, float x, float y) {}
 
         @Override
         public void clear(float r, float g, float b, float a) {}
 
         @Override
-        public void drawRect(float x, float y, float width, float height, float r, float g, float b, float a) {
+        public void drawRect(float x, float y, float width, float height, float r, float g, float b, float a) {}
 
-        }
+        @Override
+        public void drawRect(float x, float y, float width, float height) {}
 
         @Override
         public void setProjectionMatrix(Matrix4 combined) {}
 
         @Override
-        public void dispose() {}
-
-        @Override
-        public void drawRect(float x, float y, float width, float height) {}
+        public void dispose() {
+            disposed = true;
+        }
     }
 
     @BeforeEach
@@ -85,17 +103,28 @@ class BaseScreenTest {
         screen = new TestScreen(mockRenderer);
     }
 
+    @AfterEach
+    void tearDown() {
+        if (screen != null) {
+            screen.dispose();
+            screen = null;
+        }
+        mockRenderer = null;
+    }
+
     @Test
-    @DisplayName("L'écran devrait être inactif au démarrage")
+    @DisplayName("Un écran devrait être inactif au démarrage")
     void testScreenStartsInactive() {
-        assertFalse(screen.isActive());
+        assertFalse(screen.isActive(),
+            "Un écran nouvellement créé devrait être inactif");
     }
 
     @Test
     @DisplayName("onEnter() devrait activer l'écran")
     void testOnEnterActivatesScreen() {
         screen.onEnter();
-        assertTrue(screen.isActive());
+        assertTrue(screen.isActive(),
+            "L'écran devrait être actif après onEnter()");
     }
 
     @Test
@@ -103,7 +132,32 @@ class BaseScreenTest {
     void testOnExitDeactivatesScreen() {
         screen.onEnter();
         screen.onExit();
-        assertFalse(screen.isActive());
+        assertFalse(screen.isActive(),
+            "L'écran devrait être inactif après onExit()");
+    }
+
+    @Test
+    @DisplayName("update() devrait être exécutée")
+    void testUpdateIsCalled() {
+        screen.update(0.016f);
+        assertTrue(screen.updateCalled,
+            "update() devrait être appelée");
+    }
+
+    @Test
+    @DisplayName("render() devrait être exécutée")
+    void testRenderIsCalled() {
+        screen.render();
+        assertTrue(screen.renderCalled,
+            "render() devrait être appelée");
+    }
+
+    @Test
+    @DisplayName("cleanup() devrait être exécutée")
+    void testCleanupIsCalled() {
+        screen.cleanup();
+        assertTrue(screen.cleanupCalled,
+            "cleanup() devrait être appelée");
     }
 
     @Test
