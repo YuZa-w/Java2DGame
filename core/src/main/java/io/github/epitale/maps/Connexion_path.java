@@ -3,7 +3,7 @@ package io.github.epitale.maps;
 public class Connexion_path extends io.github.epitale.maps.AbstractMap {
 
     public Connexion_path() {
-        super(MapEnum.SPAWN.getPath());
+        super(MapEnum.CONNEXION_PATH.getPath());
     }
 
     @Override
