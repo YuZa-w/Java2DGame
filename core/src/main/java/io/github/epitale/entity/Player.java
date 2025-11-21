@@ -25,10 +25,13 @@ public class Player extends Entity implements IMovable {
     private Array<Rectangle> collisions; // Liste des collisions à gérer
 
     public Player(float x, float y, TextureRegion idle, Animation<TextureRegion> walk) {
-        super(x, y, idle.getRegionWidth() * 2f, idle.getRegionHeight() * 2f);
+        super(x, y, idle.getRegionWidth() * 2f, idle.getRegionHeight() * 2f,
+            100, EntityType.PLAYER); // 100 = hp max, type = PLAYER
         this.idleFrame = idle;
         this.walkAnimation = walk;
+        this.hitbox = new Rectangle(x, y, width, height); // initialiser la hitbox
     }
+
 
     @Override
     public void update(float delta) {
@@ -106,6 +109,14 @@ public class Player extends Entity implements IMovable {
         y += dy;
         hitbox.setPosition(x, y);
     }
+
+    /**
+     * Définit les rectangles de collisions pour le joueur
+     */
+    public void setCollisions(Array<Rectangle> collisions) {
+        this.collisions = collisions;
+    }
+
 
     @Override
     public void setSpeed(float speed) {

@@ -1,32 +1,31 @@
 package io.github.epitale.screens;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
 import io.github.epitale.GameState;
 import io.github.epitale.Main;
 import io.github.epitale.core.BaseScreen;
 import io.github.epitale.core.IRenderer;
-import io.github.epitale.dialogues.DialogueManager;
-import io.github.epitale.dialogues.DialogueBox;
 import io.github.epitale.entity.Player;
+import io.github.epitale.entity.EntityManager;
+import io.github.epitale.entity.Interactable;
+import io.github.epitale.entity.Enemy;
+import io.github.epitale.entity.NPC;
 import io.github.epitale.maps.MapEnum;
 import io.github.epitale.maps.MapManager;
-import io.github.epitale.maps.AbstractMap;
-import com.badlogic.gdx.math.Rectangle;
-import io.github.epitale.entity.*;
 import io.github.epitale.utils.GameStateManager;
 import io.github.epitale.utils.InputManager;
 
 /**
  * Écran principal du jeu
- * Gère le rendu du joueur, de la carte et le système de dialogues
+ * Gère le rendu du joueur, de la carte et des entités
  */
 public class GameScreen extends BaseScreen {
 
@@ -40,9 +39,6 @@ public class GameScreen extends BaseScreen {
     private EntityManager entityManager;
     private InputManager inputManager;
 
-    private DialogueManager dialogueManager;
-    private DialogueBox dialogueBox;
-
     private Animation<TextureRegion> walkAnimation;
     private TextureRegion idleFrame;
 
@@ -52,15 +48,16 @@ public class GameScreen extends BaseScreen {
 
     /**
      * Constructeur du GameScreen
+     * @param game instance principale du jeu
      * @param renderer le moteur de rendu abstrait
      */
-    public GameScreen(IRenderer renderer) {
+    public GameScreen(Main game, IRenderer renderer) {
         super(renderer);
         this.game = game;
     }
 
     /**
-     * Initialisation de l'écran : caméra, stage, joueur, textures et dialogues
+     * Initialisation de l'écran : caméra, stage, joueur, textures
      */
     @Override
     public void onEnter() {
@@ -89,29 +86,55 @@ public class GameScreen extends BaseScreen {
         // --- PLAYER INSTANCE ---
         player = new Player(150, 150, idleFrame, walkAnimation);
 
-        // DIALOGUES
-        dialogueManager = DialogueManager.getInstance();
-        dialogueBox = new DialogueBox(stage, dialogueManager.getDialogueLines("intro"));
+        // --- INPUT MANAGER ---
+        inputManager = InputManager.getInstance();
 
-        // MAP MANAGER
+
+        // --- MAP MANAGER ---
         mapManager = new MapManager();
         mapManager.loadMap(MapEnum.SPAWN);
 
         // Passer les collisions au joueur
         if (mapManager.getCurrentMap() != null) {
             player.setCollisions(mapManager.getCurrentMap().getCollisionRectangles());
-
-            entityManager = new EntityManager(player);
-
-            addTestEntities();
-
-            initPauseMenu(game);
         }
 
-        @Override
-        protected void resumeInputProcessor() {
-            Gdx.input.setInputProcessor(stage);
-        }
+        // --- ENTITY MANAGER ---
+        entityManager = new EntityManager(player);
+        addTestEntities();
+
+        // --- PAUSE MENU ---
+        initPauseMenu(game);
+    }
+
+
+    /**
+     * Restaure le processeur d'input après avoir quitté un menu
+     */
+    @Override
+    protected void resumeInputProcessor() {
+        Gdx.input.setInputProcessor(stage);
+    }
+
+    /**
+     * Ajoute des entités de test dans le monde
+     */
+    private void addTestEntities() {
+        // Exemple : ajouter un NPC
+        // NPC dasel = new NPC(300, 300, "Dasel");
+        // entityManager.addEntity(dasel);
+
+        // Exemple : ajouter un ennemi
+        // Enemy enemy = new Enemy(500, 400);
+        // entityManager.addEntity(enemy);
+    }
+
+    /**
+     * Initialise le menu pause
+     */
+    protected void initPauseMenu(Main game) {
+        // TODO: Initialiser le menu pause
+        // pauseMenu = new PauseMenu(game);
     }
 
     /**
@@ -122,73 +145,94 @@ public class GameScreen extends BaseScreen {
     public void update(float delta) {
         animationTime += delta;
 
-        // Dialogue actif = on bloque tout
-        if (dialogueBox.isVisible()) {
-            dialogueBox.update(delta);
-            if (Gdx.input.justTouched()) dialogueBox.next();
-            return;
-        }
-
-        // Player
+        // Mettre à jour les collisions de la map
         if (mapManager.getCurrentMap() != null) {
             player.setCollisions(mapManager.getCurrentMap().getCollisionRectangles());
         }
+
+        // Mettre à jour le joueur et les entités
         player.update(delta);
         entityManager.update(delta);
 
+        // Interaction avec les entités proches (touche E ou autre)
         if (Gdx.input.isKeyJustPressed(inputManager.getActionKey())) {
             Interactable nearby = entityManager.getNearestInteractable();
 
             if (nearby != null) {
                 if (nearby instanceof Enemy) {
-                    GameStateManager.getInstance(game)
-                        .setState(GameState.COMBAT);
+                    // Lancer le combat
+                    GameStateManager.getInstance(game).setState(GameState.COMBAT);
                 } else if (nearby instanceof NPC) {
+                    // Interagir avec le NPC
                     nearby.interact();
                 }
             }
         }
 
+        // Mettre à jour la caméra pour suivre le joueur
         updateCamera();
+
+        // Mettre à jour le stage
         stage.act(delta);
 
-        // Map
-        if (mapManager.getCurrentMap() != null)
+        // Mettre à jour la carte
+        if (mapManager.getCurrentMap() != null) {
             mapManager.getCurrentMap().update(delta);
+        }
     }
 
-    @Override
-    public void render() {
-        render(Gdx.graphics.getDeltaTime());
-    }
-
+    /**
+     * Rendu de l'écran
+     * @param delta temps écoulé depuis la dernière frame
+     */
     @Override
     public void render(float delta) {
         update(delta);
 
+        // Effacer l'écran
         renderer.clear(0, 0, 0, 1);
         renderer.setProjectionMatrix(camera.combined);
 
-        renderer.begin();
-
-        // TEMP : background
-        renderer.draw(background, 0, 0);
-
-        // Player
-        player.render(renderer);
-
-        renderer.end();
-
-        // UI
-        stage.draw();
-
-        // Map (si présente)
+        // Rendu de la map (si présente)
         if (mapManager.getCurrentMap() != null) {
             mapManager.getCurrentMap().getRenderer().setView(camera);
             mapManager.getCurrentMap().getRenderer().render();
         }
+
+        renderer.begin();
+
+        // TEMP : background (si pas de map)
+        if (mapManager.getCurrentMap() == null) {
+            renderer.draw(background, 0, 0);
+        }
+
+        // Rendu des entités
+        entityManager.render(renderer);
+
+        // Rendu du joueur
+        player.render(renderer);
+
+        renderer.end();
+
+        // Rendu du stage (UI)
+        stage.draw();
+
+        // Rendu du menu pause (si présent)
+        // if (pauseMenu != null) {
+        //     pauseMenu.render();
+        // }
     }
 
+    @Override
+    public void render() {
+        // Appelle la méthode render existante en passant le delta temps actuel
+        render(Gdx.graphics.getDeltaTime());
+    }
+
+
+    /**
+     * Met à jour la position de la caméra pour suivre le joueur
+     */
     private void updateCamera() {
         float halfW = camera.viewportWidth / 2f;
         float halfH = camera.viewportHeight / 2f;
@@ -208,26 +252,9 @@ public class GameScreen extends BaseScreen {
         camera.update();
     }
 
-    @Override
-    public void render() {
-        renderer.clear(0, 0, 0, 1);
-        renderer.setProjectionMatrix(camera.combined);
-
-        renderer.begin();
-
-        renderer.draw(background, 0, 0);
-        entityManager.render(renderer);
-        player.render(renderer);
-
-        renderer.end();
-
-        stage.draw();
-
-        if (pauseMenu != null) {
-            pauseMenu.render();
-        }
-    }
-
+    /**
+     * Redimensionnement de l'écran
+     */
     @Override
     public void resize(int width, int height) {
         super.resize(width, height);
@@ -235,15 +262,22 @@ public class GameScreen extends BaseScreen {
         camera.setToOrtho(false, width, height);
     }
 
+    /**
+     * Nettoyage des ressources
+     */
     @Override
     public void cleanup() {
         stage.dispose();
         background.dispose();
-        if (pauseMenu != null) {
-            pauseMenu.dispose();
-        }
+        // if (pauseMenu != null) {
+        //     pauseMenu.dispose();
+        // }
     }
 
+    /**
+     * Change la carte actuelle
+     * @param map la nouvelle carte à charger
+     */
     public void changeMap(MapEnum map) {
         mapManager.loadMap(map);
 
