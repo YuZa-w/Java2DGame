@@ -72,6 +72,9 @@ public class GameScreen extends BaseScreen {
 
     @Override
     protected void resumeInputProcessor() {
+        if (optionsOverlay != null && optionsOverlay.isVisible()) {
+            return;
+        }
         Gdx.input.setInputProcessor(stage);
     }
 
@@ -91,6 +94,7 @@ public class GameScreen extends BaseScreen {
 
         if (isPaused()) {
             pauseMenu.update(delta);
+            optionsOverlay.update(delta);
             return;
         }
 
@@ -150,6 +154,10 @@ public class GameScreen extends BaseScreen {
         if (pauseMenu != null) {
             pauseMenu.render();
         }
+
+        if (optionsOverlay != null) {
+            optionsOverlay.render();
+        }
     }
 
     @Override
@@ -165,6 +173,9 @@ public class GameScreen extends BaseScreen {
         background.dispose();
         if (pauseMenu != null) {
             pauseMenu.dispose();
+        }
+        if (optionsOverlay != null) {
+            optionsOverlay.dispose();
         }
     }
 }

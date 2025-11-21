@@ -21,7 +21,7 @@ public class GameStateManager {
 
     private GameStateManager(Main game) {
         this.game = game;
-        this.renderer = new LibGDXRenderer(); // <-- constructeur sans arguments
+        this.renderer = new LibGDXRenderer();
         this.currentState = GameState.MENU;
     }
 

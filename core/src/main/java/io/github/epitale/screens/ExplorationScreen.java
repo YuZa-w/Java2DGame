@@ -79,22 +79,24 @@ public class ExplorationScreen extends BaseScreen {
         Gdx.app.log("ExplorationScreen", "Lancement du dialogue intro");
         dialogue.startDialogue("intro");
 
-        // Initialise le menu pause
         initPauseMenu(game);
     }
 
     @Override
     protected void resumeInputProcessor() {
+        if (optionsOverlay != null && optionsOverlay.isVisible()) {
+            return;
+        }
         Gdx.input.setInputProcessor(stage);
     }
 
     @Override
     public void update(float deltaTime) {
-        // Gère la pause EN PREMIER
         handlePauseInput();
 
         if (isPaused()) {
             pauseMenu.update(deltaTime);
+            optionsOverlay.update(deltaTime);
             return;
         }
 
@@ -180,9 +182,12 @@ public class ExplorationScreen extends BaseScreen {
         renderer.end();
         stage.draw();
 
-        // Affiche le menu pause
         if (pauseMenu != null) {
             pauseMenu.render();
+        }
+
+        if (optionsOverlay != null) {
+            optionsOverlay.render();
         }
     }
 
@@ -218,6 +223,9 @@ public class ExplorationScreen extends BaseScreen {
         dialogue.dispose();
         if (pauseMenu != null) {
             pauseMenu.dispose();
+        }
+        if (optionsOverlay != null) {
+            optionsOverlay.dispose();
         }
     }
 }

@@ -33,5 +33,10 @@ public enum GameState {
     /**
      * État de combat
      */
-    COMBAT
+    COMBAT,
+
+    /**
+     * État de pause
+     */
+    PAUSE,
 }
