@@ -39,10 +39,6 @@ public class ExplorationScreen extends BaseScreen {
 
     private enum PlayerDirection { IDLE, UP, DOWN, LEFT, RIGHT }
 
-    public ExplorationScreen(Main game, IRenderer renderer) {
-        this(game, renderer, MapConfig.MapType.SPAWN);
-    }
-
     public ExplorationScreen(Main game, IRenderer renderer, MapConfig.MapType mapType) {
         super(renderer);
         this.game = game;
@@ -118,23 +114,19 @@ public class ExplorationScreen extends BaseScreen {
         float dx = 0, dy = 0;
         float speed = 200f;
 
-        if (Gdx.input.isKeyPressed(Input.Keys.RIGHT) ||
-            Gdx.input.isKeyPressed(Input.Keys.D)) {
+        if (Gdx.input.isKeyPressed(inputManager.getMoveRight())) {
             dx += speed * deltaTime;
             currentDirection = PlayerDirection.RIGHT;
         }
-        if (Gdx.input.isKeyPressed(Input.Keys.LEFT) ||
-            Gdx.input.isKeyPressed(Input.Keys.A)) {
+        if (Gdx.input.isKeyPressed(inputManager.getMoveLeft())) {
             dx -= speed * deltaTime;
             currentDirection = PlayerDirection.LEFT;
         }
-        if (Gdx.input.isKeyPressed(Input.Keys.UP) ||
-            Gdx.input.isKeyPressed(Input.Keys.W)) {
+        if (Gdx.input.isKeyPressed(inputManager.getMoveUp())) {
             dy += speed * deltaTime;
             currentDirection = PlayerDirection.UP;
         }
-        if (Gdx.input.isKeyPressed(Input.Keys.DOWN) ||
-            Gdx.input.isKeyPressed(Input.Keys.S)) {
+        if (Gdx.input.isKeyPressed(inputManager.getMoveDown())) {
             dy -= speed * deltaTime;
             currentDirection = PlayerDirection.DOWN;
         }
