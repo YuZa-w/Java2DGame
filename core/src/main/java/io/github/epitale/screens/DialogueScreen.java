@@ -45,6 +45,11 @@ public class DialogueScreen extends BaseScreen {
         this.currentDialogue = dialogue;
     }
 
+    @Override
+    protected void resumeInputProcessor() {
+
+    }
+
     /**
      * S'exécute quand on arrive sur l'écran
      * Initialise le stage, la font et crée l'interface

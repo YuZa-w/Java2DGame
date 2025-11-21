@@ -1,51 +1,70 @@
 package io.github.epitale.core;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
+import io.github.epitale.Main;
+import io.github.epitale.screens.PauseMenu;
 
 /**
  * Classe de base pour tous les écrans
- * Contient la logique commune et le renderer
  */
 public abstract class BaseScreen implements IScreen, Screen {
 
     protected boolean isActive;
     protected IRenderer renderer;
+    protected PauseMenu pauseMenu;
+    protected boolean pausable;
 
     public BaseScreen(IRenderer renderer) {
         this.isActive = false;
         this.renderer = renderer;
+        this.pausable = true;
     }
 
-    /**
-     * Appelé quand l'écran devient actif
-     */
+    protected void initPauseMenu(Main game) {
+        if (pausable) {
+            pauseMenu = new PauseMenu(game, this::resumeInputProcessor);
+        }
+    }
+
+    protected abstract void resumeInputProcessor();
+
+    protected void handlePauseInput() {
+        if (pausable && Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+            if (pauseMenu != null) {
+                pauseMenu.toggle();
+            }
+        }
+    }
+
+    protected boolean isPaused() {
+        return pauseMenu != null && pauseMenu.isVisible();
+    }
+
     @Override
     public void onEnter() {
         this.isActive = true;
     }
 
-    /**
-     * Appelé quand l'écran devient inactif
-     */
     @Override
     public void onExit() {
         this.isActive = false;
     }
 
-    /**
-     * Appelé quand on redimensionne la fenêtre
-     * @param width nouvelle largeur
-     * @param height nouvelle hauteur
-     */
     @Override
-    public void resize(int width, int height) {}
+    public void resize(int width, int height) {
+        if (pauseMenu != null) {
+            pauseMenu.resize(width, height);
+        }
+    }
 
-    /**
-     * Vérifie si l'écran est actif
-     * @return true si actif, false sinon
-     */
     public boolean isActive() {
         return isActive;
+    }
+
+    protected void disablePause() {
+        this.pausable = false;
     }
 
     @Override public void show() {}
@@ -53,5 +72,9 @@ public abstract class BaseScreen implements IScreen, Screen {
     @Override public void pause() {}
     @Override public void resume() {}
     @Override public void hide() {}
-    @Override public void dispose() {}
+    @Override public void dispose() {
+        if (pauseMenu != null) {
+            pauseMenu.dispose();
+        }
+    }
 }

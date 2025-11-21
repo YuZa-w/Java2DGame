@@ -18,7 +18,6 @@ class GameStateTest {
         assertNotNull(GameState.MENU);
         assertNotNull(GameState.TUTORIAL);
         assertNotNull(GameState.OPTIONS);
-        assertNotNull(GameState.NOUVELLE_PARTIE);
         assertNotNull(GameState.EXPLORATION);
         assertNotNull(GameState.DIALOGUE);
         assertNotNull(GameState.COMBAT);
@@ -37,7 +36,6 @@ class GameStateTest {
         assertEquals(GameState.MENU, GameState.valueOf("MENU"));
         assertEquals(GameState.TUTORIAL, GameState.valueOf("TUTORIAL"));
         assertEquals(GameState.OPTIONS, GameState.valueOf("OPTIONS"));
-        assertEquals(GameState.NOUVELLE_PARTIE, GameState.valueOf("NOUVELLE_PARTIE"));
         assertEquals(GameState.EXPLORATION, GameState.valueOf("EXPLORATION"));
         assertEquals(GameState.DIALOGUE, GameState.valueOf("DIALOGUE"));
         assertEquals(GameState.COMBAT, GameState.valueOf("COMBAT"));
@@ -49,7 +47,6 @@ class GameStateTest {
         assertEquals("MENU", GameState.MENU.name());
         assertEquals("TUTORIAL", GameState.TUTORIAL.name());
         assertEquals("OPTIONS", GameState.OPTIONS.name());
-        assertEquals("NOUVELLE_PARTIE", GameState.NOUVELLE_PARTIE.name());
         assertEquals("EXPLORATION", GameState.EXPLORATION.name());
         assertEquals("DIALOGUE", GameState.DIALOGUE.name());
         assertEquals("COMBAT", GameState.COMBAT.name());

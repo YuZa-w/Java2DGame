@@ -21,11 +21,6 @@ public enum GameState {
     OPTIONS,
 
     /**
-     * État de nouvelle partie
-     */
-    NOUVELLE_PARTIE,
-
-    /**
      * État d'exploration de la map
      */
     EXPLORATION,
@@ -38,5 +33,10 @@ public enum GameState {
     /**
      * État de combat
      */
-    COMBAT
+    COMBAT,
+
+    /**
+     * État de pause
+     */
+    PAUSE,
 }

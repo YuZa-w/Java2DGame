@@ -10,7 +10,7 @@ import io.github.epitale.core.IRenderer;
 
 /**
  * Représente le joueur contrôlable
- * Gère le mouvement, l'animation, le rendu et les collisions
+ * Gère le mouvement, l'animation et le rendu
  */
 public class Player extends Entity implements IMovable {
 
@@ -28,24 +28,12 @@ public class Player extends Entity implements IMovable {
         super(x, y, idle.getRegionWidth() * 2f, idle.getRegionHeight() * 2f);
         this.idleFrame = idle;
         this.walkAnimation = walk;
-        this.hitbox = new Rectangle(x, y, width, height);
     }
 
-    /**
-     * Setter pour la liste de collisions
-     */
-    public void setCollisions(Array<Rectangle> collisions) {
-        this.collisions = collisions;
-    }
-
-
-    /**
-     * Mise à jour du joueur
-     */
     @Override
     public void update(float delta) {
         animTime += delta;
-        move(delta);  // Utilise la méthode de l'interface
+        move(delta);  // appelle l’interface
         bounds.setPosition(x, y);
         hitbox.setPosition(x, y);
     }
@@ -78,19 +66,19 @@ public class Player extends Entity implements IMovable {
         float dx = 0, dy = 0;
 
         if (Gdx.input.isKeyPressed(Input.Keys.D) || Gdx.input.isKeyPressed(Input.Keys.RIGHT)) {
-            dx += speed * delta;
+            x += speed * delta;
             direction = Direction.RIGHT;
         }
         if (Gdx.input.isKeyPressed(Input.Keys.A) || Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
-            dx -= speed * delta;
+            x -= speed * delta;
             direction = Direction.LEFT;
         }
         if (Gdx.input.isKeyPressed(Input.Keys.W) || Gdx.input.isKeyPressed(Input.Keys.UP)) {
-            dy += speed * delta;
+            y += speed * delta;
             direction = Direction.UP;
         }
         if (Gdx.input.isKeyPressed(Input.Keys.S) || Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
-            dy -= speed * delta;
+            y -= speed * delta;
             direction = Direction.DOWN;
         }
 
@@ -129,11 +117,31 @@ public class Player extends Entity implements IMovable {
         return speed;
     }
 
+
+    /**
+     * Retourne la direction actuelle du joueur
+     * @return direction
+     */
     public Direction getDirection() {
         return direction;
     }
 
-    public float getWidth() { return width; }
-    public float getHeight() { return height; }
-    public Rectangle getHitbox() { return hitbox; }
+    /**
+     * Retourne la largeur du joueur pour la caméra ou collisions
+     * @return largeur en pixels
+     */
+    public float getWidth() {
+        return width;
+    }
+
+    /**
+     * Retourne la hauteur du joueur pour la caméra ou collisions
+     * @return hauteur en pixels
+     */
+    public float getHeight() {
+        return height;
+    }
+
+    public Rectangle getHitbox() {
+        return hitbox; }
 }
