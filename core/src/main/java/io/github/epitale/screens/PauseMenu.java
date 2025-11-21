@@ -28,12 +28,10 @@ public class PauseMenu {
     private Table menuTable;
     private boolean visible;
     private Runnable onResume;
-    private Runnable onOptionsRequest;
 
-    public PauseMenu(Main game, Runnable onResume, Runnable onOptionsRequest) {
+    public PauseMenu(Main game, Runnable onResume) {
         this.game = game;
         this.onResume = onResume;
-        this.onOptionsRequest = onOptionsRequest;
         this.visible = false;
 
         stage = new Stage(new ScreenViewport());
@@ -56,11 +54,11 @@ public class PauseMenu {
         TextButton.TextButtonStyle btnStyle = new TextButton.TextButtonStyle();
         btnStyle.font = font;
         btnStyle.fontColor = Color.WHITE;
-        btnStyle.overFontColor = Color.YELLOW;
+        btnStyle.overFontColor = Color.RED;
 
         TextButton.TextButtonStyle titleStyle = new TextButton.TextButtonStyle();
         titleStyle.font = font;
-        titleStyle.fontColor = Color.YELLOW;
+        titleStyle.fontColor = Color.RED;
 
         TextButton pauseTitle = new TextButton("PAUSE", titleStyle);
         menuTable.add(pauseTitle).padBottom(50);
@@ -74,19 +72,6 @@ public class PauseMenu {
             }
         });
         menuTable.add(resumeBtn).width(300).height(60).padBottom(20);
-        menuTable.row();
-
-        TextButton optionsBtn = new TextButton("Options", btnStyle);
-        optionsBtn.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                if (onOptionsRequest != null) {
-                    hideWithoutCallback();
-                    onOptionsRequest.run();
-                }
-            }
-        });
-        menuTable.add(optionsBtn).width(300).height(60).padBottom(20);
         menuTable.row();
 
         TextButton quitBtn = new TextButton("Menu Principal", btnStyle);
@@ -123,11 +108,6 @@ public class PauseMenu {
         if (onResume != null) {
             onResume.run();
         }
-    }
-
-    public void hideWithoutCallback() {
-        visible = false;
-        menuTable.setVisible(false);
     }
 
     public void toggle() {

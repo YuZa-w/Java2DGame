@@ -35,7 +35,6 @@ public class FightScreen extends BaseScreen {
 
         if (isPaused()) {
             pauseMenu.update(deltaTime);
-            optionsOverlay.update(deltaTime);
             return;
         }
     }
@@ -46,10 +45,6 @@ public class FightScreen extends BaseScreen {
 
         if (pauseMenu != null) {
             pauseMenu.render();
-        }
-
-        if (optionsOverlay != null) {
-            optionsOverlay.render();
         }
     }
 
@@ -62,9 +57,6 @@ public class FightScreen extends BaseScreen {
     public void cleanup() {
         if (pauseMenu != null) {
             pauseMenu.dispose();
-        }
-        if (optionsOverlay != null) {
-            optionsOverlay.dispose();
         }
     }
 }

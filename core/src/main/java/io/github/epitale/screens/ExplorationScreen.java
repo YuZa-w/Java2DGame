@@ -84,9 +84,6 @@ public class ExplorationScreen extends BaseScreen {
 
     @Override
     protected void resumeInputProcessor() {
-        if (optionsOverlay != null && optionsOverlay.isVisible()) {
-            return;
-        }
         Gdx.input.setInputProcessor(stage);
     }
 
@@ -96,7 +93,6 @@ public class ExplorationScreen extends BaseScreen {
 
         if (isPaused()) {
             pauseMenu.update(deltaTime);
-            optionsOverlay.update(deltaTime);
             return;
         }
 
@@ -185,10 +181,6 @@ public class ExplorationScreen extends BaseScreen {
         if (pauseMenu != null) {
             pauseMenu.render();
         }
-
-        if (optionsOverlay != null) {
-            optionsOverlay.render();
-        }
     }
 
     private TextureRegion getPlayerFrame() {
@@ -223,9 +215,6 @@ public class ExplorationScreen extends BaseScreen {
         dialogue.dispose();
         if (pauseMenu != null) {
             pauseMenu.dispose();
-        }
-        if (optionsOverlay != null) {
-            optionsOverlay.dispose();
         }
     }
 }
