@@ -18,7 +18,7 @@ import io.github.epitale.Main;
 import io.github.epitale.utils.GameStateManager;
 
 /**
- * Menu pause affiché par-dessus le jeu
+ * Menu pause
  */
 public class PauseMenu {
 
@@ -28,10 +28,12 @@ public class PauseMenu {
     private Table menuTable;
     private boolean visible;
     private Runnable onResume;
+    private Runnable onOptionsRequest;
 
-    public PauseMenu(Main game, Runnable onResume) {
+    public PauseMenu(Main game, Runnable onResume, Runnable onOptionsRequest) {
         this.game = game;
         this.onResume = onResume;
+        this.onOptionsRequest = onOptionsRequest;
         this.visible = false;
 
         stage = new Stage(new ScreenViewport());
@@ -56,7 +58,6 @@ public class PauseMenu {
         btnStyle.fontColor = Color.WHITE;
         btnStyle.overFontColor = Color.YELLOW;
 
-        // Titre
         TextButton.TextButtonStyle titleStyle = new TextButton.TextButtonStyle();
         titleStyle.font = font;
         titleStyle.fontColor = Color.YELLOW;
@@ -65,7 +66,6 @@ public class PauseMenu {
         menuTable.add(pauseTitle).padBottom(50);
         menuTable.row();
 
-        // Bouton Reprendre
         TextButton resumeBtn = new TextButton("Reprendre", btnStyle);
         resumeBtn.addListener(new ClickListener() {
             @Override
@@ -76,18 +76,19 @@ public class PauseMenu {
         menuTable.add(resumeBtn).width(300).height(60).padBottom(20);
         menuTable.row();
 
-        // Bouton Options
         TextButton optionsBtn = new TextButton("Options", btnStyle);
         optionsBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                GameStateManager.getInstance(game).setState(GameState.OPTIONS);
+                if (onOptionsRequest != null) {
+                    hideWithoutCallback();
+                    onOptionsRequest.run();
+                }
             }
         });
         menuTable.add(optionsBtn).width(300).height(60).padBottom(20);
         menuTable.row();
 
-        // Bouton Quitter
         TextButton quitBtn = new TextButton("Menu Principal", btnStyle);
         quitBtn.addListener(new ClickListener() {
             @Override
@@ -122,6 +123,11 @@ public class PauseMenu {
         if (onResume != null) {
             onResume.run();
         }
+    }
+
+    public void hideWithoutCallback() {
+        visible = false;
+        menuTable.setVisible(false);
     }
 
     public void toggle() {

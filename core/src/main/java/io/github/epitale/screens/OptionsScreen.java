@@ -31,10 +31,15 @@ public class OptionsScreen extends BaseScreen {
     private BitmapFont font;
     private ControlsSection controlsSection;
     private AudioSection audioSection;
+    private GameState previousState; // ← AJOUTÉ
 
-    public OptionsScreen(Main game, IRenderer renderer) {
+    /**
+     * Constructeur avec état précédent
+     */
+    public OptionsScreen(Main game, IRenderer renderer, GameState previousState) {
         super(renderer);
         this.game = game;
+        this.previousState = previousState; // ← AJOUTÉ
     }
 
     @Override
@@ -109,6 +114,11 @@ public class OptionsScreen extends BaseScreen {
         });
 
         table.add(backBtn).width(250).height(60).padBottom(30);
+    }
+
+    public OptionsScreen(Main game, IRenderer renderer) {
+        super(renderer);
+        this.game = game;
     }
 
     @Override
