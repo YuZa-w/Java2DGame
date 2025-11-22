@@ -2,78 +2,82 @@ package io.github.epitale.screens.exploration;
 
 import com.badlogic.gdx.graphics.Texture;
 import io.github.epitale.entity.Enemy;
+import io.github.epitale.entity.NPC;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Configuration des maps du jeu
- * Définit quel background et quels enemies pour chaque map
  */
 public class MapConfig {
 
     public enum MapType {
         SPAWN,
-        COULOIR_1,
-        SALLE_CLASSE,
-        COULOIR_2,
-        BOSS_1,
-        BOSS_2
+        VILLAGE,
+        HOUSE1,
+        HOUSE2,
+        UNDERGROUND,
+        CONNEXION_PATH
     }
 
     /**
-     * Récupère le chemin du background pour une map
+     * Retourne le chemin vers le fichier .tmx
      */
-    public static String getBackgroundPath(MapType map) {
+    public static String getMapPath(MapType map) {
         switch (map) {
             case SPAWN:
-                return "images/dasel/Spawn.png";
-            case COULOIR_1:
-                return "images/maps/couloir1.png";
-            case SALLE_CLASSE:
-                return "images/maps/salle_classe.png";
-            case COULOIR_2:
-                return "images/maps/couloir2.png";
-            case BOSS_1:
-                return "images/maps/boss1.png";
-            case BOSS_2:
-                return "images/maps/boss2.png";
+                return "maps/Spawn.tmx";
+            case VILLAGE:
+                return "maps/Village.tmx";
+            case HOUSE1:
+                return "maps/House1.tmx";
+            case HOUSE2:
+                return "maps/House2.tmx";
+            case UNDERGROUND:
+                return "maps/Underground.tmx";
+            case CONNEXION_PATH:
+                return "maps/Connexion_path.tmx";
             default:
-                return "images/dasel/Spawn.png";
+                return "maps/Spawn.tmx";
         }
     }
 
     /**
-     * Crée une LISTE d'enemies pour la map
+     * Crée les NPCs pour une map
+     */
+    public static List<NPC> createNPCs(MapType map) {
+        List<NPC> npcs = new ArrayList<>();
+
+        switch (map) {
+            case SPAWN:
+                Texture daselTexture = new Texture("images/dasel/dasel de devant qui bouge pas.png");
+                npcs.add(new NPC(400, 400, daselTexture, "tuto", 2f));
+                break;
+        }
+
+        return npcs;
+    }
+
+    /**
+     * Crée les enemies pour une map
      */
     public static List<Enemy> createEnemies(MapType map) {
         List<Enemy> enemies = new ArrayList<>();
 
         switch (map) {
             case SPAWN:
+                // Boss de test
                 Texture texBoss1 = new Texture("entities/boss1_face.png");
-                enemies.add(new Enemy(300, 300, texBoss1, 50, "boss1", 0.5f));
+                enemies.add(new Enemy(300, 300, texBoss1, 50, "boss1", 1.5f));
 
                 Texture texBoss2 = new Texture("entities/boss2_face.png");
-                enemies.add(new Enemy(500, 300, texBoss2, 75, "boss2", 0.6f));
-                break;
-
-            case BOSS_1:
-                Texture tex1 = new Texture("entities/boss1_face.png");
-                enemies.add(new Enemy(500, 300, tex1, 50, "boss1", 1.5f));
-                break;
-
-            case BOSS_2:
-                Texture tex2 = new Texture("entities/boss2_face.png");
-                enemies.add(new Enemy(400, 250, tex2, 75, "boss2", 1.5f));
+                enemies.add(new Enemy(500, 300, texBoss2, 75, "boss2", 1.5f));
                 break;
         }
 
         return enemies;
     }
 
-    /**
-     * Pour compatibilité (retourne le premier enemy)
-     */
     public static Enemy createEnemy(MapType map) {
         List<Enemy> enemies = createEnemies(map);
         return enemies.isEmpty() ? null : enemies.get(0);
