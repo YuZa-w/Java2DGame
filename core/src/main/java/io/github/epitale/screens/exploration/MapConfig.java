@@ -21,24 +21,24 @@ public class MapConfig {
     }
 
     /**
-     * Retourne le chemin vers le fichier .tmx
+     * Récupère le chemin du background pour une map
      */
-    public static String getMapPath(MapType map) {
+    public static String getBackgroundPath(MapType map) {
         switch (map) {
             case SPAWN:
-                return "maps/Spawn.tmx";
+                return "images/dasel/Spawn.png";
             case VILLAGE:
-                return "maps/Village.tmx";
+                return "images/maps/village.png";
             case HOUSE1:
-                return "maps/House1.tmx";
+                return "images/maps/house1.png";
             case HOUSE2:
-                return "maps/House2.tmx";
+                return "images/maps/house2.png";
             case UNDERGROUND:
-                return "maps/Underground.tmx";
+                return "images/maps/underground.png";
             case CONNEXION_PATH:
-                return "maps/Connexion_path.tmx";
+                return "images/maps/connexion_path.png";
             default:
-                return "maps/Spawn.tmx";
+                return "images/dasel/Spawn.png";
         }
     }
 
@@ -65,7 +65,6 @@ public class MapConfig {
 
         switch (map) {
             case SPAWN:
-                // Boss de test
                 Texture texBoss1 = new Texture("entities/boss1_face.png");
                 enemies.add(new Enemy(300, 300, texBoss1, 50, "boss1", 1.5f));
 
