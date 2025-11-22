@@ -33,6 +33,14 @@ public abstract class Entity {
         bounds.setPosition(x, y);
     }
 
+    public int getCurrentHp() {
+        return currentHp;
+    }
+
+    public int getMaxHp() {
+        return maxHp;
+    }
+
     public Rectangle getBounds() { return bounds; }
     public float getX() { return x; }
     public float getY() { return y; }
