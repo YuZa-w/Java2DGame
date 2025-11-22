@@ -14,6 +14,8 @@ import io.github.epitale.screens.exploration.*;
 import io.github.epitale.utils.GameStateManager;
 import io.github.epitale.utils.InputManager;
 
+import java.util.List;
+
 /**
  * Écran d'exploration
  */
@@ -33,7 +35,7 @@ public class ExplorationScreen extends BaseScreen {
 
     private float daselX = 300;
     private float daselY = 250;
-    private Enemy enemy;
+    private List<Enemy> enemies;
 
     private MapConfig.MapType currentMap;
 
@@ -65,7 +67,7 @@ public class ExplorationScreen extends BaseScreen {
         playerX = 150;
         playerY = 150;
 
-        enemy = MapConfig.createEnemy(currentMap);
+        enemies = MapConfig.createEnemies(currentMap);
 
         dialogue = new ExplorationDialogue();
         dialogue.initialize(stage);
@@ -138,9 +140,13 @@ public class ExplorationScreen extends BaseScreen {
     }
 
     private void handleEnemyInteraction() {
-        if (enemy != null && Gdx.input.isKeyJustPressed(inputManager.getActionKey())) {
-            if (enemy.isInRange(playerX, playerY)) {
-                GameStateManager.getInstance(game).setState(GameState.COMBAT);
+        if (Gdx.input.isKeyJustPressed(inputManager.getActionKey())) {
+            for (Enemy enemy : enemies) {
+                if (enemy.isInRange(playerX, playerY)) {
+                    GameStateManager.getInstance(game).setCurrentEnemy(enemy);
+                    GameStateManager.getInstance(game).setState(GameState.COMBAT);
+                    break;
+                }
             }
         }
     }
@@ -156,7 +162,7 @@ public class ExplorationScreen extends BaseScreen {
         renderer.draw(assets.getDaselFrame(), daselX, daselY,
             playerWidth, playerHeight);
 
-        if (enemy != null) {
+        for (Enemy enemy : enemies) {
             enemy.render(renderer);
         }
 
