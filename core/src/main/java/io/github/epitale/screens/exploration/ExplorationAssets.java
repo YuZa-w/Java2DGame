@@ -4,25 +4,14 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.maps.MapLayer;
-import com.badlogic.gdx.maps.MapObject;
-import com.badlogic.gdx.maps.MapObjects;
-import com.badlogic.gdx.maps.objects.RectangleMapObject;
-import com.badlogic.gdx.maps.tiled.TiledMap;
-import com.badlogic.gdx.maps.tiled.TmxMapLoader;
-import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
-import com.badlogic.gdx.math.Rectangle;
-import com.badlogic.gdx.utils.Array;
 
 /**
  * Gère le chargement des assets pour l'exploration
- * Inclut la gestion des TiledMaps
  */
 public class ExplorationAssets {
 
-    private TiledMap tiledMap;
-    private OrthogonalTiledMapRenderer mapRenderer;
-    private Array<Rectangle> collisions;
+    private Texture background;
+    private Texture[] playerFrames;
 
     private TextureRegion playerIdleFrame;
     private Animation<TextureRegion> playerWalkRight;
@@ -35,83 +24,71 @@ public class ExplorationAssets {
      * Charge les assets selon le type de map
      */
     public void load(MapConfig.MapType mapType) {
-        // Charger la TiledMap
-        String mapPath = MapConfig.getMapPath(mapType);
-        tiledMap = new TmxMapLoader().load(mapPath);
-        mapRenderer = new OrthogonalTiledMapRenderer(tiledMap);
+        background = new Texture(Gdx.files.internal(MapConfig.getBackgroundPath(mapType)));
+        background.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
 
-        // Extraire les collisions
-        collisions = new Array<>();
-        extractCollisions();
+        loadPlayerTextures();
+        createPlayerAnimations();
 
-        // Charger les sprites du joueur
-        Texture playerIdle = new Texture("images/dasel/dasel de devant qui bouge pas.png");
-        playerIdleFrame = new TextureRegion(playerIdle);
-
-        Texture walkSheet = new Texture("images/dasel/dasel marche a droite-1.png");
-        TextureRegion walk1 = new TextureRegion(walkSheet);
-
-        Texture walkSheet2 = new Texture("images/dasel/dasel marche a droite-2.png");
-        TextureRegion walk2 = new TextureRegion(walkSheet2);
-
-        playerWalkRight = new Animation<>(0.15f, walk1, walk2);
-        playerWalkLeft = new Animation<>(0.15f, walk1, walk2);
-        playerWalkUp = new Animation<>(0.15f, walk1, walk2);
-        playerWalkDown = new Animation<>(0.15f, walk1, walk2);
-
-        playerWalkRight.setPlayMode(Animation.PlayMode.LOOP);
-
-        // Dasel NPC
         Texture daselTexture = new Texture("images/dasel/dasel de devant qui bouge pas.png");
         daselFrame = new TextureRegion(daselTexture);
     }
 
-    /**
-     * Extrait les rectangles de collision depuis la layer "collision"
-     */
-    private void extractCollisions() {
-        MapLayer collisionLayer = tiledMap.getLayers().get("collision");
+    private void loadPlayerTextures() {
+        playerFrames = new Texture[]{
+            new Texture(Gdx.files.internal("images/png/de-dos-1.png")),
+            new Texture(Gdx.files.internal("images/png/marche-a-droite-1.png")),
+            new Texture(Gdx.files.internal("images/png/marche-a-droite-2.png")),
+            new Texture(Gdx.files.internal("images/png/marche-a-droite-3.png")),
+            new Texture(Gdx.files.internal("images/png/marche-a-droite-4.png")),
+            new Texture(Gdx.files.internal("images/png/marche-a-droite-5.png")),
+            new Texture(Gdx.files.internal("images/png/marche-a-gauche-1.png")),
+            new Texture(Gdx.files.internal("images/png/marche-a-gauche-2.png")),
+            new Texture(Gdx.files.internal("images/png/marche-a-gauche-3.png")),
+            new Texture(Gdx.files.internal("images/png/marche-a-gauche-4.png")),
+            new Texture(Gdx.files.internal("images/png/marche-a-gauche-5.png")),
+            new Texture(Gdx.files.internal("images/png/marche-de-dos-1.png")),
+            new Texture(Gdx.files.internal("images/png/marche-de-dos-2.png")),
+            new Texture(Gdx.files.internal("images/png/marche-de-dos-3.png")),
+            new Texture(Gdx.files.internal("images/png/marche-de-face-1.png")),
+            new Texture(Gdx.files.internal("images/png/marche-de-face-2.png")),
+            new Texture(Gdx.files.internal("images/png/marche-de-face-3.png"))
+        };
+    }
 
-        if (collisionLayer == null) {
-            collisionLayer = tiledMap.getLayers().get("Collision");
+    private void createPlayerAnimations() {
+        playerIdleFrame = new TextureRegion(playerFrames[0]);
+
+        TextureRegion[] rightFrames = new TextureRegion[5];
+        for (int i = 0; i < 5; i++) {
+            rightFrames[i] = new TextureRegion(playerFrames[1 + i]);
         }
+        playerWalkRight = new Animation<>(0.1f, rightFrames);
+        playerWalkRight.setPlayMode(Animation.PlayMode.LOOP);
 
-        if (collisionLayer != null) {
-            MapObjects objects = collisionLayer.getObjects();
-
-            for (MapObject object : objects) {
-                if (object instanceof RectangleMapObject) {
-                    Rectangle rect = ((RectangleMapObject) object).getRectangle();
-                    collisions.add(rect);
-                }
-            }
-
-            Gdx.app.log("ExplorationAssets", "Collisions : " + collisions.size + " rectangles");
-        } else {
-            Gdx.app.log("ExplorationAssets", "ATTENTION : Pas de layer 'collision'");
+        TextureRegion[] leftFrames = new TextureRegion[5];
+        for (int i = 0; i < 5; i++) {
+            leftFrames[i] = new TextureRegion(playerFrames[6 + i]);
         }
+        playerWalkLeft = new Animation<>(0.1f, leftFrames);
+        playerWalkLeft.setPlayMode(Animation.PlayMode.LOOP);
+
+        TextureRegion[] upFrames = new TextureRegion[3];
+        for (int i = 0; i < 3; i++) {
+            upFrames[i] = new TextureRegion(playerFrames[11 + i]);
+        }
+        playerWalkUp = new Animation<>(0.1f, upFrames);
+        playerWalkUp.setPlayMode(Animation.PlayMode.LOOP);
+
+        TextureRegion[] downFrames = new TextureRegion[3];
+        for (int i = 0; i < 3; i++) {
+            downFrames[i] = new TextureRegion(playerFrames[14 + i]);
+        }
+        playerWalkDown = new Animation<>(0.1f, downFrames);
+        playerWalkDown.setPlayMode(Animation.PlayMode.LOOP);
     }
 
-    /**
-     * Récupère la largeur de la map en pixels
-     */
-    public float getMapWidth() {
-        int mapWidth = tiledMap.getProperties().get("width", Integer.class);
-        int tileWidth = tiledMap.getProperties().get("tilewidth", Integer.class);
-        return mapWidth * tileWidth;
-    }
-
-    /**
-     * Récupère la hauteur de la map en pixels
-     */
-    public float getMapHeight() {
-        int mapHeight = tiledMap.getProperties().get("height", Integer.class);
-        int tileHeight = tiledMap.getProperties().get("tileheight", Integer.class);
-        return mapHeight * tileHeight;
-    }
-
-    public OrthogonalTiledMapRenderer getMapRenderer() { return mapRenderer; }
-    public Array<Rectangle> getCollisions() { return collisions; }
+    public Texture getBackground() { return background; }
     public TextureRegion getPlayerIdleFrame() { return playerIdleFrame; }
     public Animation<TextureRegion> getPlayerWalkRight() { return playerWalkRight; }
     public Animation<TextureRegion> getPlayerWalkLeft() { return playerWalkLeft; }
@@ -119,15 +96,16 @@ public class ExplorationAssets {
     public Animation<TextureRegion> getPlayerWalkDown() { return playerWalkDown; }
     public TextureRegion getDaselFrame() { return daselFrame; }
 
-    /**
-     * Libère les ressources
-     */
     public void dispose() {
-        if (tiledMap != null) {
-            tiledMap.dispose();
+        if (background != null) {
+            background.dispose();
         }
-        if (mapRenderer != null) {
-            mapRenderer.dispose();
+        if (playerFrames != null) {
+            for (Texture frame : playerFrames) {
+                if (frame != null) {
+                    frame.dispose();
+                }
+            }
         }
     }
 }
