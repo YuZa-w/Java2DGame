@@ -49,14 +49,13 @@ public class MapConfig {
         List<NPC> npcs = new ArrayList<>();
 
         switch (map) {
-            case SPAWN:
-                Texture daselTexture = new Texture("images/dasel/dasel de devant qui bouge pas.png");
-                npcs.add(new NPC(400, 400, daselTexture, "tuto", 2f));
-                break;
-        }
-
-        return npcs;
-    }
+            case UNDERGROUND:
+                Texture tex1 = new Texture("images/dasel/dasel de devant qui bouge pas.png");
+                return new Enemy(500, 300, tex1, 50);
+//TODO : changer HOUSE2 en salle du boss, map a faire
+            case HOUSE2:
+                Texture tex2 = new Texture("images/dasel/dasel de devant qui bouge pas.png");
+                return new Enemy(400, 250, tex2, 75);
 
     /**
      * Crée les enemies pour une map
