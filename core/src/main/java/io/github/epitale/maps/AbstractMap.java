@@ -17,19 +17,19 @@ public abstract class AbstractMap {
     // Collisions
     protected Array<Rectangle> collisionRects = new Array<>();
 
+    // Triggers de portes
+    protected Array<Rectangle> doorRects = new Array<>();
+
     public AbstractMap(String path) {
         map = new TmxMapLoader().load(path);
         renderer = new OrthogonalTiledMapRenderer(map);
 
         loadCollisionObjects();
+        loadDoorObjects(); // nouvelle méthode
     }
 
-    /**
-     * Charge les objets de collision depuis la couche "collisions"
-     */
     private void loadCollisionObjects() {
-        MapLayer layer = map.getLayers().get("collisions"); // Nom de la couche Tiled
-
+        MapLayer layer = map.getLayers().get("Collisions");
         if (layer == null) return;
 
         for (MapObject obj : layer.getObjects()) {
@@ -39,11 +39,26 @@ public abstract class AbstractMap {
         }
     }
 
+    private void loadDoorObjects() {
+        MapLayer layer = map.getLayers().get("Doors");
+        if (layer == null) return;
+
+        for (MapObject obj : layer.getObjects()) {
+            if (obj instanceof RectangleMapObject rectObj) {
+                doorRects.add(rectObj.getRectangle());
+            }
+        }
+    }
+
     /**
      * Retourne toutes les collisions de la map sous forme de Array<Rectangle>
      */
     public Array<Rectangle> getCollisionRectangles() {
         return collisionRects;
+    }
+
+    public Array<Rectangle> getDoorRectangles() {
+        return doorRects;
     }
 
     /**

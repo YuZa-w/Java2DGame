@@ -11,11 +11,11 @@ public class MapConfig {
 
     public enum MapType {
         SPAWN,
-        COULOIR_1,
-        SALLE_CLASSE,
-        COULOIR_2,
-        BOSS_1,
-        BOSS_2
+        UNDERGROUND,
+        CONNEXION_PATH,
+        VILLAGE,
+        HOUSE1,
+        HOUSE2,
     }
 
     /**
@@ -26,19 +26,19 @@ public class MapConfig {
     public static String getBackgroundPath(MapType map) {
         switch (map) {
             case SPAWN:
-                return "images/dasel/Spawn.png";
-            case COULOIR_1:
-                return "images/maps/couloir1.png";
-            case SALLE_CLASSE:
-                return "images/maps/salle_classe.png";
-            case COULOIR_2:
-                return "images/maps/couloir2.png";
-            case BOSS_1:
-                return "images/maps/boss1.png";
-            case BOSS_2:
-                return "images/maps/boss2.png";
+                return "maps/Spawn.tmx";
+            case UNDERGROUND:
+                return "maps/Underground.tmx";
+            case CONNEXION_PATH:
+                return "maps/Connexion_path.tmx";
+            case VILLAGE:
+                return "maps/Village.tmx";
+            case HOUSE1:
+                return "maps/House1.tmx";
+            case HOUSE2:
+                return "maps/House2.tmx";
             default:
-                return "images/dasel/Spawn.png";
+                return "maps/Spawn.tmx";
         }
     }
 
@@ -49,11 +49,11 @@ public class MapConfig {
      */
     public static Enemy createEnemy(MapType map) {
         switch (map) {
-            case BOSS_1:
+            case HOUSE1:
                 Texture tex1 = new Texture("images/dasel/dasel de devant qui bouge pas.png");
                 return new Enemy(500, 300, tex1, 50);
 
-            case BOSS_2:
+            case HOUSE2:
                 Texture tex2 = new Texture("images/dasel/dasel de devant qui bouge pas.png");
                 return new Enemy(400, 250, tex2, 75);
 
