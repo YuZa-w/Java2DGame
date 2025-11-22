@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="50" height="30" tilewidth="32" tileheight="32" infinite="0" nextlayerid="17" nextobjectid="56">
  <tileset firstgid="1" name="Actifs_2D_pour_village_pixelisé-removebg-preview" tilewidth="32" tileheight="32" tilecount="225" columns="15">
-  <image source="../Downloads/Actifs_2D_pour_village_pixelisé-removebg-preview.png" width="500" height="500"/>
+  <image source="tilesets_map/Actifs_2D_pour_village_pixelisé-removebg-preview.png" width="500" height="500"/>
  </tileset>
  <tileset firstgid="226" name="sprite_0_0" tilewidth="32" tileheight="32" tilecount="64" columns="8">
-  <image source="../Downloads/sprite_0_0.png" width="256" height="256"/>
+  <image source="tilesets_map/sprite_0_0.png" width="256" height="256"/>
  </tileset>
  <tileset firstgid="290" name="stone_ground (1) (1)" tilewidth="32" tileheight="32" tilecount="1024" columns="32">
-  <image source="../Downloads/stone_ground (1) (1).png" width="1024" height="1024"/>
+  <image source="tilesets_map/stone_ground (1) (1).png" width="1024" height="1024"/>
  </tileset>
  <tileset firstgid="1314" name="stone_ground (1)" tilewidth="32" tileheight="32" tilecount="16" columns="4">
-  <image source="../Downloads/stone_ground (1).png" width="128" height="128"/>
+  <image source="tilesets_map/stone_ground (1).png" width="128" height="128"/>
  </tileset>
  <tileset firstgid="1330" name="Maisons_pixelisées_côte_à_côte-removebg-preview" tilewidth="32" tileheight="32" tilecount="228" columns="19">
-  <image source="../Downloads/Maisons_pixelisées_côte_à_côte-removebg-preview.png" width="612" height="408"/>
+  <image source="tilesets_map/Maisons_pixelisées_côte_à_côte-removebg-preview.png" width="612" height="408"/>
  </tileset>
  <layer id="1" name="Base" width="50" height="30">
   <data encoding="csv">

@@ -1,7 +1,6 @@
 package io.github.epitale.screens.exploration;
 
 import com.badlogic.gdx.graphics.OrthographicCamera;
-import com.badlogic.gdx.graphics.Texture;
 
 /**
  * Gère la caméra qui suit le joueur
@@ -9,33 +8,20 @@ import com.badlogic.gdx.graphics.Texture;
 public class ExplorationCamera {
 
     private OrthographicCamera camera;
-    private Texture mapBackground;
+    private float mapWidth;
+    private float mapHeight;
 
-    /**
-     * Crée la caméra
-     * @param width largeur viewport
-     * @param height hauteur viewport
-     */
     public ExplorationCamera(float width, float height) {
         camera = new OrthographicCamera();
         camera.setToOrtho(false, width, height);
+        camera.update();
     }
 
-    /**
-     * Définit la map pour les limites
-     * @param background texture de la map
-     */
-    public void setMap(Texture background) {
-        this.mapBackground = background;
+    public void setMapDimensions(float mapWidth, float mapHeight) {
+        this.mapWidth = mapWidth;
+        this.mapHeight = mapHeight;
     }
 
-    /**
-     * Suit le joueur
-     * @param playerX position X joueur
-     * @param playerY position Y joueur
-     * @param playerWidth largeur joueur
-     * @param playerHeight hauteur joueur
-     */
     public void followPlayer(float playerX, float playerY,
                              float playerWidth, float playerHeight) {
         float halfW = camera.viewportWidth / 2f;
@@ -44,16 +30,14 @@ public class ExplorationCamera {
         float targetX = playerX + playerWidth / 2f;
         float targetY = playerY + playerHeight / 2f;
 
-        float mapW = mapBackground.getWidth();
-        float mapH = mapBackground.getHeight();
+        float camX = Math.max(halfW, Math.min(targetX, mapWidth - halfW));
+        float camY = Math.max(halfH, Math.min(targetY, mapHeight - halfH));
 
-        camera.position.set(
-            Math.max(halfW, Math.min(targetX, mapW - halfW)),
-            Math.max(halfH, Math.min(targetY, mapH - halfH)),
-            0
-        );
+        camera.position.set(camX, camY, 0);
         camera.update();
     }
 
-    public OrthographicCamera getCamera() { return camera; }
+    public OrthographicCamera getCamera() {
+        return camera;
+    }
 }
