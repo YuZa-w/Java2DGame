@@ -1,7 +1,6 @@
 package io.github.epitale.screens;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
@@ -9,6 +8,7 @@ import io.github.epitale.GameState;
 import io.github.epitale.Main;
 import io.github.epitale.core.BaseScreen;
 import io.github.epitale.core.IRenderer;
+import io.github.epitale.entity.Direction;
 import io.github.epitale.entity.Enemy;
 import io.github.epitale.screens.exploration.*;
 import io.github.epitale.utils.GameStateManager;
@@ -29,15 +29,13 @@ public class ExplorationScreen extends BaseScreen {
 
     private float playerX, playerY, playerWidth, playerHeight;
     private float animationTime = 0f;
-    private PlayerDirection currentDirection = PlayerDirection.IDLE;
+    private Direction currentDirection = Direction.NONE;
 
     private float daselX = 300;
     private float daselY = 250;
     private Enemy enemy;
 
     private MapConfig.MapType currentMap;
-
-    private enum PlayerDirection { IDLE, UP, DOWN, LEFT, RIGHT }
 
     public ExplorationScreen(Main game, IRenderer renderer, MapConfig.MapType mapType) {
         super(renderer);
@@ -114,25 +112,23 @@ public class ExplorationScreen extends BaseScreen {
         float dx = 0, dy = 0;
         float speed = 200f;
 
+        currentDirection = Direction.NONE;
+
         if (Gdx.input.isKeyPressed(inputManager.getMoveRight())) {
             dx += speed * deltaTime;
-            currentDirection = PlayerDirection.RIGHT;
+            currentDirection = Direction.RIGHT;
         }
         if (Gdx.input.isKeyPressed(inputManager.getMoveLeft())) {
             dx -= speed * deltaTime;
-            currentDirection = PlayerDirection.LEFT;
+            currentDirection = Direction.LEFT;
         }
         if (Gdx.input.isKeyPressed(inputManager.getMoveUp())) {
             dy += speed * deltaTime;
-            currentDirection = PlayerDirection.UP;
+            currentDirection = Direction.UP;
         }
         if (Gdx.input.isKeyPressed(inputManager.getMoveDown())) {
             dy -= speed * deltaTime;
-            currentDirection = PlayerDirection.DOWN;
-        }
-
-        if (dx == 0 && dy == 0) {
-            currentDirection = PlayerDirection.IDLE;
+            currentDirection = Direction.DOWN;
         }
 
         float mapW = assets.getBackground().getWidth();
@@ -185,6 +181,8 @@ public class ExplorationScreen extends BaseScreen {
                 return assets.getPlayerWalkUp().getKeyFrame(animationTime);
             case DOWN:
                 return assets.getPlayerWalkDown().getKeyFrame(animationTime);
+            case NONE:
+                return assets.getPlayerIdleFrame();
             default:
                 return assets.getPlayerIdleFrame();
         }

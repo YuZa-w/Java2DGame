@@ -118,11 +118,17 @@ public class InputManager {
 
     /**
      * Convertit un code de touche en son nom lisible
-     * Par exemple Input.Keys.Z devient "Z"
+     * Gère la conversion AZERTY/QWERTY pour l'affichage
      * @param keyCode le code de la touche
      * @return le nom de la touche en texte
      */
     public String getKeyName(int keyCode) {
-        return Input.Keys.toString(keyCode);
+        switch (keyCode) {
+            case Input.Keys.W: return "Z";
+            case Input.Keys.A: return "Q";
+            case Input.Keys.Z: return "W";
+            case Input.Keys.Q: return "A";
+            default: return Input.Keys.toString(keyCode);
+        }
     }
 }
