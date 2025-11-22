@@ -1,15 +1,15 @@
 package io.github.epitale.screens;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import io.github.epitale.GameState;
 import io.github.epitale.Main;
 import io.github.epitale.core.BaseScreen;
 import io.github.epitale.core.IRenderer;
-import io.github.epitale.entity.Direction;
 import io.github.epitale.entity.Enemy;
+import io.github.epitale.entity.NPC;
+import io.github.epitale.entity.Player;
 import io.github.epitale.screens.exploration.*;
 import io.github.epitale.utils.GameStateManager;
 import io.github.epitale.utils.InputManager;
@@ -17,7 +17,7 @@ import io.github.epitale.utils.InputManager;
 import java.util.List;
 
 /**
- * Écran d'exploration
+ * Écran d'exploration avec TiledMap
  */
 public class ExplorationScreen extends BaseScreen {
 
@@ -29,13 +29,12 @@ public class ExplorationScreen extends BaseScreen {
     private ExplorationDialogue dialogue;
     private ExplorationCamera exploCamera;
 
-    private float playerX, playerY, playerWidth, playerHeight;
-    private float animationTime = 0f;
-    private Direction currentDirection = Direction.NONE;
-
+    private Player player;
     private float daselX = 300;
     private float daselY = 250;
+
     private List<Enemy> enemies;
+    private List<NPC> npcs;
 
     private MapConfig.MapType currentMap;
 
@@ -53,22 +52,35 @@ public class ExplorationScreen extends BaseScreen {
         stage = new Stage(new ScreenViewport());
         Gdx.input.setInputProcessor(stage);
 
+        // Charger les assets
         assets = new ExplorationAssets();
         assets.load(currentMap);
 
+        // Configurer la caméra
         exploCamera = new ExplorationCamera(
             Gdx.graphics.getWidth(),
             Gdx.graphics.getHeight()
         );
-        exploCamera.setMap(assets.getBackground());
+        exploCamera.setMapDimensions(
+            assets.getMapWidth(),
+            assets.getMapHeight()
+        );
 
-        playerWidth = assets.getPlayerIdleFrame().getRegionWidth() * 2f;
-        playerHeight = assets.getPlayerIdleFrame().getRegionHeight() * 2f;
-        playerX = 150;
-        playerY = 150;
+        // Créer le Player
+        player = new Player(
+            150, 150,
+            assets.getPlayerIdleFrame(),
+            assets.getPlayerWalkRight()
+        );
 
+        // Passer les collisions au player
+        player.setCollisions(assets.getCollisions());
+
+        // Charger enemies et NPCs
         enemies = MapConfig.createEnemies(currentMap);
+        npcs = MapConfig.createNPCs(currentMap);
 
+        // Dialogue
         dialogue = new ExplorationDialogue();
         dialogue.initialize(stage);
 
@@ -92,7 +104,6 @@ public class ExplorationScreen extends BaseScreen {
             return;
         }
 
-        animationTime += deltaTime;
         dialogue.update(deltaTime);
 
         if (dialogue.isDialogueVisible()) {
@@ -103,49 +114,38 @@ public class ExplorationScreen extends BaseScreen {
             return;
         }
 
-        handlePlayerMovement(deltaTime);
-        handleEnemyInteraction();
+        player.update(deltaTime);
+        handleInteractions();
 
-        exploCamera.followPlayer(playerX, playerY, playerWidth, playerHeight);
+        exploCamera.followPlayer(
+            player.getX(),
+            player.getY(),
+            player.getWidth(),
+            player.getHeight()
+        );
+
         stage.act(deltaTime);
     }
 
-    private void handlePlayerMovement(float deltaTime) {
-        float dx = 0, dy = 0;
-        float speed = 200f;
-
-        currentDirection = Direction.NONE;
-
-        if (Gdx.input.isKeyPressed(inputManager.getMoveRight())) {
-            dx += speed * deltaTime;
-            currentDirection = Direction.RIGHT;
-        }
-        if (Gdx.input.isKeyPressed(inputManager.getMoveLeft())) {
-            dx -= speed * deltaTime;
-            currentDirection = Direction.LEFT;
-        }
-        if (Gdx.input.isKeyPressed(inputManager.getMoveUp())) {
-            dy += speed * deltaTime;
-            currentDirection = Direction.UP;
-        }
-        if (Gdx.input.isKeyPressed(inputManager.getMoveDown())) {
-            dy -= speed * deltaTime;
-            currentDirection = Direction.DOWN;
-        }
-
-        float mapW = assets.getBackground().getWidth();
-        float mapH = assets.getBackground().getHeight();
-        playerX = Math.max(0, Math.min(playerX + dx, mapW - playerWidth));
-        playerY = Math.max(0, Math.min(playerY + dy, mapH - playerHeight));
-    }
-
-    private void handleEnemyInteraction() {
+    private void handleInteractions() {
         if (Gdx.input.isKeyJustPressed(inputManager.getActionKey())) {
+
+            // Priorité 1 : NPCs
+            for (NPC npc : npcs) {
+                if (npc.isInRange(player.getX(), player.getY())) {
+                    String dialogueId = npc.getDialogueId();
+                    Gdx.app.log("ExplorationScreen", "Lancement dialogue : " + dialogueId);
+                    dialogue.startDialogue(dialogueId);
+                    return;
+                }
+            }
+
+            // Priorité 2 : Enemies
             for (Enemy enemy : enemies) {
-                if (enemy.isInRange(playerX, playerY)) {
+                if (enemy.isInRange(player.getX(), player.getY())) {
                     GameStateManager.getInstance(game).setCurrentEnemy(enemy);
                     GameStateManager.getInstance(game).setState(GameState.COMBAT);
-                    break;
+                    return;
                 }
             }
         }
@@ -154,43 +154,35 @@ public class ExplorationScreen extends BaseScreen {
     @Override
     public void render() {
         renderer.clear(0, 0, 0, 1);
-        renderer.setProjectionMatrix(exploCamera.getCamera().combined);
 
+        // Dessiner la TiledMap
+        assets.getMapRenderer().setView(exploCamera.getCamera());
+        assets.getMapRenderer().render();
+
+        // Dessiner les entités
+        renderer.setProjectionMatrix(exploCamera.getCamera().combined);
         renderer.begin();
 
-        renderer.draw(assets.getBackground(), 0, 0);
         renderer.draw(assets.getDaselFrame(), daselX, daselY,
-            playerWidth, playerHeight);
+            assets.getPlayerIdleFrame().getRegionWidth() * 2f,
+            assets.getPlayerIdleFrame().getRegionHeight() * 2f);
 
         for (Enemy enemy : enemies) {
             enemy.render(renderer);
         }
 
-        TextureRegion frame = getPlayerFrame();
-        renderer.draw(frame, playerX, playerY, playerWidth, playerHeight);
+        for (NPC npc : npcs) {
+            npc.render(renderer);
+        }
+
+        player.render(renderer);
 
         renderer.end();
+
         stage.draw();
 
         if (pauseMenu != null) {
             pauseMenu.render();
-        }
-    }
-
-    private TextureRegion getPlayerFrame() {
-        switch (currentDirection) {
-            case RIGHT:
-                return assets.getPlayerWalkRight().getKeyFrame(animationTime);
-            case LEFT:
-                return assets.getPlayerWalkLeft().getKeyFrame(animationTime);
-            case UP:
-                return assets.getPlayerWalkUp().getKeyFrame(animationTime);
-            case DOWN:
-                return assets.getPlayerWalkDown().getKeyFrame(animationTime);
-            case NONE:
-                return assets.getPlayerIdleFrame();
-            default:
-                return assets.getPlayerIdleFrame();
         }
     }
 
@@ -201,7 +193,10 @@ public class ExplorationScreen extends BaseScreen {
             stage.getViewport().update(width, height, true);
         }
         exploCamera = new ExplorationCamera(width, height);
-        exploCamera.setMap(assets.getBackground());
+        exploCamera.setMapDimensions(
+            assets.getMapWidth(),
+            assets.getMapHeight()
+        );
     }
 
     @Override
