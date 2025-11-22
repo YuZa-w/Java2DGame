@@ -68,7 +68,7 @@ public class DialogueScreen extends BaseScreen {
             Texture.TextureFilter.Linear
         );
 
-        backgroundTexture = new Texture(Gdx.files.internal("images/Spawn.png"));
+        backgroundTexture = new Texture(Gdx.files.internal("maps/Spawn.tmx"));
         createUI();
     }
 
