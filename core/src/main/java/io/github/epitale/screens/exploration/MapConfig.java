@@ -49,10 +49,10 @@ public class MapConfig {
      */
     public static Enemy createEnemy(MapType map) {
         switch (map) {
-            case HOUSE1:
+            case UNDERGROUND:
                 Texture tex1 = new Texture("images/dasel/dasel de devant qui bouge pas.png");
                 return new Enemy(500, 300, tex1, 50);
-
+//TODO : changer HOUSE2 en salle du boss, map a faire
             case HOUSE2:
                 Texture tex2 = new Texture("images/dasel/dasel de devant qui bouge pas.png");
                 return new Enemy(400, 250, tex2, 75);

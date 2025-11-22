@@ -1,24 +1,114 @@
 {
   "dialogues": [
     {
-      "id": "intro",
-      "npc": "Dasel",
-      "text": "Je... je viens de voir Valentine se faire attraper.\nAvant que j'aie le temps de réagir, il l'a attrapée.\nAide-moi... je t'en supplie.",
-      "choices": [],
-      "responses": {}
+      "id": "spawn",
+      "npc": null,
+      "text": "Tu apparais dans une vaste grotte aux murs luminescents. L'air est froid et silencieux. Devant toi, une silhouette tremblante s'avance.",
+      "choices": [
+        {
+          "id": "approach_dasel",
+          "text": "S'approcher de la silhouette"
+        },
+        {
+          "id": "explore_cave",
+          "text": "Explorer la grotte d'abord"
+        }
+      ],
+      "responses": {
+        "approach_dasel": {
+          "text": "Une jeune créature panique te voit et recule d'un pas. Ses yeux brillent d'inquiétude.",
+          "next": "meet_dasel"
+        },
+        "explore_cave": {
+          "text": "Tu te promènes dans la grotte. Des stalactites brillent faiblement, mais rien ne semble vivant… jusqu'à ce que la silhouette te remarque et crie.",
+          "next": "meet_dasel"
+        }
+      }
     },
 
     {
-      "id": "tuto",
+      "id": "meet_dasel",
       "npc": "Dasel",
-      "text": "Je ne sais pas quoi faire ouinn, ma Valentine a été capturée. \nAcceptes-tu de m'aider à la sauver ? C'est la seule qui peut...\n...\nEnfin bref...",
+      "text": "Je... je viens de voir Valentine se faire attraper.\nAvant que j'aie le temps de réagir, il l'a attrapée. Aide-moi… je t'en supplie.",
       "choices": [
         {
-          "id": "response_1",
-          "npc": "Player",
-          "text": "Oui ! Avec plaisir !"
+          "id": "help_dasel",
+          "text": "Oui, je vais t'aider à sauver Valentine."
+        },
+        {
+          "id": "ignore_dasel",
+          "text": "Je ne peux pas m'impliquer."
         }
       ],
+      "responses": {
+        "help_dasel": {
+          "text": "Merci ! Je savais que je pouvais compter sur toi. Je vais te montrer le chemin jusqu'à la salle du Roi Ludovick… mais sois prudent.",
+          "next": "path_to_boss"
+        },
+        "ignore_dasel": {
+          "text": "Quoi ?! Tu ne peux pas me laisser seul ! …Enfin… si c’est ton choix…",
+          "next": "spawn"
+        }
+      }
+    },
+
+    {
+      "id": "path_to_boss",
+      "npc": null,
+      "text": "Vous avancez dans l'Under. Les couloirs sont sombres et sinueux. L'atmosphère devient lourde et menaçante. Au loin, tu entends un rire grave…",
+      "choices": [
+        {
+          "id": "confront_ludovick",
+          "text": "Avancer vers le rire et affronter le Roi Ludovick"
+        },
+        {
+          "id": "wait_cautious",
+          "text": "Avancer prudemment, observer la zone"
+        }
+      ],
+      "responses": {
+        "confront_ludovick": {
+          "text": "Le Roi Ludovick apparaît devant toi : un monstre gigantesque, avec des yeux rouges et un sourire cruel. Valentine est là, enchaînée derrière lui.",
+          "next": "boss_battle"
+        },
+        "wait_cautious": {
+          "text": "En avançant prudemment, tu observes le Roi Ludovick préparer ses attaques. Tu comprends que tu n'as aucun moyen d'éviter le combat… il faut l'affronter.",
+          "next": "boss_battle"
+        }
+      }
+    },
+
+    {
+      "id": "boss_battle",
+      "npc": null,
+      "text": "Le combat commence ! Ludovick attaque avec des vagues d'énergie noire. Valentine regarde, impuissante. Il faudra toute ta force pour vaincre ce monstre.",
+      "choices": [
+        {
+          "id": "fight_ludovick",
+          "text": "Combattre Ludovick"
+        },
+        {
+          "id": "spare_ludovick",
+          "text": "Essayer de raisonner avec lui"
+        }
+      ],
+      "responses": {
+        "fight_ludovick": {
+          "text": "Tu engages le combat avec courage. Après un échange intense, tu réussis à vaincre Ludovick. La malédiction se brise… il redevient humain.",
+          "next": "victory"
+        },
+        "spare_ludovick": {
+          "text": "Tu tentes de raisonner avec Ludovick… mais sa colère et sa douleur sont trop grandes. Il attaque avec toute sa force et le combat reprend. Tu dois te battre.",
+          "next": "boss_battle"
+        }
+      }
+    },
+
+    {
+      "id": "victory",
+      "npc": null,
+      "text": "Ludovick reprend forme humaine. Il regarde Valentine et toi avec un mélange de confusion et de gratitude. Valentine est libre et vous êtes victorieux. La porte scellée dans l'Under semble moins menaçante maintenant.",
+      "choices": [],
       "responses": {}
     }
   ]
