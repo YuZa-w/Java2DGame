@@ -13,15 +13,27 @@ public class NPC extends Entity implements Interactable {
     private float interactionRange;
 
     /**
-     * Crée un PNJ
+     * Crée un PNJ avec scale par défaut (x2)
      * @param x position X
      * @param y position Y
      * @param texture la texture du PNJ
      * @param dialogueId l'ID du dialogue à déclencher
      */
     public NPC(float x, float y, Texture texture, String dialogueId) {
-        super(x, y, texture.getWidth() * 2f,
-            texture.getHeight() * 2f, 100, EntityType.NPC);
+        this(x, y, texture, dialogueId, 2f);  // Appelle l'autre constructeur avec scale=2
+    }
+
+    /**
+     * Crée un PNJ avec scale personnalisé
+     * @param x position X
+     * @param y position Y
+     * @param texture la texture du PNJ
+     * @param dialogueId l'ID du dialogue à déclencher
+     * @param scale facteur de scale (1f = taille normale, 2f = double, etc.)
+     */
+    public NPC(float x, float y, Texture texture, String dialogueId, float scale) {
+        super(x, y, texture.getWidth() * scale,
+            texture.getHeight() * scale, 100, EntityType.NPC);
         this.texture = texture;
         this.dialogueId = dialogueId;
         this.interactionRange = 80f;
@@ -40,7 +52,6 @@ public class NPC extends Entity implements Interactable {
     @Override
     public void interact() {
         System.out.println("Dialogue : " + dialogueId);
-        // TODO: Lancer le DialogueScreen via GameStateManager
     }
 
     @Override
