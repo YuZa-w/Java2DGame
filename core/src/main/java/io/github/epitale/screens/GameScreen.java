@@ -70,8 +70,7 @@ public class GameScreen extends BaseScreen {
         stage = new Stage(new ScreenViewport());
         Gdx.input.setInputProcessor(stage);
 
-        // TEMP : background (à remplacer par vraie map)
-        background = new Texture("maps/Spawn.tmx");
+        background = new Texture("assets/maps/Spawn.tmx");
         background.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
 
         // --- PLAYER SPRITES ---
@@ -149,6 +148,7 @@ public class GameScreen extends BaseScreen {
         if (mapManager.getCurrentMap() != null) {
             player.setCollisions(mapManager.getCurrentMap().getCollisionRectangles());
         }
+
 
         // Mettre à jour le joueur et les entités
         player.update(delta);

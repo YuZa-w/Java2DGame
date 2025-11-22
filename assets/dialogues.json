@@ -6,6 +6,20 @@
       "text": "Je... je viens de voir Valentine se faire attraper.\nAvant que j'aie le temps de réagir, il l'a attrapée.\nAide-moi... je t'en supplie.",
       "choices": [],
       "responses": {}
+    },
+
+    {
+      "id": "tuto",
+      "npc": "Dasel",
+      "text": "Je ne sais pas quoi faire ouinn, ma Valentine a été capturée. \nAcceptes-tu de m'aider à la sauver ? C'est la seule qui peut...\n...\nEnfin bref...",
+      "choices": [
+        {
+          "id": "response_1",
+          "npc": "Player",
+          "text": "Oui ! Avec plaisir !"
+        }
+      ],
+      "responses": {}
     }
   ]
 }
