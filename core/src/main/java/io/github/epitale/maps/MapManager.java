@@ -24,15 +24,18 @@ public class MapManager {
     }
 
     /**
-     * Charge une map et initialise collisions et portes
+     * Charge une map et initialise collisions, portes et son
      */
     public void loadMap(MapEnum mapEnum) {
+        // Dispose de l'ancienne map
+        if (currentMap != null) {
+            currentMap.stopSound();  // stop le son de l'ancienne map
         System.out.println("Chargement de la map : " + mapEnum);
 
         MapEnum previousMap = currentMapEnum;
 
-        if (currentMap != null)
             currentMap.dispose();
+        }
 
         // Instancie la map correspondante
         switch (mapEnum) {
@@ -54,6 +57,9 @@ public class MapManager {
 
         Vector2 spawn = currentMap.getSpawnPoint(previousMap);
         player.setPosition(spawn);
+
+        // Lance le son de la nouvelle map en boucle
+        currentMap.loopSound();
     }
 
     private void setupDoorTargets() {
@@ -79,6 +85,8 @@ public class MapManager {
     }
 
     public void checkDoorTransitions() {
+        if (currentMap == null) return;
+
         Rectangle playerRect = player.getHitbox();
 
         for (Rectangle rect : doorMapTargets.keys()) {
