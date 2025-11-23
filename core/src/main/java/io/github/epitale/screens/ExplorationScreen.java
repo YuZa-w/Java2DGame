@@ -52,7 +52,6 @@ public class ExplorationScreen extends BaseScreen {
     private List<NPC> npcs;
 
     private MapEnum currentMapEnum;
-    private Set<MapEnum> dialoguesVus;
 
     private Vector2 customSpawnPosition = null;
     private String defeatedBossId = null;
@@ -72,12 +71,6 @@ public class ExplorationScreen extends BaseScreen {
 
     /**
      * Constructeur avec position de spawn personnalisée (pour retour après victoire)
-     *
-     * @param game instance du jeu
-     * @param renderer renderer
-     * @param startingMap map de départ
-     * @param playerPosition position custom du joueur
-     * @param defeatedBossId ID du boss vaincu à ne pas recharger
      */
     public ExplorationScreen(Main game, IRenderer renderer, MapEnum startingMap, Vector2 playerPosition, String defeatedBossId) {
         super(renderer);
@@ -85,6 +78,7 @@ public class ExplorationScreen extends BaseScreen {
         this.currentMapEnum = startingMap;
         this.customSpawnPosition = playerPosition;
         this.defeatedBossId = defeatedBossId;
+        System.out.println("[EXPLORATION] Constructeur avec position custom: " + playerPosition);
     }
 
     /**
@@ -98,9 +92,6 @@ public class ExplorationScreen extends BaseScreen {
         stage = new Stage(new ScreenViewport());
         Gdx.input.setInputProcessor(stage);
 
-        // Initialiser le tracker de dialogues
-        dialoguesVus = new HashSet<>();
-
         // Caméra
         camera = new OrthographicCamera();
         gameViewport = new FitViewport(1280, 720, camera);
@@ -109,14 +100,19 @@ public class ExplorationScreen extends BaseScreen {
         playerAnimations = new PlayerAnimations();
         player = new Player(100, 100, playerAnimations.getIdleFrame(), playerAnimations.getWalkRight());
 
-        if (customSpawnPosition != null) {
-            System.out.println("[EXPLORATION] Position custom : " + customSpawnPosition.x + ", " + customSpawnPosition.y);
-            player.setPosition(customSpawnPosition.x, customSpawnPosition.y);
-            customSpawnPosition = null;
-        }
-
+// CHARGER LA MAP D'ABORD (avant de positionner le joueur)
         mapManager = new MapManager(player);
         mapManager.loadMap(currentMapEnum);
+
+// ENSUITE appliquer la position custom (APRÈS le chargement de la map)
+        if (customSpawnPosition != null) {
+            System.out.println("[EXPLORATION] Application position custom APRÈS chargement map: x=" + customSpawnPosition.x + ", y=" + customSpawnPosition.y);
+            player.setPosition(customSpawnPosition);
+            System.out.println("[EXPLORATION] Position finale du joueur: x=" + player.getX() + ", y=" + player.getY());
+            customSpawnPosition = null;
+        } else {
+            System.out.println("[EXPLORATION] Pas de position custom, utilisation position par défaut de la map");
+        }
 
         dialogue = new ExplorationDialogue();
         dialogue.initialize(stage);
@@ -134,14 +130,16 @@ public class ExplorationScreen extends BaseScreen {
 
     /**
      * Lance le dialogue d'introduction selon la map
-     * Chaque dialogue ne se lance qu'une seule fois
+     * Utilise le tracker global du GameStateManager
      */
     private void startMapDialogue(MapEnum map) {
-        if (dialoguesVus.contains(map)) {
+        // Vérifier dans le GameStateManager si déjà vu
+        if (GameStateManager.getInstance(game).hasSeenDialogue(map)) {
             return;
         }
 
-        dialoguesVus.add(map);
+        // Marquer comme vu dans le GameStateManager
+        GameStateManager.getInstance(game).markDialogueAsSeen(map);
 
         switch (map) {
             case SPAWN:
@@ -152,9 +150,9 @@ public class ExplorationScreen extends BaseScreen {
                 dialogue.startDialogue("path_to_boss");
                 break;
 
-//            case BOSS:
-//                dialogue.startDialogue("boss_battle");
-//                break;
+            case BOSS_FIGHT:
+                dialogue.startDialogue("boss_battle");
+                break;
         }
     }
 
