@@ -1,8 +1,8 @@
 package io.github.epitale.maps;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.maps.MapLayer;
 import com.badlogic.gdx.maps.MapObject;
-import com.badlogic.gdx.maps.MapObjects;
 import com.badlogic.gdx.maps.objects.RectangleMapObject;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
@@ -10,12 +10,15 @@ import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
-import com.badlogic.gdx.utils.ObjectMap;
 
 import javax.sound.sampled.*;
 import java.io.IOException;
 import java.net.URL;
 
+/**
+ * Classe abstraite représentant une map
+ * Gère collisions, portes, spawn et son
+ */
 public abstract class AbstractMap {
 
     protected TiledMap map;
@@ -24,66 +27,50 @@ public abstract class AbstractMap {
     protected Array<Rectangle> collisionRects = new Array<>();
     protected Array<Rectangle> doorRects = new Array<>();
 
-    // Son de la map
+    protected Vector2 spawnPoint = new Vector2(100, 100);
+
+    // Son
     private Clip clip;
     private String soundPath;
 
     public AbstractMap(String mapPath, String soundPath) {
-        // Chargement de la map
-    protected Vector2 defaultSpawnPoint;
-    protected ObjectMap<MapEnum, Vector2> spawnPoints;
-    protected Array<Rectangle> collisionRectangles;
-
-    /**
-     * Constructeur
-     */
-    public AbstractMap(String mapPath) {
         map = new TmxMapLoader().load(mapPath);
         renderer = new OrthogonalTiledMapRenderer(map);
-        collisionRectangles = new Array<>();
-        spawnPoints = new ObjectMap<>();
+        this.soundPath = soundPath;
 
         loadCollisionObjects();
         loadDoorObjects();
-
-        // Chargement du son
-        this.soundPath = soundPath;
         loadSound();
     }
-        loadCollisions();
 
-        // Spawn par défaut au centre
-        int mapWidth = map.getProperties().get("width", Integer.class) * 32;
-        int mapHeight = map.getProperties().get("height", Integer.class) * 32;
-        defaultSpawnPoint = new Vector2(mapWidth / 2f, mapHeight / 2f);
-    }
+    private void loadCollisionObjects() {
+        MapLayer layer = map.getLayers().get("Collisions");
+        if (layer == null) return;
 
-    /**
-     * Charge les rectangles de collision
-     */
-    private void loadCollisions() {
-        if (map.getLayers().get("Collisions") == null) {
-            Gdx.app.error("AbstractMap", "Pas de layer Collisions !");
-            return;
-        }
-
-        MapObjects objects = map.getLayers().get("Collisions").getObjects();
-        for (MapObject obj : objects) {
-            if (obj instanceof RectangleMapObject) {
-                Rectangle rect = ((RectangleMapObject) obj).getRectangle();
-                collisionRectangles.add(rect);
+        for (MapObject obj : layer.getObjects()) {
+            if (obj instanceof RectangleMapObject rectObj) {
+                collisionRects.add(rectObj.getRectangle());
             }
         }
     }
 
-    /**
-     * Récupère le spawn point selon la map d'origine
-     */
-    public Vector2 getSpawnPoint(MapEnum fromMap) {
-        if (fromMap != null && spawnPoints.containsKey(fromMap)) {
-            return spawnPoints.get(fromMap);
+    private void loadDoorObjects() {
+        MapLayer layer = map.getLayers().get("Doors");
+        if (layer == null) return;
+
+        for (MapObject obj : layer.getObjects()) {
+            if (obj instanceof RectangleMapObject rectObj) {
+                doorRects.add(rectObj.getRectangle());
+            }
         }
-        return defaultSpawnPoint;
+    }
+
+    public Array<Rectangle> getCollisionRectangles() {
+        return collisionRects;
+    }
+
+    public Array<Rectangle> getDoorRectangles() {
+        return doorRects;
     }
 
     public TiledMap getMap() {
@@ -94,23 +81,22 @@ public abstract class AbstractMap {
         return renderer;
     }
 
-    public Array<Rectangle> getCollisionRectangles() {
-        return collisionRectangles;
+    public Vector2 getSpawnPoint() {
+        return spawnPoint;
     }
 
-    // --- Gestion du son ---
+    // --- Son ---
     private void loadSound() {
         try {
             URL url = getClass().getResource("/" + soundPath);
             if (url == null) {
-                System.out.println("Fichier son non trouvé : " + soundPath);
+                Gdx.app.error("AbstractMap", "Fichier son non trouvé : " + soundPath);
                 return;
             }
-
-            AudioInputStream audioInputStream = AudioSystem.getAudioInputStream(url);
+            AudioInputStream ais = AudioSystem.getAudioInputStream(url);
             clip = AudioSystem.getClip();
-            clip.open(audioInputStream);
-        } catch (UnsupportedAudioFileException | IOException | LineUnavailableException e) {
+            clip.open(ais);
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }
@@ -129,19 +115,48 @@ public abstract class AbstractMap {
     }
 
     public void stopSound() {
-        if (clip != null) {
-            clip.stop();
-        }
+        if (clip != null) clip.stop();
     }
-
-    // --- Méthodes abstraites ---
-    public abstract void update(float delta);
 
     public void dispose() {
         map.dispose();
         renderer.dispose();
-        if (clip != null) {
-            clip.close();
+        if (clip != null) clip.close();
+    }
+
+    /**
+     * Gère la logique de la map : collisions, portes, etc.
+     * À appeler dans GameScreen.update()
+     * @param player le joueur
+     */
+    public void updateMapForPlayer(io.github.epitale.entity.Player player) {
+        // Collisions
+        Rectangle hitbox = player.getHitbox();
+        float dx = player.getX() - hitbox.x;
+        float dy = player.getY() - hitbox.y;
+
+        // Vérification collisions X
+        for (Rectangle rect : collisionRects) {
+            if (hitbox.overlaps(rect)) {
+                player.setPosition(new Vector2(player.getX() - dx, player.getY() - dy));
+            }
+        }
+
+        // Vérification transitions portes
+        for (Rectangle rect : doorRects) {
+            if (hitbox.overlaps(rect)) {
+                onDoorTriggered(player, rect);
+            }
         }
     }
+
+    /**
+     * Méthode à implémenter par chaque map pour gérer la transition sur une porte
+     */
+    protected abstract void onDoorTriggered(io.github.epitale.entity.Player player, Rectangle doorRect);
+
+    /**
+     * Méthode abstraite update spécifique à chaque map
+     */
+    public abstract void update(float delta);
 }
