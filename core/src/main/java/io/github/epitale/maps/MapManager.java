@@ -63,6 +63,15 @@ public class MapManager {
     }
 
     /**
+     * Stoppe la musique de la map actuelle
+     */
+    public void stopCurrentMapMusic() {
+        if (currentMap != null) {
+            currentMap.stopSound();
+        }
+    }
+
+    /**
      * Récupère les rectangles des portes et les associe au MapEnum cible
      */
     private void setupDoorTargets() {
@@ -110,6 +119,7 @@ public class MapManager {
             loadMap(target);
         }
     }
+
 
     /**
      * Récupère la transition en attente sans l'effacer
