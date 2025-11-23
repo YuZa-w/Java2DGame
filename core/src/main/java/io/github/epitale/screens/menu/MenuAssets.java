@@ -3,12 +3,10 @@ package io.github.epitale.screens.menu;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.Animation;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import io.github.epitale.utils.SettingsManager;
 
 /**
- * Gère toutes les ressources du menu (images, sons, animations)
+ * Gère toutes les ressources du menu (images, sons)
  */
 public class MenuAssets {
 
@@ -21,12 +19,6 @@ public class MenuAssets {
     private Music menuMusic;
     private final SettingsManager settings;
 
-    private Texture character1Sheet;
-    private Texture character2Sheet;
-    private Animation<TextureRegion> character1Animation;
-    private Animation<TextureRegion> character2Animation;
-    private float stateTime;
-
     /**
      * Constructeur
      * Récupère le SettingsManager pour gérer le volume
@@ -37,7 +29,6 @@ public class MenuAssets {
 
     /**
      * Charge toutes les ressources depuis les fichiers
-     * Textures, musique et animations des personnages
      */
     public void load() {
         logoTexture = new Texture(Gdx.files.internal("images/logo_epitale.png"));
@@ -47,53 +38,6 @@ public class MenuAssets {
         buttonQuitTexture = new Texture(Gdx.files.internal("images/button_quit.png"));
         cursorTexture = new Texture(Gdx.files.internal("images/cursor.png"));
         menuMusic = Gdx.audio.newMusic(Gdx.files.internal("sounds/menu_theme-V2.wav"));
-
-        character1Sheet = new Texture(Gdx.files.internal("images/cochon_menuscreen.png"));
-        character2Sheet = new Texture(Gdx.files.internal("images/cochon_menuscreen.png"));
-
-        character1Sheet.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
-        character2Sheet.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
-
-        TextureRegion[][] tmp1 = TextureRegion.split(
-            character1Sheet,
-            character1Sheet.getWidth() / 2,
-            character1Sheet.getHeight()
-        );
-
-        TextureRegion[][] tmp2 = TextureRegion.split(
-            character2Sheet,
-            character2Sheet.getWidth() / 2,
-            character2Sheet.getHeight()
-        );
-
-        character1Animation = new Animation<>(0.25f, tmp1[0]);
-        character2Animation = new Animation<>(0.25f, tmp2[0]);
-
-        stateTime = 0f;
-    }
-
-    /**
-     * Met à jour le temps des animations
-     * @param delta le temps écoulé depuis la dernière frame
-     */
-    public void update(float delta) {
-        stateTime += delta;
-    }
-
-    /**
-     * Récupère la frame actuelle du premier personnage
-     * @return la texture du personnage à afficher
-     */
-    public TextureRegion getCharacter1Frame() {
-        return character1Animation.getKeyFrame(stateTime, true);
-    }
-
-    /**
-     * Récupère la frame actuelle du deuxième personnage
-     * @return la texture du personnage à afficher
-     */
-    public TextureRegion getCharacter2Frame() {
-        return character2Animation.getKeyFrame(stateTime, true);
     }
 
     /**
@@ -141,7 +85,5 @@ public class MenuAssets {
         buttonQuitTexture.dispose();
         cursorTexture.dispose();
         menuMusic.dispose();
-        character1Sheet.dispose();
-        character2Sheet.dispose();
     }
 }

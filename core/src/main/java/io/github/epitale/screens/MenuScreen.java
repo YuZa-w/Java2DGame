@@ -83,7 +83,6 @@ public class MenuScreen extends BaseScreen {
 
     @Override
     public void update(float deltaTime) {
-        assets.update(deltaTime);
         handleInput();
         stage.act(deltaTime);
     }
@@ -92,33 +91,33 @@ public class MenuScreen extends BaseScreen {
     public void render() {
         renderer.clear(0, 0, 0, 1);
 
-        TextureRegion frame1 = assets.getCharacter1Frame();
-        TextureRegion frame2 = assets.getCharacter2Frame();
+        // Dessiner le stage d'abord (boutons)
+        stage.draw();
 
-        renderer.begin();
-
-        renderer.draw(frame1, 100, 80, 128, 128);
-        renderer.draw(frame2, 600, 80, 128, 128);
-
+        // Puis dessiner le curseur PAR-DESSUS avec la bonne projection
         if (!buttons.isEmpty()) {
             Image selected = buttons.get(selectedIndex).getImage();
-            TextureRegion cursorTex = new TextureRegion(assets.getCursor());
+
+            // Récupérer la position du bouton dans le stage
+            Vector2 buttonPos = selected.localToStageCoordinates(new Vector2(0, 0));
 
             float cursorWidth = 64f;
             float cursorHeight = 64f;
 
-            Vector2 buttonPos = new Vector2(0, 0);
-            selected.localToStageCoordinates(buttonPos);
-
+            // Position du curseur
             float cursorX = buttonPos.x - cursorWidth - 20f;
-            float buttonHeight = selected.getHeight() * selected.getScaleY();
+            float buttonHeight = selected.getHeight();
             float cursorY = buttonPos.y + (buttonHeight / 2f) - (cursorHeight / 2f);
 
-            renderer.draw(cursorTex, cursorX, cursorY, cursorWidth, cursorHeight);
-        }
+            // Dessiner le curseur avec la projection du stage
+            renderer.setProjectionMatrix(stage.getCamera().combined);
+            renderer.begin();
 
-        renderer.end();
-        stage.draw();
+            TextureRegion cursorTex = new TextureRegion(assets.getCursor());
+            renderer.draw(cursorTex, cursorX, cursorY, cursorWidth, cursorHeight);
+
+            renderer.end();
+        }
     }
 
     private void updateButtonHover() {
@@ -169,6 +168,7 @@ public class MenuScreen extends BaseScreen {
         ui.build(this::startNewGame, this::loadGame, this::openOptions, this::quitGame);
         buttons = ui.getButtons();
         selectedIndex = 0;
+        updateButtonHover();
     }
 
     @Override
