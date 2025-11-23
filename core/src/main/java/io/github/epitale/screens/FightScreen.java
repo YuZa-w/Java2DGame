@@ -9,8 +9,10 @@ import io.github.epitale.entity.Enemy;
 import io.github.epitale.utils.GameStateManager;
 
 /**
- * Écran de combat
- * Affiche le boss et gère le combat style Undertale
+ * ecran de combat
+ * affiche le boss et gère le combat style Undertale
+ * recupere le boss courant depuis gamestatemanager
+ * affiche sa texture et prepare la logique de combat
  */
 public class FightScreen extends BaseScreen {
 
@@ -20,11 +22,21 @@ public class FightScreen extends BaseScreen {
     private Texture bossTexture;
     private float bossX, bossY;
     private float bossWidth, bossHeight;
+/**
+ * constructor de l'ecran de combat
+ * @param game #reference a l'objet principal du jeu
+ * @param renderer #renderer utilise pour dessiner les elements
+ * **/
 
     public FightScreen(Main game, IRenderer renderer) {
         super(renderer);
         this.game = game;
     }
+    
+    /**
+     * initialisation de l'ecran apres son entree 
+     * charge le boss courant depuis gamestatemanager et configure sa texture et position
+     * **/
 
     @Override
     public void onEnter() {
@@ -59,11 +71,17 @@ public class FightScreen extends BaseScreen {
 
         initPauseMenu(game);
     }
-
+    /**
+     * reactive le  stage pour recevoir les entrees utilisateur
+     * combat = ne fait rien pour le moment
+     * **/
     @Override
     protected void resumeInputProcessor() {
     }
-
+    /**
+     * @param deltaTime #temps ecoulé depuis la derniere frame
+     * 
+     * **/
     @Override
     public void update(float deltaTime) {
         handlePauseInput();
@@ -75,7 +93,8 @@ public class FightScreen extends BaseScreen {
 
         // TODO: Logique de combat ici
     }
-
+    /**
+     * dessine le boss et les elements de l'écran **/
     @Override
     public void render() {
         renderer.clear(0, 0, 0, 1);
@@ -92,6 +111,11 @@ public class FightScreen extends BaseScreen {
             pauseMenu.render();
         }
     }
+    
+    /**
+     * @param width #nouvelle largeur de lecran
+     * @param height #nouvelle hauteur de l'écran
+     * **/
 
     @Override
     public void resize(int width, int height) {
@@ -108,6 +132,10 @@ public class FightScreen extends BaseScreen {
             bossY = height - bossHeight - 50f;
         }
     }
+    /**
+     * libere les ressources, dispose la texture du boss et le menu pause
+     * 
+     * **/
 
     @Override
     public void cleanup() {
