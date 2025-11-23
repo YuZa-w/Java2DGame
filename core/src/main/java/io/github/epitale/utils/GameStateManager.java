@@ -7,8 +7,8 @@ import io.github.epitale.adapters.LibGDXScreenAdapter;
 import io.github.epitale.core.IRenderer;
 import io.github.epitale.core.IScreen;
 import io.github.epitale.entity.Enemy;
+import io.github.epitale.maps.MapEnum;
 import io.github.epitale.screens.*;
-import io.github.epitale.screens.exploration.MapConfig;
 
 /**
  * Gestionnaire central des états du jeu
@@ -66,7 +66,7 @@ public class GameStateManager {
                 return new MenuScreen(game, renderer);
 
             case TUTORIAL:
-                return new ExplorationScreen(game, renderer, MapConfig.MapType.SPAWN);
+                return new ExplorationScreen(game, renderer, MapEnum.SPAWN);
 
             case OPTIONS:
                 return new OptionsScreen(game, renderer);
