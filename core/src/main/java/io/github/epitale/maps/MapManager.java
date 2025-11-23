@@ -45,6 +45,7 @@ public class MapManager {
             case HOUSE1 -> currentMap = new House1();
             case HOUSE2 -> currentMap = new House2();
             case BOSS -> currentMap = new Boss();
+            case BOSS_FIGHT -> currentMap = new Boss_fight();
         }
 
         currentMapEnum = mapEnum;
