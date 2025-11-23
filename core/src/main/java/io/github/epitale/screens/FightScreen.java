@@ -165,19 +165,10 @@ public class FightScreen extends BaseScreen {
         float heartY = boxY + boxHeight / 2f - 8f;
         playerHeart = new PlayerHeart(heartX, heartY);
 
-        // Barre de vie du boss (position selon le boss)
+        // Barre de vie du boss (TOUJOURS centrée pour tous les boss)
         float bossBarWidth = 300f;
         float bossBarHeight = 20f;
-        float bossBarX;
-
-        if (boss.getBossId().equals("boss2")) {
-            // Boss2 : barre decalee a droite
-            bossBarX = (VIRTUAL_WIDTH / 2f) + 50f;
-        } else {
-            // Boss1 : barre centree
-            bossBarX = (VIRTUAL_WIDTH - bossBarWidth) / 2f;
-        }
-
+        float bossBarX = (VIRTUAL_WIDTH - bossBarWidth) / 2f; // Centré
         float bossBarY = bossY - 40f;
         bossHealthBar = new BossHealthBar(bossBarX, bossBarY, bossBarWidth, bossBarHeight, boss.getMaxHp());
 
@@ -413,18 +404,11 @@ public class FightScreen extends BaseScreen {
     private void renderLabels() {
         renderer.begin();
 
-        // Nom du boss (au-dessus de sa barre)
+        // Nom du boss (TOUJOURS centré)
         smallFont.setColor(Color.RED);
         com.badlogic.gdx.graphics.g2d.GlyphLayout bossLayout =
             new com.badlogic.gdx.graphics.g2d.GlyphLayout(smallFont, bossName);
-
-        float bossNameX;
-        if (boss.getBossId().equals("boss2")) {
-            bossNameX = bossHealthBar.getX() + 10;
-        } else {
-            bossNameX = (VIRTUAL_WIDTH - bossLayout.width) / 2f;
-        }
-
+        float bossNameX = (VIRTUAL_WIDTH - bossLayout.width) / 2f; // Centré pour tous
         float bossNameY = bossHealthBar.getY() + 40;
         smallFont.draw(renderer.getSpriteBatch(), bossName, bossNameX, bossNameY);
 
@@ -505,8 +489,6 @@ public class FightScreen extends BaseScreen {
 
     @Override
     public void cleanup() {
-        System.out.println("[FIGHT] Nettoyage des ressources...");
-
         if (bossTexture != null) {
             bossTexture.dispose();
             bossTexture = null;
@@ -535,7 +517,5 @@ public class FightScreen extends BaseScreen {
             pauseMenu.dispose();
             pauseMenu = null;
         }
-
-        System.out.println("[FIGHT] Ressources nettoyées");
     }
 }

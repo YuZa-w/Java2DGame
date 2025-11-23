@@ -75,7 +75,7 @@ public class MenuScreen extends BaseScreen {
 
     private void startNewGame() {
         assets.stopMusic();
-        GameStateManager.getInstance(game).setState(GameState.TUTORIAL);
+        GameStateManager.getInstance(game).startNewGame();
     }
 
     private void loadGame() {

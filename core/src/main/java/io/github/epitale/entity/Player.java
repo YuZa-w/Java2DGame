@@ -152,16 +152,6 @@ public class Player extends Entity {
         this.collisions = collisions;
     }
 
-    /** change la vitesse du joueur */
-    public void setSpeed(float speed) {
-        this.speed = speed;
-    }
-
-    /** @return vitesse du joueur */
-    public float getSpeed() {
-        return speed;
-    }
-
     /** @return direction actuelle */
     public Direction getDirection() {
         return direction;
