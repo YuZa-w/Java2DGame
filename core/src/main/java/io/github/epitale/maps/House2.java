@@ -13,7 +13,7 @@ public class House2 extends AbstractMap {
      * sets the default spawn point and loads the map music
      */
     public House2() {
-        super(MapEnum.HOUSE2.getPath(), "assets/sounds/house.wav");
+        super(MapEnum.HOUSE2.getPath(), "sounds/house.wav");
         defaultSpawnPoint = new Vector2(110, 170);
     }
 

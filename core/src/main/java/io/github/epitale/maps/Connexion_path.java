@@ -12,8 +12,10 @@ public class Connexion_path extends AbstractMap {
      * loads the map file and its associated music
      */
     public Connexion_path() {
-        super(MapEnum.CONNEXION_PATH.getPath(),"assets/sounds/connexion_path.wav");
-        defaultSpawnPoint = new Vector2(110, 170);
+        super(MapEnum.CONNEXION_PATH.getPath(),"sounds/connexion_path.wav");
+        defaultSpawnPoint = new Vector2(95, 470);
+
+        spawnPoints.put(MapEnum.VILLAGE, new Vector2(1520, 470));
     }
 
     /**

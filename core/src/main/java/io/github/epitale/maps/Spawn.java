@@ -8,6 +8,7 @@ public class Spawn extends AbstractMap {
         super(MapEnum.SPAWN.getPath(), "sounds/spawn.wav");
 
         defaultSpawnPoint = new Vector2(800, 40);
+
         spawnPoints.put(MapEnum.UNDERGROUND, new Vector2(70, 760));
     }
 
