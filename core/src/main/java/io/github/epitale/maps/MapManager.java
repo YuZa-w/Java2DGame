@@ -44,6 +44,7 @@ public class MapManager {
             case CONNEXION_PATH -> currentMap = new Connexion_path();
             case HOUSE1 -> currentMap = new House1();
             case HOUSE2 -> currentMap = new House2();
+            case BOSS -> currentMap = new Boss();
         }
 
         currentMapEnum = mapEnum;
