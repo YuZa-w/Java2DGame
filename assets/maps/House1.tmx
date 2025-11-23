@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="40" height="20" tilewidth="32" tileheight="32" infinite="0" nextlayerid="19" nextobjectid="15">
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="40" height="20" tilewidth="32" tileheight="32" infinite="0" nextlayerid="19" nextobjectid="23">
  <tileset firstgid="1" name="Intérieur_chaleureux_en_pixel_art-removebg-preview" tilewidth="32" tileheight="32" tilecount="225" columns="15">
-  <image source="tilesets_map/Intérieur_chaleureux_en_pixel_art-removebg-preview.png" width="500" height="500"/>
+  <image source="../Downloads/Intérieur_chaleureux_en_pixel_art-removebg-preview.png" width="500" height="500"/>
  </tileset>
  <tileset firstgid="226" name="Intérieur chaleureux en pixel art" tilewidth="32" tileheight="32" tilecount="1024" columns="32">
-  <image source="tilesets_map/Intérieur chaleureux en pixel art.png" width="1024" height="1024"/>
+  <image source="../Downloads/Intérieur chaleureux en pixel art.png" width="1024" height="1024"/>
  </tileset>
  <layer id="1" name="Base" width="40" height="20">
   <data encoding="csv">
@@ -301,9 +301,12 @@
   <object id="11" x="1261.33" y="1.33333" width="21.3333" height="316"/>
   <object id="13" x="1273.33" y="322.667" width="17.3333" height="309.333"/>
   <object id="14" x="0" y="326.667" width="9.33333" height="312"/>
+  <object id="15" x="1397.33" y="-86.6667"/>
+  <object id="18" name="HOUSE1" x="1152" y="334.667" width="61.3333" height="29.3333"/>
+  <object id="21" x="1188" y="309.333"/>
  </objectgroup>
  <objectgroup id="18" name="Doors">
   <object id="6" x="1465.33" y="-114.667"/>
-  <object id="12" x="1100" y="114.667" width="156" height="202.667"/>
+  <object id="12" name="VILLAGE" x="1100" y="114.667" width="156" height="202.667"/>
  </objectgroup>
 </map>

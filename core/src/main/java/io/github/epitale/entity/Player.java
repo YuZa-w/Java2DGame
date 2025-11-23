@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import io.github.epitale.core.IRenderer;
 import io.github.epitale.utils.InputManager;
@@ -149,4 +150,16 @@ public class Player extends Entity {
     public Rectangle getHitbox() {
         return hitbox;
     }
+
+    /**
+     * Positionne le joueur à une coordonnée spécifique
+     * @param pos position cible
+     */
+    public void setPosition(Vector2 pos) {
+        this.x = pos.x;
+        this.y = pos.y;
+        this.hitbox.setPosition(x, y);
+        this.bounds.setPosition(x, y); // si tu utilises bounds pour les collisions
+    }
+
 }

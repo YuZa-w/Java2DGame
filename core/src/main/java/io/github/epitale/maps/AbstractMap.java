@@ -7,25 +7,26 @@ import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
+
 
 public abstract class AbstractMap {
 
     protected TiledMap map;
     protected OrthogonalTiledMapRenderer renderer;
 
-    // Collisions
     protected Array<Rectangle> collisionRects = new Array<>();
-
-    // Triggers de portes
     protected Array<Rectangle> doorRects = new Array<>();
+
+    protected Vector2 spawnPoint = new Vector2(100, 100); // valeur par défaut
 
     public AbstractMap(String path) {
         map = new TmxMapLoader().load(path);
         renderer = new OrthogonalTiledMapRenderer(map);
 
         loadCollisionObjects();
-        loadDoorObjects(); // nouvelle méthode
+        loadDoorObjects();
     }
 
     private void loadCollisionObjects() {
@@ -50,9 +51,6 @@ public abstract class AbstractMap {
         }
     }
 
-    /**
-     * Retourne toutes les collisions de la map sous forme de Array<Rectangle>
-     */
     public Array<Rectangle> getCollisionRectangles() {
         return collisionRects;
     }
@@ -61,28 +59,30 @@ public abstract class AbstractMap {
         return doorRects;
     }
 
-    /**
-     * Accès à la map Tiled
-     */
     public TiledMap getMap() {
         return map;
     }
 
-    /**
-     * Accès au renderer
-     */
     public OrthogonalTiledMapRenderer getRenderer() {
         return renderer;
     }
 
-    /**
-     * Mise à jour spécifique à la map (animations, entités, etc.)
-     */
+    public Vector2 getSpawnPoint() {
+        return spawnPoint;
+    }
+
+    public Vector2 getDoorSpawn(String doorName) {
+        MapObject obj = map.getLayers().get("Spawns").getObjects().get(doorName);
+        if (obj instanceof RectangleMapObject rectObj) {
+            Rectangle rect = rectObj.getRectangle();
+            return new Vector2(rect.x, rect.y);
+        }
+        return new Vector2(spawnPoint); // fallback
+    }
+
+
     public abstract void update(float delta);
 
-    /**
-     * Libération des ressources
-     */
     public void dispose() {
         map.dispose();
         renderer.dispose();

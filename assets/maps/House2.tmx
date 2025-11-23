@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="40" height="20" tilewidth="32" tileheight="32" infinite="0" nextlayerid="8" nextobjectid="15">
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="40" height="20" tilewidth="32" tileheight="32" infinite="0" nextlayerid="9" nextobjectid="18">
  <tileset firstgid="1" name="Intérieur_chaleureux_en_pixel_art-removebg-preview" tilewidth="32" tileheight="32" tilecount="225" columns="15">
-  <image source="tilesets_map/Intérieur_chaleureux_en_pixel_art-removebg-preview.png" width="500" height="500"/>
+  <image source="../Downloads/Intérieur_chaleureux_en_pixel_art-removebg-preview.png" width="500" height="500"/>
  </tileset>
  <tileset firstgid="226" name="Intérieur chaleureux en pixel art" tilewidth="32" tileheight="32" tilecount="1024" columns="32">
-  <image source="tilesets_map/Intérieur chaleureux en pixel art.png" width="1024" height="1024"/>
+  <image source="../Downloads/Intérieur chaleureux en pixel art.png" width="1024" height="1024"/>
  </tileset>
  <tileset firstgid="1250" name="Ensemble_de_murs_et_sols_pixelisés-removebg-preview" tilewidth="32" tileheight="32" tilecount="228" columns="19">
-  <image source="tilesets_map/Ensemble_de_murs_et_sols_pixelisés-removebg-preview.png" width="612" height="408"/>
+  <image source="../Downloads/Ensemble_de_murs_et_sols_pixelisés-removebg-preview.png" width="612" height="408"/>
  </tileset>
  <layer id="5" name="Tile Layer 4" width="40" height="20">
   <data encoding="csv">
@@ -116,10 +116,13 @@
   <object id="9" x="922.667" y="284" width="92" height="24"/>
   <object id="10" x="1024" y="288" width="78.6667" height="17.3333"/>
   <object id="11" x="-6.66667" y="630.667" width="1294.67" height="29.3333"/>
+  <object id="16" x="1269.33" y="273.333" width="14.6667" height="366.667"/>
  </objectgroup>
  <objectgroup id="7" name="Doors">
-  <object id="12" x="-2.66667" y="290.667" width="28" height="341.333"/>
-  <object id="13" x="1270.67" y="294.667" width="25.3333" height="338.667"/>
+  <object id="12" name="VILLAGE" x="-2.66667" y="290.667" width="28" height="341.333"/>
   <object id="14" x="1253.33" y="878.667"/>
+ </objectgroup>
+ <objectgroup id="8" name="Spawns">
+  <object id="17" name="HOUSE2" x="45.3333" y="404" width="30.6667" height="90.6667"/>
  </objectgroup>
 </map>
