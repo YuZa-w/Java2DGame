@@ -3,17 +3,30 @@ package io.github.epitale.entity;
 import com.badlogic.gdx.math.Rectangle;
 import io.github.epitale.core.IRenderer;
 
+/**
+ * base commune pour toutes les entites du jeu
+ */
 public abstract class Entity {
 
-    protected float x, y;
-    protected float width, height;
+    protected float x;
+    protected float y;
+    protected float width;
+    protected float height;
     protected Rectangle bounds;
     protected int maxHp;
     protected int currentHp;
     protected EntityType type;
 
-    public Entity(float x, float y, float width, float height,
-                  int hp, EntityType type) {
+    /**
+     * construit une entite generique
+     * @param x position x
+     * @param y position y
+     * @param width largeur
+     * @param height hauteur
+     * @param hp points de vie
+     * @param type type d entite
+     */
+    public Entity(float x, float y, float width, float height, int hp, EntityType type) {
         this.x = x;
         this.y = y;
         this.width = width;
@@ -24,9 +37,15 @@ public abstract class Entity {
         this.bounds = new Rectangle(x, y, width, height);
     }
 
+    /** met a jour l entite */
     public abstract void update(float delta);
+
+    /** rend l entite */
     public abstract void render(IRenderer renderer);
 
+    /**
+     * change la position de l entite
+     */
     public void setPosition(float x, float y) {
         this.x = x;
         this.y = y;
@@ -41,10 +60,27 @@ public abstract class Entity {
         return maxHp;
     }
 
-    public Rectangle getBounds() { return bounds; }
-    public float getX() { return x; }
-    public float getY() { return y; }
-    public float getWidth() { return width; }
-    public float getHeight() { return height; }
-    public EntityType getType() { return type; }
+    public Rectangle getBounds() {
+        return bounds;
+    }
+
+    public float getX() {
+        return x;
+    }
+
+    public float getY() {
+        return y;
+    }
+
+    public float getWidth() {
+        return width;
+    }
+
+    public float getHeight() {
+        return height;
+    }
+
+    public EntityType getType() {
+        return type;
+    }
 }

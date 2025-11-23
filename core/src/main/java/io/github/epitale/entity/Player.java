@@ -10,8 +10,8 @@ import io.github.epitale.core.IRenderer;
 import io.github.epitale.utils.InputManager;
 
 /**
- * Représente le joueur contrôlable
- * Gère le mouvement, l'animation et le rendu
+ * represente le joueur controlable
+ * gere le mouvement, l animation et le rendu
  */
 public class Player extends Entity {
 
@@ -26,6 +26,13 @@ public class Player extends Entity {
     private Rectangle hitbox;
     private Array<Rectangle> collisions;
 
+    /**
+     * construit un joueur avec animation idle et marche
+     * @param x position initiale x
+     * @param y position initiale y
+     * @param idle frame idle
+     * @param walk animation de marche
+     */
     public Player(float x, float y, TextureRegion idle, Animation<TextureRegion> walk) {
         super(x, y, idle.getRegionWidth() * 2f, idle.getRegionHeight() * 2f,
             100, EntityType.PLAYER);
@@ -35,6 +42,10 @@ public class Player extends Entity {
         this.inputManager = InputManager.getInstance();
     }
 
+    /**
+     * met a jour le joueur
+     * @param delta temps ecoule
+     */
     @Override
     public void update(float delta) {
         animTime += delta;
@@ -43,6 +54,10 @@ public class Player extends Entity {
         hitbox.setPosition(x, y);
     }
 
+    /**
+     * rend le joueur selon son etat (idle ou marche)
+     * @param renderer renderer abstrait
+     */
     @Override
     public void render(IRenderer renderer) {
         TextureRegion frame = (direction == Direction.NONE)
@@ -52,6 +67,10 @@ public class Player extends Entity {
         renderer.draw(frame, x, y, width, height);
     }
 
+    /**
+     * gere le mouvement et les collisions
+     * @param delta temps ecoule
+     */
     public void move(float delta) {
         direction = getDirectionFromInput();
 
@@ -70,7 +89,7 @@ public class Player extends Entity {
             case RIGHT:
                 dx = speed * delta;
                 break;
-            case NONE:
+            default:
                 break;
         }
 
@@ -85,23 +104,26 @@ public class Player extends Entity {
         hitbox.setPosition(x, y);
     }
 
+    /**
+     * determine la direction en fonction des touches pressees
+     * @return direction detectee
+     */
     private Direction getDirectionFromInput() {
-        if (Gdx.input.isKeyPressed(inputManager.getMoveUp())) {
-            return Direction.UP;
-        }
-        if (Gdx.input.isKeyPressed(inputManager.getMoveDown())) {
-            return Direction.DOWN;
-        }
-        if (Gdx.input.isKeyPressed(inputManager.getMoveLeft())) {
-            return Direction.LEFT;
-        }
-        if (Gdx.input.isKeyPressed(inputManager.getMoveRight())) {
-            return Direction.RIGHT;
-        }
+        if (Gdx.input.isKeyPressed(inputManager.getMoveUp())) return Direction.UP;
+        if (Gdx.input.isKeyPressed(inputManager.getMoveDown())) return Direction.DOWN;
+        if (Gdx.input.isKeyPressed(inputManager.getMoveLeft())) return Direction.LEFT;
+        if (Gdx.input.isKeyPressed(inputManager.getMoveRight())) return Direction.RIGHT;
         return Direction.NONE;
     }
 
+    /**
+     * resout les collisions en annulant le mouvement axe par axe
+     * @param dx deplacement x
+     * @param dy deplacement y
+     * @return tableau {dx, dy} corrige
+     */
     private float[] resolveCollisions(float dx, float dy) {
+
         Rectangle nextX = new Rectangle(hitbox);
         nextX.x += dx;
         for (Rectangle rect : collisions) {
@@ -123,43 +145,51 @@ public class Player extends Entity {
         return new float[]{dx, dy};
     }
 
+    /**
+     * defini les rectangles de collision de la map
+     */
     public void setCollisions(Array<Rectangle> collisions) {
         this.collisions = collisions;
     }
 
+    /** change la vitesse du joueur */
     public void setSpeed(float speed) {
         this.speed = speed;
     }
 
+    /** @return vitesse du joueur */
     public float getSpeed() {
         return speed;
     }
 
+    /** @return direction actuelle */
     public Direction getDirection() {
         return direction;
     }
 
+    /** @return largeur du joueur */
     public float getWidth() {
         return width;
     }
 
+    /** @return hauteur du joueur */
     public float getHeight() {
         return height;
     }
 
+    /** @return hitbox du joueur */
     public Rectangle getHitbox() {
         return hitbox;
     }
 
     /**
-     * Positionne le joueur à une coordonnée spécifique
+     * place le joueur a une position specifique
      * @param pos position cible
      */
     public void setPosition(Vector2 pos) {
         this.x = pos.x;
         this.y = pos.y;
         this.hitbox.setPosition(x, y);
-        this.bounds.setPosition(x, y); // si tu utilises bounds pour les collisions
+        this.bounds.setPosition(x, y);
     }
-
 }
