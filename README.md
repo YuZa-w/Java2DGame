@@ -1,3 +1,4 @@
+```
 EPITALE est un jeu d'aventure RPG en 2D avec vue du dessus
 où vous incarnez un héros qui doit sauver Valentine,
 une étudiante d'Epitech kidnappée et transformée en monstre par le mystérieux Ludovaïk.
@@ -35,40 +36,39 @@ File > Open et sélectionner le dossier du projet
 Attendre l'indexation et le téléchargement des dépendances
 Lancer via Lwjgl3Launcher.java (clic droit > Run)
 
+## Structure du projet
 
-📁 Structure du Projet
 epitale/
-├── core/                          # Logique principale du jeu
-│   └── src/main/java/io.github.epitale/
-│       ├── adapters/              # Adaptateurs et helpers
-│       ├── core/                  # Classes core (Main, Game)
-│       ├── dialogues/             # Système de dialogues
-│       ├── entity/                # Entités (Player, NPC, Enemy)
-│       ├── maps/                  # Gestion des maps Tiled
-│       ├── screens/               # Écrans du jeu
-│       │   ├── exploration/       # ExplorationScreen
-│       │   ├── menu/              # MenuScreen
-│       │   └── options/           # Sections d'options
-│       │       ├── AudioSection
-│       │       ├── ControlsSection
-│       │       ├── ResolutionSection
-│       │       ├── DialogueScreen
-│       │       ├── FightScreen
-│       │       ├── GameScreen
-│       │       ├── OptionsScreen
-│       │       └── PauseMenu
-│       └── utils/                 # Utilitaires (GameState, Main)
-├── lwjgl3/                        # Module de lancement desktop
-│   └── src/main/java/
-│       └── Lwjgl3Launcher.java    # Point d'entrée principal
-├── assets/                        # Ressources du jeu
-│   ├── maps/                      # Fichiers Tiled
-│   ├── sprites/                   # Sprites
-│   ├── tiles/                     # Tilesets
-│   ├── sounds/                    # Effets sonores
-│   └── music/                     # Musiques
-├── test/                          # Tests unitaires
-├── build.gradle                   # Config Gradle
+├── core/
+│ └── src/main/java/io/github/epitale/
+│ ├── adapters/
+│ ├── core/
+│ ├── dialogues/
+│ ├── entity/
+│ ├── maps/
+│ ├── screens/
+│ │ ├── exploration/
+│ │ ├── menu/
+│ │ └── options/
+│ │ ├── AudioSection/
+│ │ ├── ControlsSection/
+│ │ ├── ResolutionSection/
+│ │ ├── DialogueScreen.java
+│ │ ├── FightScreen.java
+│ │ ├── GameScreen.java
+│ │ ├── OptionsScreen.java
+│ │ └── PauseMenu.java
+│ └── utils/
+├── lwjgl3/
+│ └── src/main/java/Lwjgl3Launcher.java
+├── assets/
+│ ├── maps/
+│ ├── sprites/
+│ ├── tiles/
+│ ├── sounds/
+│ └── music/
+├── test/
+├── build.gradle
 └── README.md
 
 Architecture Technique
@@ -150,3 +150,4 @@ Les animations de combat peuvent saccader sur machines faibles
  Amélioration de l'IA des boss
 
 
+```
