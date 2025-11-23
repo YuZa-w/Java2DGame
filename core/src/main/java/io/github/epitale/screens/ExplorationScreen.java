@@ -26,6 +26,8 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Écran d'exploration avec système TiledMap
@@ -49,6 +51,8 @@ public class ExplorationScreen extends BaseScreen {
     private MapEnum currentMapEnum;
     private Viewport gameViewport;
 
+    private Set<MapEnum> dialoguesVus;
+
     public ExplorationScreen(Main game, IRenderer renderer, MapEnum startingMap) {
         super(renderer);
         this.game = game;
@@ -62,6 +66,9 @@ public class ExplorationScreen extends BaseScreen {
         inputManager = InputManager.getInstance();
         stage = new Stage(new ScreenViewport());
         Gdx.input.setInputProcessor(stage);
+
+        // Initialiser le tracker de dialogues
+        dialoguesVus = new HashSet<>();
 
         // Caméra
         camera = new OrthographicCamera();
@@ -87,12 +94,36 @@ public class ExplorationScreen extends BaseScreen {
         // Charger les entities selon la map
         loadEntities(currentMapEnum);
 
-        // Lancer le dialogue d'intro
-        if (currentMapEnum == MapEnum.SPAWN) {
-            dialogue.startDialogue("spawn");
-        }
+        // Lancer le dialogue d'intro selon la map
+        startMapDialogue(currentMapEnum);
 
         initPauseMenu(game);
+    }
+
+    /**
+     * Lance le dialogue d'introduction selon la map
+     * Chaque dialogue ne se lance qu'une seule fois
+     */
+    private void startMapDialogue(MapEnum map) {
+        if (dialoguesVus.contains(map)) {
+            return;
+        }
+
+        dialoguesVus.add(map);
+
+        switch (map) {
+            case SPAWN:
+                dialogue.startDialogue("spawn");
+                break;
+
+            case UNDERGROUND:
+                dialogue.startDialogue("path_to_boss");
+                break;
+
+//            case BOSS:
+//                dialogue.startDialogue("boss_battle");
+//                break;
+        }
     }
 
     /**
@@ -104,25 +135,34 @@ public class ExplorationScreen extends BaseScreen {
 
         switch (map) {
             case SPAWN:
-                Texture texBoss1 = new Texture("entities/boss1_face.png");
-                enemies.add(new Enemy(500, 500, texBoss1, 50, "boss1", 0.5f));
-
-                Texture texBoss2 = new Texture("entities/boss2_face.png");
-                enemies.add(new Enemy(780, 500, texBoss2, 75, "boss2", 0.6f));
-
                 Texture daselTex = new Texture("images/dasel/dasel de devant qui bouge pas.png");
-                npcs.add(new NPC(800, 450, daselTex, "meet_dasel", 1.2f));
-                break;
-
-            case VILLAGE:
-                // Ajoute des NPCs pour le village
+                npcs.add(new NPC(800, 535, daselTex, "meet_dasel", 1.4f));
                 break;
 
             case UNDERGROUND:
-                // Ajoute des enemies pour underground
+                Texture texBoss1 = new Texture("entities/boss1_face.png");
+                enemies.add(new Enemy(878, 404, texBoss1, 50, "boss1", 0.5f));
                 break;
 
-            // Autres maps...
+            case VILLAGE:
+                Texture npcVillageTex = new Texture("images/dasel/dasel de devant qui bouge pas.png");
+                npcs.add(new NPC(800, 450, npcVillageTex, "npc_village", 1.4f));
+                break;
+
+            case HOUSE1:
+                Texture npcHouse1Tex = new Texture("images/dasel/dasel de devant qui bouge pas.png");
+                npcs.add(new NPC(613, 156, npcHouse1Tex, "npc_house1", 1.4f));
+                break;
+
+            case HOUSE2:
+                Texture npcHouse2Tex = new Texture("images/dasel/dasel de devant qui bouge pas.png");
+                npcs.add(new NPC(665, 190, npcHouse2Tex, "npc_house2", 1.4f));
+                break;
+
+            //case BOSS:
+            //Texture texBoss2 = new Texture("entities/boss2_face.png");
+            //enemies.add(new Enemy(780, 500, texBoss2, 75, "boss2", 0.6f));
+            //break;
         }
     }
 
@@ -155,7 +195,16 @@ public class ExplorationScreen extends BaseScreen {
 
         mapManager.checkDoorTransitions();
 
+        MapEnum targetMap = mapManager.getPendingTransition();
+        boolean hadTransition = (targetMap != null);
+
         mapManager.executePendingTransition();
+
+        if (hadTransition && targetMap != null) {
+            currentMapEnum = targetMap;
+            loadEntities(targetMap);
+            startMapDialogue(targetMap);
+        }
 
         handleInteractions();
         updateCamera();

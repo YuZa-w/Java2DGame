@@ -98,6 +98,13 @@ public class MapManager {
         }
     }
 
+    /**
+     * Récupère la transition en attente sans l'effacer
+     */
+    public MapEnum getPendingTransition() {
+        return pendingTransition;
+    }
+
     public boolean hasTransition() {
         return pendingTransition != null;
     }
