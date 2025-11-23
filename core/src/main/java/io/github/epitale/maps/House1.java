@@ -6,7 +6,7 @@ public class House1 extends AbstractMap {
 
     public House1() {
         super(MapEnum.HOUSE1.getPath(),"assets/sounds/house.wav");
-        super(MapEnum.HOUSE1.getPath());
+
         defaultSpawnPoint = new Vector2(1177, 263);
 
 
