@@ -53,6 +53,53 @@
     },
 
     {
+      "id": "boss1",
+      "npc": "Boss Ludovick",
+      "text": "Tu oses me défier ?! Prépare-toi à affronter ma puissance !",
+      "choices": [
+        {
+          "id": "fight",
+          "text": "Combattre"
+        },
+        {
+          "id": "mercy",
+          "text": "Épargner"
+        }
+      ],
+      "responses": {
+        "fight": {
+          "text": "Alors viens ! Je vais te montrer ce qu'est la vraie puissance !"
+        },
+        "mercy": {
+          "text": "Tu crois vraiment que ça va marcher ?! Pathétique !"
+        }
+      }
+    },
+    {
+      "id": "boss2",
+      "npc": "Boss Valentine",
+      "text": "Tu as réussi à arriver jusqu'ici... Impressionnant. Mais c'est terminé !",
+      "choices": [
+        {
+          "id": "fight",
+          "text": "Combattre"
+        },
+        {
+          "id": "talk",
+          "text": "Parler"
+        }
+      ],
+      "responses": {
+        "fight": {
+          "text": "Très bien... Que le combat commence !"
+        },
+        "talk": {
+          "text": "Parler ne servira à rien maintenant..."
+        }
+      }
+    },
+
+    {
       "id": "path_to_boss",
       "npc": null,
       "text": "Vous avancez dans l'Under. Les couloirs sont sombres et sinueux. L'atmosphère devient lourde et menaçante. Au loin, tu entends un rire grave…",

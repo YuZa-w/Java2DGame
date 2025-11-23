@@ -42,7 +42,15 @@ public class ExplorationDialogue {
     private boolean waitingForChoice = false;
     private String pendingNextDialogue = null;
     private boolean shouldCloseAfterText = false;
-    private static final String[] DIALOGUE_STOPS = {"spawn", "meet_dasel", "path_to_boss", "boss_battle", "victory"};
+    private static final String[] DIALOGUE_STOPS = {
+        "spawn",
+        "meet_dasel",
+        "path_to_boss",
+        "boss_battle",
+        "victory",
+        "boss1",
+        "boss2"
+    };
 
     /**
      * Initialise le système

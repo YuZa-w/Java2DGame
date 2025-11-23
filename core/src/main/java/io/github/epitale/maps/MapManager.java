@@ -87,6 +87,25 @@ public class MapManager {
         }
     }
 
+    public void executePendingTransition() {
+        if (pendingTransition != null) {
+            MapEnum target = pendingTransition;
+            pendingTransition = null;
+            loadMap(target);
+        }
+    }
+
+    /**
+     * Récupère la transition en attente sans l'effacer
+     */
+    public MapEnum getPendingTransition() {
+        return pendingTransition;
+    }
+
+    public boolean hasTransition() {
+        return pendingTransition != null;
+    }
+
     public AbstractMap getCurrentMap() {
         return currentMap;
     }
