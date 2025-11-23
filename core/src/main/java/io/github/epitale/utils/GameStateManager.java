@@ -11,7 +11,8 @@ import io.github.epitale.maps.MapEnum;
 import io.github.epitale.screens.*;
 
 /**
- * Gestionnaire central des états du jeu
+ * gestionnaire central des etats du jeu
+ * s'occupe de changer d'ecran, de gerer l'etat actuel et l'enemy courant
  */
 public class GameStateManager {
 
@@ -19,7 +20,6 @@ public class GameStateManager {
     private final Main game;
     private final IRenderer renderer;
     private GameState currentState;
-
     private Enemy currentEnemy;
 
     private GameStateManager(Main game) {
@@ -29,6 +29,9 @@ public class GameStateManager {
         this.currentEnemy = null;
     }
 
+    /**
+     * recupere l'instance unique
+     */
     public static GameStateManager getInstance(Main game) {
         if (instance == null) {
             instance = new GameStateManager(game);
@@ -37,19 +40,22 @@ public class GameStateManager {
     }
 
     /**
-     * Enregistrer l'enemy avant de lancer le combat
+     * definit l'enemy courant pour le combat
      */
     public void setCurrentEnemy(Enemy enemy) {
         this.currentEnemy = enemy;
     }
 
     /**
-     * Récupérer l'enemy actuel
+     * recupere l'enemy courant
      */
     public Enemy getCurrentEnemy() {
         return currentEnemy;
     }
 
+    /**
+     * change l'etat du jeu et instancie le nouvel ecran
+     */
     public void setState(GameState newState) {
         this.currentState = newState;
         IScreen newScreen = createScreen(newState);
@@ -60,32 +66,36 @@ public class GameStateManager {
         }
     }
 
+    /**
+     * cree l'ecran correspondant a l'etat
+     */
     private IScreen createScreen(GameState state) {
         switch (state) {
             case MENU:
                 return new MenuScreen(game, renderer);
-
             case TUTORIAL:
                 return new ExplorationScreen(game, renderer, MapEnum.SPAWN);
-
             case OPTIONS:
                 return new OptionsScreen(game, renderer);
-
             case EXPLORATION:
                 return new GameScreen(game, renderer);
-
             case COMBAT:
                 return new FightScreen(game, renderer);
-
             default:
                 return null;
         }
     }
 
+    /**
+     * recupere l'etat actuel
+     */
     public GameState getCurrentState() {
         return currentState;
     }
 
+    /**
+     * recupere le renderer
+     */
     public IRenderer getRenderer() {
         return renderer;
     }
