@@ -1,6 +1,7 @@
 package io.github.epitale.screens;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -21,11 +22,11 @@ import io.github.epitale.maps.MapManager;
 import io.github.epitale.utils.GameStateManager;
 import io.github.epitale.utils.InputManager;
 
-import com.badlogic.gdx.graphics.Texture;
-
 /**
- * Écran principal du jeu
- * Gère le rendu du joueur, de la carte et des entités
+ * ecran principal du jeu
+ * gere le rendu du joueur, des entites et de la map
+ * gere les interactions avec les NPC et ennemis
+ * gere la camera et le stage
  */
 public class GameScreen extends BaseScreen {
 
@@ -33,7 +34,9 @@ public class GameScreen extends BaseScreen {
     private Stage stage;
     private OrthographicCamera camera;
 
+    private Texture background;
     private Player player;
+
     private EntityManager entityManager;
     private InputManager inputManager;
 
@@ -44,11 +47,21 @@ public class GameScreen extends BaseScreen {
 
     private MapManager mapManager;
 
+    /**
+     * constructeur
+     * @param game instance principale du jeu
+     * @param renderer moteur de rendu abstrait
+     */
     public GameScreen(Main game, IRenderer renderer) {
         super(renderer);
         this.game = game;
     }
 
+    /**
+     * initialisation de l ecran
+     * charge le joueur, la map et les entites
+     * configure la camera et le stage
+     */
     @Override
     public void onEnter() {
         super.onEnter();
@@ -59,23 +72,26 @@ public class GameScreen extends BaseScreen {
         stage = new Stage(new ScreenViewport());
         Gdx.input.setInputProcessor(stage);
 
-        // --- PLAYER SPRITES ---
+        background = new Texture("assets/maps/Spawn.tmx");
+        background.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
+
         Texture idle = new Texture("images/dasel/dasel de devant qui bouge pas.png");
         Texture walk1 = new Texture("images/dasel/dasel marche a droite-1.png");
         Texture walk2 = new Texture("images/dasel/dasel marche a droite-2.png");
 
         idleFrame = new TextureRegion(idle);
-        walkAnimation = new Animation<>(0.15f,
-            new TextureRegion(walk1), new TextureRegion(walk2));
+        walkAnimation = new Animation<>(0.15f, new TextureRegion(walk1), new TextureRegion(walk2));
 
-        // --- PLAYER INSTANCE ---
         player = new Player(150, 150, idleFrame, walkAnimation);
 
         inputManager = InputManager.getInstance();
 
-        // --- MAP MANAGER ---
         mapManager = new MapManager(player);
-        mapManager.loadMap(MapEnum.SPAWN); // le son se lance automatiquement
+        mapManager.loadMap(MapEnum.SPAWN);
+
+        if (mapManager.getCurrentMap() != null) {
+            player.setCollisions(mapManager.getCurrentMap().getCollisionRectangles());
+        }
 
         entityManager = new EntityManager(player);
         addTestEntities();
@@ -83,26 +99,37 @@ public class GameScreen extends BaseScreen {
         initPauseMenu(game);
     }
 
+    /**
+     * restaure le processeur d input
+     */
     @Override
     protected void resumeInputProcessor() {
         Gdx.input.setInputProcessor(stage);
     }
 
+    /**
+     * ajoute des entites de test
+     */
     private void addTestEntities() {
-        // Ajouter des entités test si besoin
     }
 
+    /**
+     * initialise le menu pause
+     * @param game instance principale du jeu
+     */
     protected void initPauseMenu(Main game) {
-        // TODO: pause menu
     }
 
+    /**
+     * mise a jour logique du jeu
+     * @param delta temps ecoule depuis la derniere frame
+     */
     @Override
     public void update(float delta) {
         animationTime += delta;
 
         if (mapManager.getCurrentMap() != null) {
             player.setCollisions(mapManager.getCurrentMap().getCollisionRectangles());
-            mapManager.getCurrentMap().update(delta);
         }
 
         player.update(delta);
@@ -120,9 +147,18 @@ public class GameScreen extends BaseScreen {
         }
 
         updateCamera();
+
         stage.act(delta);
+
+        if (mapManager.getCurrentMap() != null) {
+            mapManager.getCurrentMap().update(delta);
+        }
     }
 
+    /**
+     * rendu de l ecran
+     * @param delta temps ecoule depuis la derniere frame
+     */
     @Override
     public void render(float delta) {
         update(delta);
@@ -130,25 +166,36 @@ public class GameScreen extends BaseScreen {
         renderer.clear(0, 0, 0, 1);
         renderer.setProjectionMatrix(camera.combined);
 
-        // Rendu de la map
         if (mapManager.getCurrentMap() != null) {
             mapManager.getCurrentMap().getRenderer().setView(camera);
             mapManager.getCurrentMap().getRenderer().render();
         }
 
         renderer.begin();
+
+        if (mapManager.getCurrentMap() == null) {
+            renderer.draw(background, 0, 0);
+        }
+
         entityManager.render(renderer);
         player.render(renderer);
+
         renderer.end();
 
         stage.draw();
     }
 
+    /**
+     * rendu avec delta par defaut
+     */
     @Override
     public void render() {
         render(Gdx.graphics.getDeltaTime());
     }
 
+    /**
+     * met a jour la camera pour suivre le joueur
+     */
     private void updateCamera() {
         float halfW = camera.viewportWidth / 2f;
         float halfH = camera.viewportHeight / 2f;
@@ -156,13 +203,8 @@ public class GameScreen extends BaseScreen {
         float targetX = player.getX() + player.getWidth() / 2f;
         float targetY = player.getY() + player.getHeight() / 2f;
 
-        float mapW = 0, mapH = 0;
-        if (mapManager.getCurrentMap() != null) {
-            mapW = mapManager.getCurrentMap().getMap().getProperties().get("width", Integer.class) *
-                mapManager.getCurrentMap().getMap().getProperties().get("tilewidth", Integer.class);
-            mapH = mapManager.getCurrentMap().getMap().getProperties().get("height", Integer.class) *
-                mapManager.getCurrentMap().getMap().getProperties().get("tileheight", Integer.class);
-        }
+        float mapW = background.getWidth();
+        float mapH = background.getHeight();
 
         camera.position.set(
             Math.max(halfW, Math.min(targetX, mapW - halfW)),
@@ -173,6 +215,11 @@ public class GameScreen extends BaseScreen {
         camera.update();
     }
 
+    /**
+     * redimensionnement de l ecran
+     * @param width largeur
+     * @param height hauteur
+     */
     @Override
     public void resize(int width, int height) {
         super.resize(width, height);
@@ -180,15 +227,23 @@ public class GameScreen extends BaseScreen {
         camera.setToOrtho(false, width, height);
     }
 
+    /**
+     * nettoyage des ressources
+     */
     @Override
     public void cleanup() {
         stage.dispose();
-        if (mapManager.getCurrentMap() != null) {
-            mapManager.getCurrentMap().dispose();
-        }
+        background.dispose();
     }
 
-    public void changeMap(MapEnum mapEnum) {
-        mapManager.loadMap(mapEnum);
+    /**
+     * change la map actuelle
+     * @param map nouvelle map a charger
+     */
+    public void changeMap(MapEnum map) {
+        mapManager.loadMap(map);
+        if (mapManager.getCurrentMap() != null) {
+            player.setCollisions(mapManager.getCurrentMap().getCollisionRectangles());
+        }
     }
 }
