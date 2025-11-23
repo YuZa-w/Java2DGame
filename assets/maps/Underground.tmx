@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="50" height="30" tilewidth="32" tileheight="32" infinite="0" nextlayerid="5" nextobjectid="39">
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="50" height="30" tilewidth="32" tileheight="32" infinite="0" nextlayerid="5" nextobjectid="40">
  <tileset firstgid="1" name="sous-sol" tilewidth="32" tileheight="32" tilecount="1536" columns="48">
-  <image source="../Downloads/ChatGPT Image 13 nov. 2025, 16_29_09.png" width="1536" height="1024"/>
+  <image source="tilesets_map/Underground.png" width="1536" height="1024"/>
  </tileset>
  <layer id="1" name="Tile Layer 1" width="50" height="30">
   <data encoding="csv">
@@ -37,7 +37,7 @@
 1441,1442,1443,1444,1445,1446,1447,1448,1449,1450,1451,1452,1453,1454,1455,1456,1457,1458,1459,1460,1461,1462,1463,1464,1465,1466,1467,1468,1469,1470,1471,1472,1473,1474,1475,1476,1477,1478,1479,1480,1481,1482,1483,1484,1485,1486,1487,1488,1486,1487
 </data>
  </layer>
- <objectgroup id="2" name="Collisions" offsetx="-3.0303" offsety="-1.13687e-13">
+ <objectgroup id="2" name="Collisions" visible="0" offsetx="-3.0303" offsety="-1.13687e-13">
   <object id="1" x="9.09091" y="9.09091" width="793.939" height="481.818"/>
   <object id="2" x="824.242" y="21.2121" width="300" height="290.909"/>
   <object id="5" x="990.909" y="12.1212" width="609.091" height="466.667"/>
@@ -52,13 +52,12 @@
   <object id="25" x="933.333" y="560.606" width="275.758" height="18.1818"/>
   <object id="34" x="1576.36" y="354.667" width="28" height="394.667"/>
  </objectgroup>
- <objectgroup id="3" name="Doors">
+ <objectgroup id="3" name="Doors" visible="0">
   <object id="30" name="CONNEXION_PATH" x="827.273" y="339.394" width="124.242" height="148.485"/>
   <object id="33" name="SPAWN" x="2" y="596" width="22" height="145"/>
  </objectgroup>
  <objectgroup id="4" name="Spawns">
-  <object id="36" name="UNDERGROUND" x="822.667" y="509.333" width="142.667" height="28"/>
-  <object id="37" x="236" y="1342.67"/>
-  <object id="38" name="UNDERGROUND" x="35" y="645" width="36.5" height="52.5"/>
+  <object id="36" name="UNDERGROUND" x="816" y="536" width="142.667" height="28"/>
+  <object id="38" name="UNDERGROUND" x="89" y="645" width="36.5" height="52.5"/>
  </objectgroup>
 </map>
