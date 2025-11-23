@@ -1,7 +1,8 @@
 package io.github.epitale.maps;
 
-import com.badlogic.gdx.maps.MapLayer;
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.maps.MapObject;
+import com.badlogic.gdx.maps.MapObjects;
 import com.badlogic.gdx.maps.objects.RectangleMapObject;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
@@ -9,6 +10,7 @@ import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.ObjectMap;
 
 import javax.sound.sampled.*;
 import java.io.IOException;
@@ -22,16 +24,24 @@ public abstract class AbstractMap {
     protected Array<Rectangle> collisionRects = new Array<>();
     protected Array<Rectangle> doorRects = new Array<>();
 
-    protected Vector2 spawnPoint = new Vector2(100, 100); // valeur par défaut
-
     // Son de la map
     private Clip clip;
     private String soundPath;
 
     public AbstractMap(String mapPath, String soundPath) {
         // Chargement de la map
+    protected Vector2 defaultSpawnPoint;
+    protected ObjectMap<MapEnum, Vector2> spawnPoints;
+    protected Array<Rectangle> collisionRectangles;
+
+    /**
+     * Constructeur
+     */
+    public AbstractMap(String mapPath) {
         map = new TmxMapLoader().load(mapPath);
         renderer = new OrthogonalTiledMapRenderer(map);
+        collisionRectangles = new Array<>();
+        spawnPoints = new ObjectMap<>();
 
         loadCollisionObjects();
         loadDoorObjects();
@@ -40,35 +50,40 @@ public abstract class AbstractMap {
         this.soundPath = soundPath;
         loadSound();
     }
+        loadCollisions();
 
-    private void loadCollisionObjects() {
-        MapLayer layer = map.getLayers().get("Collisions");
-        if (layer == null) return;
+        // Spawn par défaut au centre
+        int mapWidth = map.getProperties().get("width", Integer.class) * 32;
+        int mapHeight = map.getProperties().get("height", Integer.class) * 32;
+        defaultSpawnPoint = new Vector2(mapWidth / 2f, mapHeight / 2f);
+    }
 
-        for (MapObject obj : layer.getObjects()) {
-            if (obj instanceof RectangleMapObject rectObj) {
-                collisionRects.add(rectObj.getRectangle());
+    /**
+     * Charge les rectangles de collision
+     */
+    private void loadCollisions() {
+        if (map.getLayers().get("Collisions") == null) {
+            Gdx.app.error("AbstractMap", "Pas de layer Collisions !");
+            return;
+        }
+
+        MapObjects objects = map.getLayers().get("Collisions").getObjects();
+        for (MapObject obj : objects) {
+            if (obj instanceof RectangleMapObject) {
+                Rectangle rect = ((RectangleMapObject) obj).getRectangle();
+                collisionRectangles.add(rect);
             }
         }
     }
 
-    private void loadDoorObjects() {
-        MapLayer layer = map.getLayers().get("Doors");
-        if (layer == null) return;
-
-        for (MapObject obj : layer.getObjects()) {
-            if (obj instanceof RectangleMapObject rectObj) {
-                doorRects.add(rectObj.getRectangle());
-            }
+    /**
+     * Récupère le spawn point selon la map d'origine
+     */
+    public Vector2 getSpawnPoint(MapEnum fromMap) {
+        if (fromMap != null && spawnPoints.containsKey(fromMap)) {
+            return spawnPoints.get(fromMap);
         }
-    }
-
-    public Array<Rectangle> getCollisionRectangles() {
-        return collisionRects;
-    }
-
-    public Array<Rectangle> getDoorRectangles() {
-        return doorRects;
+        return defaultSpawnPoint;
     }
 
     public TiledMap getMap() {
@@ -79,17 +94,8 @@ public abstract class AbstractMap {
         return renderer;
     }
 
-    public Vector2 getSpawnPoint() {
-        return spawnPoint;
-    }
-
-    public Vector2 getDoorSpawn(String doorName) {
-        MapObject obj = map.getLayers().get("Spawns").getObjects().get(doorName);
-        if (obj instanceof RectangleMapObject rectObj) {
-            Rectangle rect = rectObj.getRectangle();
-            return new Vector2(rect.x, rect.y);
-        }
-        return new Vector2(spawnPoint); // fallback
+    public Array<Rectangle> getCollisionRectangles() {
+        return collisionRectangles;
     }
 
     // --- Gestion du son ---

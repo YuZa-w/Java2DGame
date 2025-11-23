@@ -13,8 +13,11 @@ import io.github.epitale.entity.Player;
 public class MapManager {
 
     private AbstractMap currentMap;
+    private MapEnum currentMapEnum;
     private ObjectMap<Rectangle, MapEnum> doorMapTargets = new ObjectMap<>();
     private Player player;
+
+    private MapEnum pendingTransition = null;
 
     public MapManager(Player player) {
         this.player = player;
@@ -27,6 +30,10 @@ public class MapManager {
         // Dispose de l'ancienne map
         if (currentMap != null) {
             currentMap.stopSound();  // stop le son de l'ancienne map
+        System.out.println("Chargement de la map : " + mapEnum);
+
+        MapEnum previousMap = currentMapEnum;
+
             currentMap.dispose();
         }
 
@@ -40,27 +47,27 @@ public class MapManager {
             case HOUSE2 -> currentMap = new House2();
         }
 
+        currentMapEnum = mapEnum;
+
         // Configure les portes
         setupDoorTargets();
 
         // Passe les collisions au Player
         player.setCollisions(currentMap.getCollisionRectangles());
 
-        // Place le joueur au spawn point
-        Vector2 spawn = currentMap.getSpawnPoint();
+        Vector2 spawn = currentMap.getSpawnPoint(previousMap);
         player.setPosition(spawn);
 
         // Lance le son de la nouvelle map en boucle
         currentMap.loopSound();
     }
 
-    /**
-     * Récupère les rectangles des portes et les associe au MapEnum cible
-     */
     private void setupDoorTargets() {
         doorMapTargets.clear();
 
-        if (currentMap.getMap().getLayers().get("Doors") == null) return;
+        if (currentMap.getMap().getLayers().get("Doors") == null) {
+            return;
+        }
 
         for (MapObject obj : currentMap.getMap().getLayers().get("Doors").getObjects()) {
             if (obj instanceof RectangleMapObject rectObj) {
@@ -70,29 +77,37 @@ public class MapManager {
                     try {
                         doorMapTargets.put(rect, MapEnum.valueOf(targetName));
                     } catch (IllegalArgumentException e) {
-                        System.err.println("⚠️ Map cible invalide : " + targetName);
+                        System.err.println("Map cible invalide : " + targetName);
                     }
                 }
             }
         }
     }
 
-    /**
-     * Vérifie si le joueur touche une porte et charge la map cible
-     * À appeler dans update() après le move du joueur
-     */
     public void checkDoorTransitions() {
         if (currentMap == null) return;
 
         Rectangle playerRect = player.getHitbox();
+
         for (Rectangle rect : doorMapTargets.keys()) {
             if (rect.overlaps(playerRect)) {
                 MapEnum targetMap = doorMapTargets.get(rect);
-                System.out.println("🚪 Transition vers : " + targetMap);
-                loadMap(targetMap);
-                break; // Une seule transition par frame
+                pendingTransition = targetMap;
+                break;
             }
         }
+    }
+
+    public void executePendingTransition() {
+        if (pendingTransition != null) {
+            MapEnum target = pendingTransition;
+            pendingTransition = null;
+            loadMap(target);
+        }
+    }
+
+    public boolean hasTransition() {
+        return pendingTransition != null;
     }
 
     public AbstractMap getCurrentMap() {
