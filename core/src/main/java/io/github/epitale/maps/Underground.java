@@ -20,7 +20,7 @@ public class Underground extends AbstractMap {
     }
 
     /**
-     * Met à jour la map (ici rien à mettre à jour)
+     * Met à jour la map
      * @param delta temps écoulé depuis la dernière frame
      */
     @Override

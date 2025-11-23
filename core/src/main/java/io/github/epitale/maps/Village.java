@@ -19,7 +19,7 @@ public class Village extends AbstractMap {
 
         spawnPoints.put(MapEnum.HOUSE1, new Vector2(1132, 37));
         spawnPoints.put(MapEnum.HOUSE2, new Vector2(263, 697));
-        spawnPoints.put(MapEnum.BOSS, new Vector2(70, 850));
+        spawnPoints.put(MapEnum.BOSS, new Vector2(420, 850));
     }
 
     /**

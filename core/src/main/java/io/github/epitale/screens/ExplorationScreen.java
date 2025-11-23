@@ -126,9 +126,9 @@ public class ExplorationScreen extends BaseScreen {
                 dialogue.startDialogue("path_to_boss");
                 break;
 
-//            case BOSS:
-//                dialogue.startDialogue("boss_battle");
-//                break;
+            case BOSS_FIGHT:
+                dialogue.startDialogue("boss_battle");
+                break;
         }
     }
 
@@ -166,13 +166,12 @@ public class ExplorationScreen extends BaseScreen {
             case HOUSE2:
                 Texture npcHouse2Tex = new Texture("images/dasel/dasel de devant qui bouge pas.png");
                 npcs.add(new NPC(665, 190, npcHouse2Tex, "npc_house2", 1.4f));
-                // Ajouter des NPCs pour le village
                 break;
 
-            //case BOSS:
-            //Texture texBoss2 = new Texture("entities/boss2_face.png");
-            //enemies.add(new Enemy(780, 500, texBoss2, 75, "boss2", 0.6f));
-            //break;
+            case BOSS_FIGHT:
+            Texture texBoss2 = new Texture("entities/boss2_face.png");
+            enemies.add(new Enemy(775, 500, texBoss2, 75, "boss2", 0.6f));
+            break;
         }
     }
 
