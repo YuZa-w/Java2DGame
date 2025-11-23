@@ -1,80 +1,100 @@
 package io.github.epitale.maps;
 
 import com.badlogic.gdx.math.Rectangle;
-import com.badlogic.gdx.utils.ObjectMap;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.maps.MapObject;
 import com.badlogic.gdx.maps.objects.RectangleMapObject;
-import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.ObjectMap;
+import io.github.epitale.entity.Player;
 
+/**
+ * Gère le chargement des maps, les collisions et les transitions via portes
+ */
 public class MapManager {
 
     private AbstractMap currentMap;
     private ObjectMap<Rectangle, MapEnum> doorMapTargets = new ObjectMap<>();
-    private Array<Rectangle> collisionRectangles = new Array<>();
+    private Player player;
 
-    public void loadMap(MapEnum selected) {
+    public MapManager(Player player) {
+        this.player = player;
+    }
 
-        // décharge ancienne map
+    /**
+     * Charge une map et initialise collisions et portes
+     */
+    public void loadMap(MapEnum mapEnum) {
         if (currentMap != null)
             currentMap.dispose();
 
-        // charge la nouvelle
-        switch (selected) {
+        // Instancie la map correspondante
+        switch (mapEnum) {
             case SPAWN -> currentMap = new Spawn();
             case VILLAGE -> currentMap = new Village();
             case UNDERGROUND -> currentMap = new Underground();
             case CONNEXION_PATH -> currentMap = new Connexion_path();
             case HOUSE1 -> currentMap = new House1();
             case HOUSE2 -> currentMap = new House2();
+            //TODO : bossroom à faire demain et a implémenter
+            //case BOSS -> currentMap = new BossRoom(); // si implémentée
         }
 
+        // Configure les portes
         setupDoorTargets();
-        setupCollisions();
+
+        // Passe les collisions au Player
+        player.setCollisions(currentMap.getCollisionRectangles());
+
+        // Place le joueur au spawn point
+        Vector2 spawn = currentMap.getSpawnPoint();
+        player.setPosition(spawn);
     }
 
+    /**
+     * Récupère les rectangles des portes et les associe au MapEnum cible
+     */
     private void setupDoorTargets() {
         doorMapTargets.clear();
+
+        if (currentMap.getMap().getLayers().get("Doors") == null) return;
 
         for (MapObject obj : currentMap.getMap().getLayers().get("Doors").getObjects()) {
             if (obj instanceof RectangleMapObject rectObj) {
                 Rectangle rect = rectObj.getRectangle();
-                String targetMapName = obj.getName(); // doit correspondre à MapEnum
-                if (targetMapName != null) {
-                    doorMapTargets.put(rect, MapEnum.valueOf(targetMapName));
+                String targetName = obj.getName();
+                if (targetName != null) {
+                    doorMapTargets.put(rect, MapEnum.valueOf(targetName));
                 }
             }
         }
     }
 
-    private void setupCollisions() {
-        collisionRectangles.clear();
-
-        // On suppose qu'il y a une layer "collision" dans Tiled
-        for (MapObject obj : currentMap.getMap().getLayers().get("Collision").getObjects()) {
-            if (obj instanceof RectangleMapObject rectObj) {
-                collisionRectangles.add(rectObj.getRectangle());
-            }
-        }
-    }
-
-    // Vérifie si le joueur touche un mur
-    public boolean isColliding(Rectangle playerRect) {
-        for (Rectangle rect : collisionRectangles) {
-            if (rect.overlaps(playerRect)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    // Vérifie si le joueur touche une porte et retourne la map cible
-    public MapEnum getDoorTarget(Rectangle playerRect) {
+    /**
+     * Vérifie si le joueur touche une porte et charge la map cible
+     * À appeler dans update() après le move du joueur
+     */
+    public void checkDoorTransitions() {
+        Rectangle playerRect = player.getHitbox();
         for (Rectangle rect : doorMapTargets.keys()) {
             if (rect.overlaps(playerRect)) {
-                return doorMapTargets.get(rect);
+                MapEnum targetMap = doorMapTargets.get(rect);
+                loadMap(targetMap);
+                break; // Une seule transition par frame
             }
         }
-        return null;
+        for (Rectangle rect : doorMapTargets.keys()) {
+            if (rect.overlaps(player.getHitbox())) {
+                MapEnum targetMap = doorMapTargets.get(rect);
+                loadMap(targetMap);
+
+                // positionne le joueur devant la porte
+                Vector2 spawn = currentMap.getDoorSpawn(rect.toString()); // ou name du rect
+                player.setPosition(spawn);
+
+                break;
+            }
+        }
+
     }
 
     public AbstractMap getCurrentMap() {

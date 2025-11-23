@@ -90,7 +90,7 @@ public class GameScreen extends BaseScreen {
 
 
         // --- MAP MANAGER ---
-        mapManager = new MapManager();
+        mapManager = new MapManager(player);
         mapManager.loadMap(MapEnum.SPAWN);
 
         // Passer les collisions au joueur

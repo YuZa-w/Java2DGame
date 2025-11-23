@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="50" height="30" tilewidth="32" tileheight="32" infinite="0" nextlayerid="9" nextobjectid="13">
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="50" height="30" tilewidth="32" tileheight="32" infinite="0" nextlayerid="11" nextobjectid="24">
  <tileset firstgid="1" name="sprite_0_0" tilewidth="32" tileheight="32" tilecount="64" columns="8">
-  <image source="tilesets_map/sprite_0_0.png" width="256" height="256"/>
+  <image source="../Downloads/sprite_0_0.png" width="256" height="256"/>
  </tileset>
  <tileset firstgid="65" name="Actifs_2D_pour_village_pixelisé-removebg-preview" tilewidth="32" tileheight="32" tilecount="225" columns="15">
-  <image source="tilesets_map/Actifs_2D_pour_village_pixelisé-removebg-preview.png" width="500" height="500"/>
+  <image source="../Downloads/Actifs_2D_pour_village_pixelisé-removebg-preview.png" width="500" height="500"/>
  </tileset>
  <tileset firstgid="290" name="stone_ground (1) (1)" tilewidth="32" tileheight="32" tilecount="1024" columns="32">
-  <image source="tilesets_map/stone_ground (1) (1).png" width="1024" height="1024"/>
+  <image source="../Downloads/stone_ground (1) (1).png" width="1024" height="1024"/>
  </tileset>
  <tileset firstgid="1314" name="stone_ground (1)" tilewidth="32" tileheight="32" tilecount="16" columns="4">
-  <image source="tilesets_map/stone_ground (1).png" width="128" height="128"/>
+  <image source="../Downloads/stone_ground (1).png" width="128" height="128"/>
  </tileset>
  <layer id="1" name="herbe" width="50" height="30">
   <data encoding="csv">
@@ -220,10 +220,19 @@
   <object id="2" x="8" y="364" width="1598" height="36"/>
   <object id="4" x="6" y="550" width="1592" height="48"/>
   <object id="5" x="-14" y="-8" width="1620" height="20"/>
-  <object id="6" x="-28" y="-16" width="34" height="386"/>
   <object id="7" x="1588" y="-14" width="10" height="374"/>
   <object id="8" x="1590" y="600" width="6" height="362"/>
   <object id="10" x="-4" y="952" width="1596" height="12"/>
   <object id="11" x="0" y="598" width="8" height="358"/>
+  <object id="13" x="-6" y="10" width="16" height="356"/>
+ </objectgroup>
+ <objectgroup id="9" name="Doors">
+  <object id="14" name="UNDERGROUND" x="-4" y="404" width="20" height="150"/>
+  <object id="16" name="VILLAGE" x="1578" y="400" width="24" height="150"/>
+  <object id="17" x="1756" y="198"/>
+ </objectgroup>
+ <objectgroup id="10" name="Spawns">
+  <object id="20" name="CONNEXION_PATH" x="28" y="450.667" width="26" height="45.3333"/>
+  <object id="23" name="CONNEXION_PATH" x="1535" y="450" width="31.5" height="56.5"/>
  </objectgroup>
 </map>

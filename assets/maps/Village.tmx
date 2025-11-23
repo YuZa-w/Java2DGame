@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="50" height="30" tilewidth="32" tileheight="32" infinite="0" nextlayerid="17" nextobjectid="56">
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="50" height="30" tilewidth="32" tileheight="32" infinite="0" nextlayerid="19" nextobjectid="73">
  <tileset firstgid="1" name="Actifs_2D_pour_village_pixelisé-removebg-preview" tilewidth="32" tileheight="32" tilecount="225" columns="15">
-  <image source="tilesets_map/Actifs_2D_pour_village_pixelisé-removebg-preview.png" width="500" height="500"/>
+  <image source="../Downloads/Actifs_2D_pour_village_pixelisé-removebg-preview.png" width="500" height="500"/>
  </tileset>
  <tileset firstgid="226" name="sprite_0_0" tilewidth="32" tileheight="32" tilecount="64" columns="8">
-  <image source="tilesets_map/sprite_0_0.png" width="256" height="256"/>
+  <image source="../Downloads/sprite_0_0.png" width="256" height="256"/>
  </tileset>
  <tileset firstgid="290" name="stone_ground (1) (1)" tilewidth="32" tileheight="32" tilecount="1024" columns="32">
-  <image source="tilesets_map/stone_ground (1) (1).png" width="1024" height="1024"/>
+  <image source="../Downloads/stone_ground (1) (1).png" width="1024" height="1024"/>
  </tileset>
  <tileset firstgid="1314" name="stone_ground (1)" tilewidth="32" tileheight="32" tilecount="16" columns="4">
-  <image source="tilesets_map/stone_ground (1).png" width="128" height="128"/>
+  <image source="../Downloads/stone_ground (1).png" width="128" height="128"/>
  </tileset>
  <tileset firstgid="1330" name="Maisons_pixelisées_côte_à_côte-removebg-preview" tilewidth="32" tileheight="32" tilecount="228" columns="19">
-  <image source="tilesets_map/Maisons_pixelisées_côte_à_côte-removebg-preview.png" width="612" height="408"/>
+  <image source="../Downloads/Maisons_pixelisées_côte_à_côte-removebg-preview.png" width="612" height="408"/>
  </tileset>
  <layer id="1" name="Base" width="50" height="30">
   <data encoding="csv">
@@ -545,7 +545,6 @@
   <object id="26" x="710" y="718" width="40" height="32"/>
   <object id="27" x="776" y="720" width="42" height="30"/>
   <object id="28" x="844" y="724" width="38" height="22"/>
-  <object id="31" x="466" y="852" width="342" height="92"/>
   <object id="32" x="98" y="-6" width="124" height="196"/>
   <object id="33" x="206" y="-26" width="132" height="98"/>
   <object id="34" x="304" y="24" width="30" height="168"/>
@@ -567,5 +566,21 @@
   <object id="51" x="1570" y="-2" width="28" height="408"/>
   <object id="52" x="596" y="2" width="1008" height="20"/>
   <object id="53" x="344" y="-4" width="36" height="12"/>
+  <object id="69" x="1584" y="450" width="12" height="116"/>
+  <object id="72" x="450" y="834" width="380" height="112"/>
+ </objectgroup>
+ <objectgroup id="17" name="Doors">
+  <object id="56" name="BOSS" x="382" y="-2" width="100" height="20"/>
+  <object id="60" name="CONNEXION_PATH" x="0" y="456" width="14" height="104"/>
+  <object id="61" name="HOUSE1" x="194" y="750" width="64" height="110"/>
+  <object id="62" name="HOUSE1" x="1122" y="748" width="64" height="116"/>
+  <object id="63" name="HOUSE2" x="238" y="88" width="62" height="110"/>
+ </objectgroup>
+ <objectgroup id="18" name="Spawns">
+  <object id="65" name="VILLAGE" x="20.25" y="496.75" width="21.5" height="30.75"/>
+  <object id="66" name="VILLAGE" x="193.667" y="874.333" width="62.6667" height="20.6667"/>
+  <object id="67" name="VILLAGE" x="1122.67" y="871.333" width="64" height="18"/>
+  <object id="70" name="VILLAGE" x="415" y="30" width="31" height="24"/>
+  <object id="71" name="VILLAGE" x="246" y="208" width="47" height="25"/>
  </objectgroup>
 </map>

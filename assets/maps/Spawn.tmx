@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="50" height="30" tilewidth="32" tileheight="32" infinite="0" nextlayerid="7" nextobjectid="58">
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="50" height="30" tilewidth="32" tileheight="32" infinite="0" nextlayerid="8" nextobjectid="60">
  <tileset firstgid="1" name="stone_ground (1)" tilewidth="32" tileheight="32" tilecount="16" columns="4">
-  <image source="tilesets_map/stone_ground (1).png" width="128" height="128"/>
+  <image source="../Downloads/stone_ground (1).png" width="128" height="128"/>
  </tileset>
  <tileset firstgid="17" name="stone_ground (1) (1)" tilewidth="32" tileheight="32" tilecount="1024" columns="32">
-  <image source="tilesets_map/stone_ground (1) (1).png" width="1024" height="1024"/>
+  <image source="../Downloads/stone_ground (1) (1).png" width="1024" height="1024"/>
  </tileset>
  <tileset firstgid="1041" name="tileset" tilewidth="32" tileheight="32" tilecount="216" columns="18">
-  <image source="tilesets_map/tileset.png" width="576" height="384"/>
+  <image source="../Downloads/tileset.png" width="576" height="384"/>
  </tileset>
  <tileset firstgid="1257" name="test" tilewidth="32" tileheight="32" tilecount="36" columns="6">
   <image source="../Downloads/New Piskel (3).png" width="192" height="192"/>
@@ -201,7 +201,10 @@
   <object id="52" x="0" y="294" width="6" height="568"/>
  </objectgroup>
  <objectgroup id="6" name="Doors">
-  <object id="56" x="-6" y="30" width="34" height="204"/>
+  <object id="56" name="UNDERGROUND" x="-6" y="30" width="34" height="204"/>
   <object id="57" x="1586" y="40" width="18" height="236"/>
+ </objectgroup>
+ <objectgroup id="7" name="Spawns">
+  <object id="58" name="SPAWN" x="43" y="92" width="21" height="116"/>
  </objectgroup>
 </map>
