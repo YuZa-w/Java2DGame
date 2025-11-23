@@ -6,7 +6,9 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import io.github.epitale.entity.Direction;
 
 /**
- * Charge et gère toutes les animations du joueur
+ * gestion des animations du joueur.
+ * charge les textures et cree les animations pour chaque direction (haut, bas, gauche, droite)
+ * ainsi qu'une frame idle. Fournit la frame appropriee selon la direction actuelle du joueur.
  */
 public class PlayerAnimations {
 
@@ -18,16 +20,20 @@ public class PlayerAnimations {
 
     private float animTime = 0f;
 
+    /**
+     * constructeur : charge toutes les animations du joueur
+     */
     public PlayerAnimations() {
         loadAnimations();
     }
 
+    /**
+     * charge les textures et crée les animations pour chaque direction.
+     */
     private void loadAnimations() {
-        // Frame idle (de dos)
         Texture idleTex = new Texture("images/png/de-dos-1.png");
         idleFrame = new TextureRegion(idleTex);
 
-        // Animation marche droite (5 frames)
         TextureRegion[] rightFrames = new TextureRegion[5];
         for (int i = 0; i < 5; i++) {
             rightFrames[i] = new TextureRegion(
@@ -37,7 +43,6 @@ public class PlayerAnimations {
         walkRight = new Animation<>(0.1f, rightFrames);
         walkRight.setPlayMode(Animation.PlayMode.LOOP);
 
-        // Animation marche gauche (5 frames)
         TextureRegion[] leftFrames = new TextureRegion[5];
         for (int i = 0; i < 5; i++) {
             leftFrames[i] = new TextureRegion(
@@ -47,7 +52,6 @@ public class PlayerAnimations {
         walkLeft = new Animation<>(0.1f, leftFrames);
         walkLeft.setPlayMode(Animation.PlayMode.LOOP);
 
-        // Animation marche haut (3 frames)
         TextureRegion[] upFrames = new TextureRegion[3];
         for (int i = 0; i < 3; i++) {
             upFrames[i] = new TextureRegion(
@@ -57,7 +61,6 @@ public class PlayerAnimations {
         walkUp = new Animation<>(0.1f, upFrames);
         walkUp.setPlayMode(Animation.PlayMode.LOOP);
 
-        // Animation marche bas (3 frames)
         TextureRegion[] downFrames = new TextureRegion[3];
         for (int i = 0; i < 3; i++) {
             downFrames[i] = new TextureRegion(
@@ -69,14 +72,19 @@ public class PlayerAnimations {
     }
 
     /**
-     * Met à jour le timer d'animation
+     * met a jour le timer d'animation.
+     *
+     * @param delta le temps écoulé depuis la dernière frame
      */
     public void update(float delta) {
         animTime += delta;
     }
 
     /**
-     * Retourne la frame correspondant à la direction
+     * recupere la frame de l'animation correspondant à la direction donnee.
+     *
+     * @param direction la direction du joueur
+     * @return la TextureRegion correspondante
      */
     public TextureRegion getFrame(Direction direction) {
         switch (direction) {
@@ -94,10 +102,16 @@ public class PlayerAnimations {
         }
     }
 
+    /**
+     * retourne la frame idle (immobile)
+     */
     public TextureRegion getIdleFrame() {
         return idleFrame;
     }
 
+    /**
+     * retourne l'animation de marche vers la droite
+     */
     public Animation<TextureRegion> getWalkRight() {
         return walkRight;
     }
