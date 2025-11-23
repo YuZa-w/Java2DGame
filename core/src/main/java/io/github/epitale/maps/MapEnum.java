@@ -6,7 +6,8 @@ public enum MapEnum {
     UNDERGROUND("maps/Underground.tmx"),
     CONNEXION_PATH("maps/Connexion_path.tmx"),
     HOUSE1("maps/House1.tmx"),
-    HOUSE2("maps/House2.tmx");
+    HOUSE2("maps/House2.tmx"),
+    BOSS("maps/Boss.tmx");
 
     private final String path;
 
