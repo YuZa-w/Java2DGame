@@ -159,7 +159,7 @@ public class ExplorationScreen extends BaseScreen {
                 break;
 
             case HOUSE1:
-                Texture npcHouse1Tex = new Texture("images/dasel/dasel de devant qui bouge pas.png");
+                Texture npcHouse1Tex = new Texture("images/npc/cat.png");
                 npcs.add(new NPC(613, 156, npcHouse1Tex, "npc_house1", 1.4f));
                 break;
 
