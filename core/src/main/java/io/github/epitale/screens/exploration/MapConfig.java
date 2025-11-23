@@ -49,38 +49,52 @@ public class MapConfig {
         List<Enemy> enemies = new ArrayList<>();
 
         switch (map) {
-            case SPAWN:
-                Texture texBoss1 = new Texture("images/dasel/dasel de devant qui bouge pas.png");
-                enemies.add(new Enemy(300, 300, texBoss1, 50, "boss1"));
-
-                Texture texBoss2 = new Texture("images/dasel/dasel de devant qui bouge pas.png");
-                enemies.add(new Enemy(500, 300, texBoss2, 75, "boss2"));
-                break;
-
-            case BOSS_1:
-                Texture tex1 = new Texture("images/dasel/dasel de devant qui bouge pas.png");
-                enemies.add(new Enemy(500, 300, tex1, 50, "boss1"));
-                break;
-
-            case BOSS_2:
-                Texture tex2 = new Texture("images/dasel/dasel de devant qui bouge pas.png");
-                enemies.add(new Enemy(400, 250, tex2, 75, "boss2"));
+            case SPAWN: {
                 Texture texBoss1 = new Texture("entities/boss1_face.png");
-                enemies.add(new Enemy(300, 300, texBoss1, 50, "boss1", 1.5f));
+                enemies.add(new Enemy(400, 400, texBoss1, 50, "boss1", 0.5f));
 
                 Texture texBoss2 = new Texture("entities/boss2_face.png");
-                enemies.add(new Enemy(500, 300, texBoss2, 75, "boss2", 1.5f));
+                enemies.add(new Enemy(500, 300, texBoss2, 75, "boss2", 0.6f));
                 break;
-        }
+            }
 
+            case BOSS_1: {
+                Texture texBoss1 = new Texture("entities/boss1_face.png");
+                enemies.add(new Enemy(500, 300, texBoss1, 50, "boss1, 0.5f"));
+                break;
+            }
+
+            case BOSS_2: {
+                Texture texBoss2 = new Texture("entities/boss2_face.png");
+                enemies.add(new Enemy(500, 300, texBoss2, 75, "boss2", 0.6f));
+                break;
+            }
+        }
         return enemies;
     }
 
     /**
-     * ✅ ANCIEN : Pour compatibilité (retourne le premier enemy)
+     * Crée une liste de NPCs pour la map
      */
-    public static Enemy createEnemy(MapType map) {
-        List<Enemy> enemies = createEnemies(map);
-        return enemies.isEmpty() ? null : enemies.get(0);
+    public static List<NPC> createNPCs(MapType map) {
+        List<NPC> npcs = new ArrayList<>();
+
+        switch (map) {
+            case SPAWN: {
+                Texture daselTex = new Texture("images/dasel/dasel de devant qui bouge pas.png");
+                npcs.add(new NPC(300, 250, daselTex, "intro"));
+                break;
+            }
+
+            case COULOIR_1: {
+                break;
+            }
+
+            case SALLE_CLASSE: {
+                break;
+            }
+        }
+
+        return npcs;
     }
 }

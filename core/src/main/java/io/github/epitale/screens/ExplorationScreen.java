@@ -36,7 +36,6 @@ public class ExplorationScreen extends BaseScreen {
 
     private float daselX = 300;
     private float daselY = 250;
-    private List<Enemy> enemies;  // ✅ MODIFIÉ : Liste au lieu d'un seul
     private List<Enemy> enemies;
     private List<NPC> npcs;
 
@@ -70,7 +69,8 @@ public class ExplorationScreen extends BaseScreen {
         playerX = 150;
         playerY = 150;
 
-        enemies = MapConfig.createEnemies(currentMap);  // ✅ MODIFIÉ : Récupère la liste
+        enemies = MapConfig.createEnemies(currentMap);
+        npcs = MapConfig.createNPCs(currentMap);
 
         dialogue = new ExplorationDialogue();
         dialogue.initialize(stage);
@@ -107,7 +107,7 @@ public class ExplorationScreen extends BaseScreen {
         }
 
         handlePlayerMovement(deltaTime);
-        handleInteractions();
+        handleEnemyInteraction();
 
         exploCamera.followPlayer(playerX, playerY, playerWidth, playerHeight);
         stage.act(deltaTime);
