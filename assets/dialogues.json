@@ -15,180 +15,99 @@
         }
       ],
       "responses": {
-        "approach_dasel": {
-          "text": "Une jeune créature panique te voit et recule d'un pas. Ses yeux brillent d'inquiétude.",
-          "next": "meet_dasel"
-        },
-        "explore_cave": {
-          "text": "Tu avances vers la grotte. Des stalactites brillent faiblement, mais rien ne semble vivant… jusqu'à ce que la silhouette te remarque et crie.",
-          "next": "meet_dasel"
-        }
+        "approach_dasel": { "text": "Une jeune créature panique te voit et recule d'un pas.", "next": "meet_dasel" },
+        "explore_cave": { "text": "Tu avances vers la grotte…", "next": "meet_dasel" }
       }
     },
     {
       "id": "meet_dasel",
       "npc": "Dasel",
-      "text": "AHHHHHHH. Je... je viens de voir Valentine se faire attraper.\nAvant que j'aie le temps de réagir, il l'a attrapée. Aide-moi… je t'en supplie.",
+      "text": "AHHHHHHH… Aide-moi…",
       "choices": [
-        {
-          "id": "help_dasel",
-          "text": "Oui, je vais t'aider à sauver Valentine."
-        },
-        {
-          "id": "ignore_dasel",
-          "text": "Je ne peux pas m'impliquer."
-        }
+        { "id": "help_dasel", "text": "Oui, je vais t'aider à sauver Valentine." },
+        { "id": "ignore_dasel", "text": "Je ne peux pas m'impliquer." }
       ],
       "responses": {
-        "help_dasel": {
-          "text": "Merci ! Je savais que je pouvais compter sur toi. Vas dans l'Under et tu trouveras le chemin jusqu'à la salle du Roi Ludovick… mais sois prudente.",
-          "next": "felipe_encounter"
-        },
-        "ignore_dasel": {
-          "text": "Quoi ?! Tu ne peux pas me laisser seule ! …Enfin… si c’est ton choix…",
-          "next": "spawn"
-        }
+        "help_dasel": { "text": "Merci ! Vas dans l'Under…", "next": "felipe_encounter" },
+        "ignore_dasel": { "text": "Quoi ?!…", "next": "spawn" }
       }
     },
     {
       "id": "felipe_encounter",
       "npc": "Felipe",
-      "text": "Un monstre apparaît, se tenant droit et fier. Il se prend pour l'égal du roi. 'Qui ose pénétrer dans l'Under sans permission ?!'",
+      "text": "Un monstre apparaît, se tenant droit et fier.",
       "choices": [
-        {
-          "id": "fight_felipe",
-          "text": "Combattre Felipe"
-        },
-        {
-          "id": "talk_felipe",
-          "text": "Essayer de parler"
-        }
+        { "id": "fight_felipe", "text": "Combattre Felipe" },
+        { "id": "talk_felipe", "text": "Essayer de parler" }
       ],
       "responses": {
-        "fight_felipe": {
-          "text": "Tu engages le combat avec Felipe. Après un affrontement rapide, il disparaît dans un nuage de fumée. Son orgueil a été brisé.",
-          "next": "village"
-        },
-        "talk_felipe": {
-          "text": "'Parler avec moi ? Tu ne comprends rien… prépare-toi à goûter ma puissance !'",
-          "next": "fight_felipe_after_talk"
-        }
+        "fight_felipe": { "text": "Le combat commence !", "next": "combat_felipe" },
+        "talk_felipe": { "text": "'Tu ne comprends rien…'", "next": "combat_felipe" }
       }
     },
     {
-      "id": "fight_felipe_after_talk",
+      "id": "combat_felipe",
       "npc": "Felipe",
-      "text": "Le combat devient inévitable. Tu te prépares à affronter Felipe avec toutes tes forces.",
-      "choices": [
-        {
-          "id": "fight_now",
-          "text": "Combattre Felipe"
-        }
-      ],
+      "text": "Combat obligatoire contre Felipe !",
+      "choices": [],
       "responses": {
-        "fight_now": {
-          "text": "Après un affrontement rapide, Felipe disparaît dans un nuage de fumée. Son orgueil a été brisé.",
-          "next": "village"
-        }
+        "victory": { "text": "Felipe est vaincu. Tu peux maintenant continuer vers le village.", "next": null }
       }
     },
-
     {
       "id": "village",
       "npc": null,
       "text": "Tu arrives dans un petit village caché dans l'Under. Les maisons sont silencieuses mais accueillantes.",
       "choices": [
-        {
-          "id": "enter_house",
-          "text": "Entrer dans une maison"
-        },
-        {
-          "id": "talk_ghost",
-          "text": "Chercher quelqu'un à parler"
-        }
+        { "id": "enter_house", "text": "Entrer dans une maison" },
+        { "id": "talk_ghost", "text": "Chercher quelqu'un à parler" }
       ],
       "responses": {
-        "enter_house": {
-          "text": "Un chat curieux s'approche. 'Attention… le Roi Ludovick est proche. Prépare-toi.'",
-          "next": "ghost_warning"
-        },
-        "talk_ghost": {
-          "text": "Un fantôme apparaît, flottant doucement. 'Le danger approche… Ludovick n'est plus loin.'",
-          "next": "path_to_boss"
-        }
+        "enter_house": { "text": "Un chat curieux s'approche.", "next": "ghost_warning" },
+        "talk_ghost": { "text": "Un fantôme apparaît.", "next": "path_to_boss" }
       }
     },
     {
       "id": "ghost_warning",
       "npc": "Ghost",
-      "text": "Le fantôme flotte devant toi et t'avertit : 'Le Roi Ludovick… prépare-toi à l'affronter. Beaucoup ont échoué.'",
+      "text": "Le fantôme te met en garde…",
       "choices": [
-        {
-          "id": "proceed_boss",
-          "text": "Se diriger vers la salle du boss"
-        }
+        { "id": "proceed_boss", "text": "Se diriger vers la salle du boss" }
       ],
       "responses": {
-        "proceed_boss": {
-          "text": "Les couloirs de l'Under deviennent plus sombres et lourds. Un rire sinistre résonne…",
-          "next": "path_to_boss"
-        }
+        "proceed_boss": { "text": "Les couloirs deviennent sombres…", "next": "path_to_boss" }
       }
     },
     {
       "id": "path_to_boss",
       "npc": null,
-      "text": "Vous avancez dans l'Under. Les couloirs sont sombres et sinueux. L'atmosphère devient lourde et menaçante. Au loin, tu entends un rire grave…",
+      "text": "Vous avancez dans l'Under.",
       "choices": [
-        {
-          "id": "confront_ludovick",
-          "text": "Avancer vers le rire et affronter le Roi Ludovick"
-        },
-        {
-          "id": "wait_cautious",
-          "text": "Avancer prudemment, observer la zone"
-        }
+        { "id": "confront_ludovick", "text": "Avancer vers le Roi Ludovick" },
+        { "id": "wait_cautious", "text": "Observer la zone" }
       ],
       "responses": {
-        "confront_ludovick": {
-          "text": "Le Roi Ludovick apparaît devant toi : un monstre gigantesque, avec des yeux rouges et un sourire cruel. Valentine est là, enchaînée derrière lui.",
-          "next": "boss_battle"
-        },
-        "wait_cautious": {
-          "text": "En avançant prudemment, tu observes le Roi Ludovick préparer ses attaques. Tu comprends que tu n'as aucun moyen d'éviter le combat… il faut l'affronter.",
-          "next": "boss_battle"
-        }
+        "confront_ludovick": { "text": "Le Roi Ludovick apparaît.", "next": "boss_battle" },
+        "wait_cautious": { "text": "Tu observes le Roi Ludovick.", "next": "boss_battle" }
       }
     },
     {
       "id": "boss_battle",
       "npc": null,
-      "text": "Le combat commence ! Ludovick attaque avec des vagues d'énergie noire. Valentine regarde, impuissante. Il faudra toute ta force pour vaincre ce monstre.",
+      "text": "Le combat commence !",
       "choices": [
-        {
-          "id": "fight_ludovick",
-          "text": "Combattre Ludovick"
-        },
-        {
-          "id": "spare_ludovick",
-          "text": "Essayer de raisonner avec lui"
-        }
+        { "id": "fight_ludovick", "text": "Combattre Ludovick" },
+        { "id": "spare_ludovick", "text": "Essayer de raisonner" }
       ],
       "responses": {
-        "fight_ludovick": {
-          "text": "Tu engages le combat avec courage. Après un échange intense, tu réussis à vaincre Ludovick. La malédiction se brise… il redevient humain.",
-          "next": "victory"
-        },
-        "spare_ludovick": {
-          "text": "Tu tentes de raisonner avec Ludovick… mais sa colère et sa douleur sont trop grandes. Il attaque avec toute sa force et le combat reprend. Tu dois te battre.",
-          "next": "boss_battle"
-        }
+        "fight_ludovick": { "text": "Tu engages le combat…", "next": "victory" },
+        "spare_ludovick": { "text": "Il attaque !", "next": "boss_battle" }
       }
     },
     {
       "id": "victory",
       "npc": null,
-      "text": "Ludovick reprend forme humaine. Il regarde Valentine et toi avec un mélange de confusion et de gratitude. Valentine est libre et vous êtes victorieux. La porte scellée dans l'Under semble moins menaçante maintenant.",
+      "text": "Ludovick reprend forme humaine. Valentine est libre.",
       "choices": [],
       "responses": {}
     }

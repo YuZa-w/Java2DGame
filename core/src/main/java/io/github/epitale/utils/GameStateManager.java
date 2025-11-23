@@ -211,6 +211,17 @@ public class GameStateManager {
         }
     }
 
+    private ExplorationScreen explorationScreen;
+
+    public void setExplorationScreen(ExplorationScreen screen) {
+        this.explorationScreen = screen;
+    }
+
+    public ExplorationScreen getExplorationScreen() {
+        return this.explorationScreen;
+    }
+
+
     /**
      * recupere l'etat actuel
      */

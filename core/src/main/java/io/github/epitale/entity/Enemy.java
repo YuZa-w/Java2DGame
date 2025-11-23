@@ -8,6 +8,16 @@ public class Enemy extends Entity implements Interactable {
     private Texture texture;
     private float interactionRange;
     private String bossId; // utilisé comme dialogueId
+    private boolean isDefeated = false;
+
+    public boolean isDefeated() {
+        return isDefeated;
+    }
+
+    public void setDefeated(boolean defeated) {
+        this.isDefeated = defeated;
+    }
+
 
     public Enemy(float x, float y, Texture texture, int hp, String bossId) {
         this(x, y, texture, hp, bossId, 2f);
