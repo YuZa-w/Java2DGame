@@ -1,6 +1,7 @@
 package io.github.epitale.core;
 
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.math.Matrix4;
@@ -87,6 +88,11 @@ class BaseScreenTest {
 
         @Override
         public void drawRect(float x, float y, float width, float height) {}
+
+        @Override
+        public Batch getSpriteBatch() {
+            return null;
+        }
 
         @Override
         public void setProjectionMatrix(Matrix4 combined) {}
