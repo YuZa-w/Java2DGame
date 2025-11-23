@@ -3,7 +3,7 @@
     {
       "id": "spawn",
       "npc": null,
-      "text": "Tu apparais dans une vaste grotte aux murs luminescents. L'air est froid et silencieux. Devant toi, une silhouette tremblante s'avance.",
+      "text": "Tu apparais dans une vaste cour. L'air est froid et silencieux. Devant toi, une silhouette tremblante s'avance.",
       "choices": [
         {
           "id": "approach_dasel",
@@ -20,16 +20,15 @@
           "next": "meet_dasel"
         },
         "explore_cave": {
-          "text": "Tu te promènes dans la grotte. Des stalactites brillent faiblement, mais rien ne semble vivant… jusqu'à ce que la silhouette te remarque et crie.",
+          "text": "Tu avances vers la grotte. Des stalactites brillent faiblement, mais rien ne semble vivant… jusqu'à ce que la silhouette te remarque et crie.",
           "next": "meet_dasel"
         }
       }
     },
-
     {
       "id": "meet_dasel",
       "npc": "Dasel",
-      "text": "Je... je viens de voir Valentine se faire attraper.\nAvant que j'aie le temps de réagir, il l'a attrapée. Aide-moi… je t'en supplie.",
+      "text": "AHHHHHHH. Je... je viens de voir Valentine se faire attraper.\nAvant que j'aie le temps de réagir, il l'a attrapée. Aide-moi… je t'en supplie.",
       "choices": [
         {
           "id": "help_dasel",
@@ -42,63 +41,100 @@
       ],
       "responses": {
         "help_dasel": {
-          "text": "Merci ! Je savais que je pouvais compter sur toi. Je vais te montrer le chemin jusqu'à la salle du Roi Ludovick… mais sois prudent.",
-          "next": "path_to_boss"
+          "text": "Merci ! Je savais que je pouvais compter sur toi. Vas dans l'Under et tu trouveras le chemin jusqu'à la salle du Roi Ludovick… mais sois prudente.",
+          "next": "felipe_encounter"
         },
         "ignore_dasel": {
-          "text": "Quoi ?! Tu ne peux pas me laisser seul ! …Enfin… si c’est ton choix…",
+          "text": "Quoi ?! Tu ne peux pas me laisser seule ! …Enfin… si c’est ton choix…",
           "next": "spawn"
         }
       }
     },
-
     {
-      "id": "boss1",
-      "npc": "Boss Ludovick",
-      "text": "Tu oses me défier ?! Prépare-toi à affronter ma puissance !",
+      "id": "felipe_encounter",
+      "npc": "Felipe",
+      "text": "Un monstre apparaît, se tenant droit et fier. Il se prend pour l'égal du roi. 'Qui ose pénétrer dans l'Under sans permission ?!'",
       "choices": [
         {
-          "id": "fight",
-          "text": "Combattre"
+          "id": "fight_felipe",
+          "text": "Combattre Felipe"
         },
         {
-          "id": "mercy",
-          "text": "Épargner"
+          "id": "talk_felipe",
+          "text": "Essayer de parler"
         }
       ],
       "responses": {
-        "fight": {
-          "text": "Alors viens ! Je vais te montrer ce qu'est la vraie puissance !"
+        "fight_felipe": {
+          "text": "Tu engages le combat avec Felipe. Après un affrontement rapide, il disparaît dans un nuage de fumée. Son orgueil a été brisé.",
+          "next": "village"
         },
-        "mercy": {
-          "text": "Tu crois vraiment que ça va marcher ?! Pathétique !"
+        "talk_felipe": {
+          "text": "'Parler avec moi ? Tu ne comprends rien… prépare-toi à goûter ma puissance !'",
+          "next": "fight_felipe_after_talk"
         }
       }
     },
     {
-      "id": "boss2",
-      "npc": "Boss Valentine",
-      "text": "Tu as réussi à arriver jusqu'ici... Impressionnant. Mais c'est terminé !",
+      "id": "fight_felipe_after_talk",
+      "npc": "Felipe",
+      "text": "Le combat devient inévitable. Tu te prépares à affronter Felipe avec toutes tes forces.",
       "choices": [
         {
-          "id": "fight",
-          "text": "Combattre"
-        },
-        {
-          "id": "talk",
-          "text": "Parler"
+          "id": "fight_now",
+          "text": "Combattre Felipe"
         }
       ],
       "responses": {
-        "fight": {
-          "text": "Très bien... Que le combat commence !"
-        },
-        "talk": {
-          "text": "Parler ne servira à rien maintenant..."
+        "fight_now": {
+          "text": "Après un affrontement rapide, Felipe disparaît dans un nuage de fumée. Son orgueil a été brisé.",
+          "next": "village"
         }
       }
     },
 
+    {
+      "id": "village",
+      "npc": null,
+      "text": "Tu arrives dans un petit village caché dans l'Under. Les maisons sont silencieuses mais accueillantes.",
+      "choices": [
+        {
+          "id": "enter_house",
+          "text": "Entrer dans une maison"
+        },
+        {
+          "id": "talk_ghost",
+          "text": "Chercher quelqu'un à parler"
+        }
+      ],
+      "responses": {
+        "enter_house": {
+          "text": "Un chat curieux s'approche. 'Attention… le Roi Ludovick est proche. Prépare-toi.'",
+          "next": "ghost_warning"
+        },
+        "talk_ghost": {
+          "text": "Un fantôme apparaît, flottant doucement. 'Le danger approche… Ludovick n'est plus loin.'",
+          "next": "path_to_boss"
+        }
+      }
+    },
+    {
+      "id": "ghost_warning",
+      "npc": "Ghost",
+      "text": "Le fantôme flotte devant toi et t'avertit : 'Le Roi Ludovick… prépare-toi à l'affronter. Beaucoup ont échoué.'",
+      "choices": [
+        {
+          "id": "proceed_boss",
+          "text": "Se diriger vers la salle du boss"
+        }
+      ],
+      "responses": {
+        "proceed_boss": {
+          "text": "Les couloirs de l'Under deviennent plus sombres et lourds. Un rire sinistre résonne…",
+          "next": "path_to_boss"
+        }
+      }
+    },
     {
       "id": "path_to_boss",
       "npc": null,
@@ -124,7 +160,6 @@
         }
       }
     },
-
     {
       "id": "boss_battle",
       "npc": null,
@@ -150,7 +185,6 @@
         }
       }
     },
-
     {
       "id": "victory",
       "npc": null,
