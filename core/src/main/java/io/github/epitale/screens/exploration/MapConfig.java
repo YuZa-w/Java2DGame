@@ -13,11 +13,11 @@ public class MapConfig {
 
     public enum MapType {
         SPAWN,
-        VILLAGE,
-        HOUSE1,
-        HOUSE2,
-        UNDERGROUND,
-        CONNEXION_PATH
+        COULOIR_1,
+        SALLE_CLASSE,
+        COULOIR_2,
+        BOSS_1,
+        BOSS_2
     }
 
     /**
@@ -27,44 +27,44 @@ public class MapConfig {
         switch (map) {
             case SPAWN:
                 return "images/dasel/Spawn.png";
-            case VILLAGE:
-                return "images/maps/village.png";
-            case HOUSE1:
-                return "images/maps/house1.png";
-            case HOUSE2:
-                return "images/maps/house2.png";
-            case UNDERGROUND:
-                return "images/maps/underground.png";
-            case CONNEXION_PATH:
-                return "images/maps/connexion_path.png";
+            case COULOIR_1:
+                return "images/maps/couloir1.png";
+            case SALLE_CLASSE:
+                return "images/maps/salle_classe.png";
+            case COULOIR_2:
+                return "images/maps/couloir2.png";
+            case BOSS_1:
+                return "images/maps/boss1.png";
+            case BOSS_2:
+                return "images/maps/boss2.png";
             default:
                 return "images/dasel/Spawn.png";
         }
     }
 
     /**
-     * Crée les NPCs pour une map
-     */
-    public static List<NPC> createNPCs(MapType map) {
-        List<NPC> npcs = new ArrayList<>();
-
-        switch (map) {
-            case UNDERGROUND:
-                Texture tex1 = new Texture("images/dasel/dasel de devant qui bouge pas.png");
-                return new Enemy(500, 300, tex1, 50);
-//TODO : changer HOUSE2 en salle du boss, map a faire
-            case HOUSE2:
-                Texture tex2 = new Texture("images/dasel/dasel de devant qui bouge pas.png");
-                return new Enemy(400, 250, tex2, 75);
-
-    /**
-     * Crée les enemies pour une map
+     * Crée une liste d'enemies pour la map
      */
     public static List<Enemy> createEnemies(MapType map) {
         List<Enemy> enemies = new ArrayList<>();
 
         switch (map) {
             case SPAWN:
+                Texture texBoss1 = new Texture("images/dasel/dasel de devant qui bouge pas.png");
+                enemies.add(new Enemy(300, 300, texBoss1, 50, "boss1"));
+
+                Texture texBoss2 = new Texture("images/dasel/dasel de devant qui bouge pas.png");
+                enemies.add(new Enemy(500, 300, texBoss2, 75, "boss2"));
+                break;
+
+            case BOSS_1:
+                Texture tex1 = new Texture("images/dasel/dasel de devant qui bouge pas.png");
+                enemies.add(new Enemy(500, 300, tex1, 50, "boss1"));
+                break;
+
+            case BOSS_2:
+                Texture tex2 = new Texture("images/dasel/dasel de devant qui bouge pas.png");
+                enemies.add(new Enemy(400, 250, tex2, 75, "boss2"));
                 Texture texBoss1 = new Texture("entities/boss1_face.png");
                 enemies.add(new Enemy(300, 300, texBoss1, 50, "boss1", 1.5f));
 
@@ -76,6 +76,9 @@ public class MapConfig {
         return enemies;
     }
 
+    /**
+     * ✅ ANCIEN : Pour compatibilité (retourne le premier enemy)
+     */
     public static Enemy createEnemy(MapType map) {
         List<Enemy> enemies = createEnemies(map);
         return enemies.isEmpty() ? null : enemies.get(0);

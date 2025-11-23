@@ -36,6 +36,7 @@ public class ExplorationScreen extends BaseScreen {
 
     private float daselX = 300;
     private float daselY = 250;
+    private List<Enemy> enemies;  // ✅ MODIFIÉ : Liste au lieu d'un seul
     private List<Enemy> enemies;
     private List<NPC> npcs;
 
@@ -69,8 +70,7 @@ public class ExplorationScreen extends BaseScreen {
         playerX = 150;
         playerY = 150;
 
-        enemies = MapConfig.createEnemies(currentMap);
-        npcs = MapConfig.createNPCs(currentMap);
+        enemies = MapConfig.createEnemies(currentMap);  // ✅ MODIFIÉ : Récupère la liste
 
         dialogue = new ExplorationDialogue();
         dialogue.initialize(stage);
@@ -142,7 +142,8 @@ public class ExplorationScreen extends BaseScreen {
         playerY = Math.max(0, Math.min(playerY + dy, mapH - playerHeight));
     }
 
-    private void handleInteractions() {
+    // ✅ MODIFIÉ : Boucle sur tous les enemies
+    private void handleEnemyInteraction() {
         if (Gdx.input.isKeyJustPressed(inputManager.getActionKey())) {
 
             for (NPC npc : npcs) {
@@ -156,9 +157,10 @@ public class ExplorationScreen extends BaseScreen {
 
             for (Enemy enemy : enemies) {
                 if (enemy.isInRange(playerX, playerY)) {
+                    // Enregistrer l'enemy avant de lancer le combat
                     GameStateManager.getInstance(game).setCurrentEnemy(enemy);
                     GameStateManager.getInstance(game).setState(GameState.COMBAT);
-                    return;
+                    break;  // Sortir après avoir trouvé le premier enemy
                 }
             }
         }
@@ -175,6 +177,7 @@ public class ExplorationScreen extends BaseScreen {
         renderer.draw(assets.getDaselFrame(), daselX, daselY,
             playerWidth, playerHeight);
 
+        // ✅ MODIFIÉ : Dessiner tous les enemies
         for (Enemy enemy : enemies) {
             enemy.render(renderer);
         }
