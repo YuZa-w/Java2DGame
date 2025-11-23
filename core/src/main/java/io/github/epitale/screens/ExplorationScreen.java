@@ -140,13 +140,9 @@ public class ExplorationScreen extends BaseScreen {
             return;
         }
 
-        // Mettre à jour les animations
         playerAnimations.update(deltaTime);
-
-        // Mettre à jour le système de dialogue
         dialogue.update(deltaTime);
 
-        // Si dialogue visible, bloquer les mouvements
         if (dialogue.isDialogueVisible()) {
             if (Gdx.input.justTouched()) {
                 dialogue.advance();
@@ -155,24 +151,14 @@ public class ExplorationScreen extends BaseScreen {
             return;
         }
 
-        // Mettre à jour le joueur (mouvement + collisions)
         player.update(deltaTime);
 
-        // Vérifier les transitions de porte
         mapManager.checkDoorTransitions();
 
-        // Vérifier si la map a changé
-        if (mapManager.getCurrentMap() != null) {
-            // Si transition de map, recharger les entities
-            // (À améliorer si nécessaire)
-        }
+        mapManager.executePendingTransition();
 
-        // Vérifier les interactions (E pour parler/combattre)
         handleInteractions();
-
-        // Mettre à jour la caméra
         updateCamera();
-
         stage.act(deltaTime);
     }
 
