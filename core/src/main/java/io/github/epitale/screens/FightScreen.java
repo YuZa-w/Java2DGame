@@ -29,7 +29,6 @@ public class FightScreen extends BaseScreen {
     @Override
     public void onEnter() {
         super.onEnter();
-        System.out.println("=== COMBAT COMMENCE ===");
 
         boss = GameStateManager.getInstance(game).getCurrentEnemy();
 

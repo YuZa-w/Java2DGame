@@ -87,9 +87,9 @@ public class ExplorationScreen extends BaseScreen {
         // Charger les entities selon la map
         loadEntities(currentMapEnum);
 
-        // Lancer le dialogue d'intro (optionnel)
+        // Lancer le dialogue d'intro
         if (currentMapEnum == MapEnum.SPAWN) {
-            dialogue.startDialogue("intro");
+            dialogue.startDialogue("spawn");
         }
 
         initPauseMenu(game);
@@ -111,7 +111,7 @@ public class ExplorationScreen extends BaseScreen {
                 enemies.add(new Enemy(780, 500, texBoss2, 75, "boss2", 0.6f));
 
                 Texture daselTex = new Texture("images/dasel/dasel de devant qui bouge pas.png");
-                npcs.add(new NPC(800, 450, daselTex, "intro", 1.2f));
+                npcs.add(new NPC(800, 450, daselTex, "meet_dasel", 1.2f));
                 break;
 
             case VILLAGE:

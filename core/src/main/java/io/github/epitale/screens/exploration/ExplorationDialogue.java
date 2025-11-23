@@ -40,6 +40,9 @@ public class ExplorationDialogue {
     private boolean dialogueVisible = false;
     private boolean showingChoices = false;
     private boolean waitingForChoice = false;
+    private String pendingNextDialogue = null;
+    private boolean shouldCloseAfterText = false;
+    private static final String[] DIALOGUE_STOPS = {"spawn", "meet_dasel", "path_to_boss", "boss_battle", "victory"};
 
     /**
      * Initialise le système
@@ -68,7 +71,7 @@ public class ExplorationDialogue {
         Label.LabelStyle style = new Label.LabelStyle(font, Color.WHITE);
 
         npcLabel = new Label("", style);
-        npcLabel.setColor(Color.YELLOW);
+        npcLabel.setColor(Color.RED);
 
         dialogueLabel = new Label("", style);
         dialogueLabel.setWrap(true);
@@ -173,7 +176,23 @@ public class ExplorationDialogue {
             currentCharIndex = 0;
             dialogueLabel.setText("");
             return false;
-        } else if (hasChoices() && !showingChoices) {
+        }
+
+        if (shouldCloseAfterText) {
+            shouldCloseAfterText = false;
+            hideDialogue();
+            return true;
+        }
+
+        if (pendingNextDialogue != null) {
+            String nextId = pendingNextDialogue;
+            pendingNextDialogue = null;
+            startDialogue(nextId);
+            return false;
+        }
+
+        // Sinon vérifier s'il y a des choix
+        if (hasChoices() && !showingChoices) {
             showChoices();
             return false;
         } else {
@@ -201,10 +220,13 @@ public class ExplorationDialogue {
         choicesTable.setFillParent(true);
         choicesTable.center();
 
+        Table choicesBox = new Table();
+        choicesBox.setBackground(createBoxBackground());
+        choicesBox.pad(20);
         TextButton.TextButtonStyle btnStyle = new TextButton.TextButtonStyle();
         btnStyle.font = font;
         btnStyle.fontColor = Color.WHITE;
-        btnStyle.overFontColor = Color.YELLOW;
+        btnStyle.overFontColor = Color.RED;
 
         List<DialogueChoice> choices = currentDialogue.getChoices();
         for (DialogueChoice choice : choices) {
@@ -216,15 +238,17 @@ public class ExplorationDialogue {
                 }
             });
 
-            choicesTable.add(btn).width(400).height(60).pad(10);
-            choicesTable.row();
+            choicesBox.add(btn).width(400).height(60).pad(10);
+            choicesBox.row();
         }
+
+        choicesTable.add(choicesBox);
 
         choicesTable.setVisible(true);
     }
 
     /**
-     * Gère le choix
+     * Gère le choix et enchaîne au dialogue suivant si nécessaire
      */
     private void handleChoice(DialogueChoice choice) {
         choicesTable.setVisible(false);
@@ -232,9 +256,35 @@ public class ExplorationDialogue {
         waitingForChoice = false;
 
         String response = currentDialogue.getResponse(choice.getResponseId());
-        currentText = response;
-        currentCharIndex = 0;
-        dialogueLabel.setText("");
+        String nextDialogueId = currentDialogue.getNextDialogue(choice.getResponseId());
+
+        boolean shouldStop = false;
+        for (String stopId : DIALOGUE_STOPS) {
+            if (currentDialogue.getId().equals(stopId)) {
+                shouldStop = true;
+                break;
+            }
+        }
+
+        if (shouldStop) {
+            currentText = response;
+            currentCharIndex = 0;
+            dialogueLabel.setText("");
+            this.pendingNextDialogue = null;
+            this.shouldCloseAfterText = true;
+        } else if (nextDialogueId != null && !nextDialogueId.isEmpty()) {
+            currentText = response;
+            currentCharIndex = 0;
+            dialogueLabel.setText("");
+            this.pendingNextDialogue = nextDialogueId;
+            this.shouldCloseAfterText = false;
+        } else {
+            currentText = response;
+            currentCharIndex = 0;
+            dialogueLabel.setText("");
+            this.pendingNextDialogue = null;
+            this.shouldCloseAfterText = false;
+        }
     }
 
     /**
