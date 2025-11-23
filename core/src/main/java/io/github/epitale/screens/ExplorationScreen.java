@@ -169,10 +169,6 @@ public class ExplorationScreen extends BaseScreen {
                 // Ajouter des NPCs pour le village
                 break;
 
-            case UNDERGROUND:
-                // Ajouter des ennemis pour underground
-                break;
-
             //case BOSS:
             //Texture texBoss2 = new Texture("entities/boss2_face.png");
             //enemies.add(new Enemy(780, 500, texBoss2, 75, "boss2", 0.6f));
