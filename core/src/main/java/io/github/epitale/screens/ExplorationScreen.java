@@ -152,7 +152,7 @@ public class ExplorationScreen extends BaseScreen {
                 break;
 
             case UNDERGROUND:
-                Texture felipeTex = new Texture("entities/felipe_face.png");
+                Texture felipeTex = new Texture("entities/boss1_face.png");
                 enemies.add(new Enemy(878, 404, felipeTex, 50, "felipe_encounter", 0.5f));
                 break;
 
