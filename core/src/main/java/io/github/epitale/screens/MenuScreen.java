@@ -20,7 +20,10 @@ import io.github.epitale.utils.GameStateManager;
 import java.util.List;
 
 /**
- * Écran du menu principal
+ * ecran du menu principal
+ * gere l affichage des boutons, la navigation au clavier et a la souris
+ * gere le curseur qui indique le bouton selectionne
+ * gere la musique du menu et les actions associees aux boutons
  */
 public class MenuScreen extends BaseScreen {
 
@@ -28,37 +31,43 @@ public class MenuScreen extends BaseScreen {
     private Stage stage;
     private MenuAssets assets;
     private MenuUI ui;
-
     private List<HoverButton> buttons;
     private int selectedIndex = 0;
 
+    /**
+     * constructeur
+     * @param game instance principale du jeu
+     * @param renderer moteur de rendu abstrait
+     */
     public MenuScreen(Main game, IRenderer renderer) {
         super(renderer);
         this.game = game;
     }
 
+    /**
+     * initialisation de l ecran
+     * charge les assets, la musique et le ui
+     * configure le stage et le curseur
+     */
     @Override
     public void onEnter() {
         super.onEnter();
-
         disablePause();
-
         stage = new Stage(new ScreenViewport());
         Gdx.input.setInputProcessor(stage);
-
         assets = new MenuAssets();
         assets.load();
         assets.playMusic();
-
         ui = new MenuUI(stage, assets);
         ui.build(this::startNewGame, this::loadGame, this::openOptions, this::quitGame);
-
         buttons = ui.getButtons();
-
         selectedIndex = 0;
         updateButtonHover();
     }
 
+    /**
+     * restaure le processeur d input pour le stage
+     */
     @Override
     protected void resumeInputProcessor() {
         Gdx.input.setInputProcessor(stage);
@@ -70,7 +79,7 @@ public class MenuScreen extends BaseScreen {
     }
 
     private void loadGame() {
-        // TODO
+        // implementation a venir
     }
 
     private void openOptions() {
@@ -81,45 +90,45 @@ public class MenuScreen extends BaseScreen {
         Gdx.app.exit();
     }
 
+    /**
+     * mise a jour du menu
+     * gere les mouvements du curseur et les selections
+     * @param deltaTime temps ecoule depuis la derniere frame
+     */
     @Override
     public void update(float deltaTime) {
         handleInput();
         stage.act(deltaTime);
     }
 
+    /**
+     * rendu du menu et du curseur
+     */
     @Override
     public void render() {
         renderer.clear(0, 0, 0, 1);
-
-        // Dessiner le stage d'abord (boutons)
         stage.draw();
 
-        // Puis dessiner le curseur PAR-DESSUS avec la bonne projection
         if (!buttons.isEmpty()) {
             Image selected = buttons.get(selectedIndex).getImage();
-
-            // Récupérer la position du bouton dans le stage
             Vector2 buttonPos = selected.localToStageCoordinates(new Vector2(0, 0));
-
             float cursorWidth = 64f;
             float cursorHeight = 64f;
-
-            // Position du curseur
             float cursorX = buttonPos.x - cursorWidth - 20f;
             float buttonHeight = selected.getHeight();
             float cursorY = buttonPos.y + (buttonHeight / 2f) - (cursorHeight / 2f);
 
-            // Dessiner le curseur avec la projection du stage
             renderer.setProjectionMatrix(stage.getCamera().combined);
             renderer.begin();
-
             TextureRegion cursorTex = new TextureRegion(assets.getCursor());
             renderer.draw(cursorTex, cursorX, cursorY, cursorWidth, cursorHeight);
-
             renderer.end();
         }
     }
 
+    /**
+     * met a jour l affichage du curseur selon le bouton selectionne
+     */
     private void updateButtonHover() {
         for (int i = 0; i < buttons.size(); i++) {
             HoverButton hb = buttons.get(i);
@@ -128,12 +137,15 @@ public class MenuScreen extends BaseScreen {
                 img.setScale(1.05f);
                 img.setColor(Color.RED);
             } else {
-                img.setScale(1.0f);
+                img.setScale(1f);
                 img.setColor(Color.WHITE);
             }
         }
     }
 
+    /**
+     * gere les inputs clavier et souris pour naviguer dans le menu
+     */
     private void handleInput() {
         if (Gdx.input.isKeyJustPressed(Input.Keys.DOWN)) {
             selectedIndex = (selectedIndex + 1) % buttons.size();
@@ -143,14 +155,12 @@ public class MenuScreen extends BaseScreen {
             selectedIndex = (selectedIndex - 1 + buttons.size()) % buttons.size();
             updateButtonHover();
         }
-
         if (Gdx.input.isKeyJustPressed(Input.Keys.ENTER)) {
             buttons.get(selectedIndex).click();
         }
 
         float mouseX = Gdx.input.getX();
         float mouseY = Gdx.graphics.getHeight() - Gdx.input.getY();
-
         for (int i = 0; i < buttons.size(); i++) {
             Image img = buttons.get(i).getImage();
             if (img.getX() <= mouseX && mouseX <= img.getX() + img.getWidth()
@@ -161,6 +171,11 @@ public class MenuScreen extends BaseScreen {
         }
     }
 
+    /**
+     * redimensionnement de l ecran
+     * @param width largeur
+     * @param height hauteur
+     */
     @Override
     public void resize(int width, int height) {
         stage.getViewport().update(width, height, true);
@@ -171,9 +186,13 @@ public class MenuScreen extends BaseScreen {
         updateButtonHover();
     }
 
+    /**
+     * nettoyage des ressources utilisees par le menu
+     */
     @Override
     public void cleanup() {
         if (stage != null) stage.dispose();
         if (assets != null) assets.dispose();
     }
 }
+
