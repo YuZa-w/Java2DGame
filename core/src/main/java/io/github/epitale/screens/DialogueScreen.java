@@ -108,7 +108,7 @@ public class DialogueScreen extends BaseScreen {
         TextButton.TextButtonStyle btnStyle = new TextButton.TextButtonStyle();
         btnStyle.font = font;
         btnStyle.fontColor = Color.WHITE;
-        btnStyle.overFontColor = Color.YELLOW;
+        btnStyle.overFontColor = Color.RED;
 
         for (DialogueChoice choice : currentDialogue.getChoices()) {
             TextButton btn = new TextButton(choice.getText(), btnStyle);
@@ -137,7 +137,7 @@ public class DialogueScreen extends BaseScreen {
         TextButton.TextButtonStyle btnStyle = new TextButton.TextButtonStyle();
         btnStyle.font = font;
         btnStyle.fontColor = Color.WHITE;
-        btnStyle.overFontColor = Color.YELLOW;
+        btnStyle.overFontColor = Color.RED;
 
         TextButton continueBtn = new TextButton("Continuer", btnStyle);
         continueBtn.addListener(new ClickListener() {

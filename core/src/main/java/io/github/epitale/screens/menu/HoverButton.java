@@ -18,9 +18,8 @@ public class HoverButton {
     private static final float HOVER_SCALE = 1.05f;
     private static final float NORMAL_SCALE = 1.0f;
 
-    // Couleurs utilisées
     private static final Color NORMAL_COLOR = Color.WHITE;
-    private static final Color HOVER_COLOR = Color.YELLOW; // devient jaune au hover
+    private static final Color HOVER_COLOR = Color.RED;
 
     /**
      * Constructeur du bouton

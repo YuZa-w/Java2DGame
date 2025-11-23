@@ -5,8 +5,8 @@ package io.github.epitale.dialogues;
  */
 public class DialogueChoice {
 
+    private String id;
     private String text;
-    private String responseId;
 
     /**
      * Constructeur vide OBLIGATOIRE pour le JSON
@@ -23,10 +23,10 @@ public class DialogueChoice {
     }
 
     public String getResponseId() {
-        return responseId;
+        return id;
     }
 
     public void setResponseId(String responseId) {
-        this.responseId = responseId;
+        this.id = responseId;
     }
 }

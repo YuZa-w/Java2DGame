@@ -127,7 +127,7 @@ public class MenuScreen extends BaseScreen {
             Image img = hb.getImage();
             if (i == selectedIndex) {
                 img.setScale(1.05f);
-                img.setColor(Color.YELLOW);
+                img.setColor(Color.RED);
             } else {
                 img.setScale(1.0f);
                 img.setColor(Color.WHITE);
