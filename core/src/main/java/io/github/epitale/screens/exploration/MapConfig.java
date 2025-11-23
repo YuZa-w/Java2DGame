@@ -2,12 +2,12 @@ package io.github.epitale.screens.exploration;
 
 import com.badlogic.gdx.graphics.Texture;
 import io.github.epitale.entity.Enemy;
+import io.github.epitale.entity.NPC;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Configuration des maps du jeu
- * Définit quel background et quels enemies pour chaque map
  */
 public class MapConfig {
 
@@ -65,6 +65,11 @@ public class MapConfig {
             case BOSS_2:
                 Texture tex2 = new Texture("images/dasel/dasel de devant qui bouge pas.png");
                 enemies.add(new Enemy(400, 250, tex2, 75, "boss2"));
+                Texture texBoss1 = new Texture("entities/boss1_face.png");
+                enemies.add(new Enemy(300, 300, texBoss1, 50, "boss1", 1.5f));
+
+                Texture texBoss2 = new Texture("entities/boss2_face.png");
+                enemies.add(new Enemy(500, 300, texBoss2, 75, "boss2", 1.5f));
                 break;
         }
 

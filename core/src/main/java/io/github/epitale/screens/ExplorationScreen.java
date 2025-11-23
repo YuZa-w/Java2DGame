@@ -10,6 +10,7 @@ import io.github.epitale.core.BaseScreen;
 import io.github.epitale.core.IRenderer;
 import io.github.epitale.entity.Direction;
 import io.github.epitale.entity.Enemy;
+import io.github.epitale.entity.NPC;
 import io.github.epitale.screens.exploration.*;
 import io.github.epitale.utils.GameStateManager;
 import io.github.epitale.utils.InputManager;
@@ -36,6 +37,8 @@ public class ExplorationScreen extends BaseScreen {
     private float daselX = 300;
     private float daselY = 250;
     private List<Enemy> enemies;  // ✅ MODIFIÉ : Liste au lieu d'un seul
+    private List<Enemy> enemies;
+    private List<NPC> npcs;
 
     private MapConfig.MapType currentMap;
 
@@ -104,7 +107,7 @@ public class ExplorationScreen extends BaseScreen {
         }
 
         handlePlayerMovement(deltaTime);
-        handleEnemyInteraction();
+        handleInteractions();
 
         exploCamera.followPlayer(playerX, playerY, playerWidth, playerHeight);
         stage.act(deltaTime);
@@ -142,6 +145,16 @@ public class ExplorationScreen extends BaseScreen {
     // ✅ MODIFIÉ : Boucle sur tous les enemies
     private void handleEnemyInteraction() {
         if (Gdx.input.isKeyJustPressed(inputManager.getActionKey())) {
+
+            for (NPC npc : npcs) {
+                if (npc.isInRange(playerX, playerY)) {
+                    String dialogueId = npc.getDialogueId();
+                    Gdx.app.log("ExplorationScreen", "Lancement dialogue : " + dialogueId);
+                    dialogue.startDialogue(dialogueId);
+                    return;
+                }
+            }
+
             for (Enemy enemy : enemies) {
                 if (enemy.isInRange(playerX, playerY)) {
                     // Enregistrer l'enemy avant de lancer le combat
@@ -167,6 +180,10 @@ public class ExplorationScreen extends BaseScreen {
         // ✅ MODIFIÉ : Dessiner tous les enemies
         for (Enemy enemy : enemies) {
             enemy.render(renderer);
+        }
+
+        for (NPC npc : npcs) {
+            npc.render(renderer);
         }
 
         TextureRegion frame = getPlayerFrame();

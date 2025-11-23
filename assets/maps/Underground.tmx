@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="50" height="30" tilewidth="32" tileheight="32" infinite="0" nextlayerid="2" nextobjectid="1">
  <tileset firstgid="1" name="sous-sol" tilewidth="32" tileheight="32" tilecount="1536" columns="48">
-  <image source="../Downloads/ChatGPT Image 13 nov. 2025, 16_29_09.png" width="1536" height="1024"/>
+  <image source="tilesets_map/ChatGPT Image 13 nov. 2025, 16_29_09.png" width="1536" height="1024"/>
  </tileset>
  <layer id="1" name="Tile Layer 1" width="50" height="30">
   <data encoding="csv">

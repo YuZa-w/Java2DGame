@@ -6,42 +6,34 @@ import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
 /**
- * Gère toutes les ressources de l'exploration
- * Textures, animations du joueur et NPCs
+ * Gère le chargement des assets pour l'exploration
  */
 public class ExplorationAssets {
 
     private Texture background;
-    private Texture daselTexture;
-    private TextureRegion daselFrame;
     private Texture[] playerFrames;
+
     private TextureRegion playerIdleFrame;
     private Animation<TextureRegion> playerWalkRight;
     private Animation<TextureRegion> playerWalkLeft;
     private Animation<TextureRegion> playerWalkUp;
     private Animation<TextureRegion> playerWalkDown;
+    private TextureRegion daselFrame;
 
     /**
-     * Charge toutes les ressources
-     * @param mapType la map à charger
+     * Charge les assets selon le type de map
      */
     public void load(MapConfig.MapType mapType) {
-        String bgPath = MapConfig.getBackgroundPath(mapType);
-        background = new Texture(Gdx.files.internal(bgPath));
-        background.setFilter(Texture.TextureFilter.Nearest,
-            Texture.TextureFilter.Nearest);
-
-        daselTexture = new Texture(Gdx.files.internal(
-            "images/dasel/dasel de devant qui bouge pas.png"));
-        daselFrame = new TextureRegion(daselTexture);
+        background = new Texture(Gdx.files.internal(MapConfig.getBackgroundPath(mapType)));
+        background.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
 
         loadPlayerTextures();
         createPlayerAnimations();
+
+        Texture daselTexture = new Texture("images/dasel/dasel de devant qui bouge pas.png");
+        daselFrame = new TextureRegion(daselTexture);
     }
 
-    /**
-     * Charge toutes les textures du joueur
-     */
     private void loadPlayerTextures() {
         playerFrames = new Texture[]{
             new Texture(Gdx.files.internal("images/png/de-dos-1.png")),
@@ -62,63 +54,58 @@ public class ExplorationAssets {
             new Texture(Gdx.files.internal("images/png/marche-de-face-2.png")),
             new Texture(Gdx.files.internal("images/png/marche-de-face-3.png"))
         };
-
-        playerIdleFrame = new TextureRegion(playerFrames[0]);
     }
 
-    /**
-     * Crée les animations de marche
-     */
     private void createPlayerAnimations() {
-        playerWalkUp = new Animation<>(0.15f,
-            new TextureRegion(playerFrames[11]),
-            new TextureRegion(playerFrames[12]),
-            new TextureRegion(playerFrames[13])
-        );
-        playerWalkUp.setPlayMode(Animation.PlayMode.LOOP);
+        playerIdleFrame = new TextureRegion(playerFrames[0]);
 
-        playerWalkDown = new Animation<>(0.15f,
-            new TextureRegion(playerFrames[14]),
-            new TextureRegion(playerFrames[15]),
-            new TextureRegion(playerFrames[16])
-        );
-        playerWalkDown.setPlayMode(Animation.PlayMode.LOOP);
-
-        playerWalkRight = new Animation<>(0.15f,
-            new TextureRegion(playerFrames[1]),
-            new TextureRegion(playerFrames[2]),
-            new TextureRegion(playerFrames[3]),
-            new TextureRegion(playerFrames[4]),
-            new TextureRegion(playerFrames[5])
-        );
+        TextureRegion[] rightFrames = new TextureRegion[5];
+        for (int i = 0; i < 5; i++) {
+            rightFrames[i] = new TextureRegion(playerFrames[1 + i]);
+        }
+        playerWalkRight = new Animation<>(0.1f, rightFrames);
         playerWalkRight.setPlayMode(Animation.PlayMode.LOOP);
 
-        playerWalkLeft = new Animation<>(0.15f,
-            new TextureRegion(playerFrames[6]),
-            new TextureRegion(playerFrames[7]),
-            new TextureRegion(playerFrames[8]),
-            new TextureRegion(playerFrames[9]),
-            new TextureRegion(playerFrames[10])
-        );
+        TextureRegion[] leftFrames = new TextureRegion[5];
+        for (int i = 0; i < 5; i++) {
+            leftFrames[i] = new TextureRegion(playerFrames[6 + i]);
+        }
+        playerWalkLeft = new Animation<>(0.1f, leftFrames);
         playerWalkLeft.setPlayMode(Animation.PlayMode.LOOP);
+
+        TextureRegion[] upFrames = new TextureRegion[3];
+        for (int i = 0; i < 3; i++) {
+            upFrames[i] = new TextureRegion(playerFrames[11 + i]);
+        }
+        playerWalkUp = new Animation<>(0.1f, upFrames);
+        playerWalkUp.setPlayMode(Animation.PlayMode.LOOP);
+
+        TextureRegion[] downFrames = new TextureRegion[3];
+        for (int i = 0; i < 3; i++) {
+            downFrames[i] = new TextureRegion(playerFrames[14 + i]);
+        }
+        playerWalkDown = new Animation<>(0.1f, downFrames);
+        playerWalkDown.setPlayMode(Animation.PlayMode.LOOP);
     }
 
     public Texture getBackground() { return background; }
-    public TextureRegion getDaselFrame() { return daselFrame; }
     public TextureRegion getPlayerIdleFrame() { return playerIdleFrame; }
     public Animation<TextureRegion> getPlayerWalkRight() { return playerWalkRight; }
     public Animation<TextureRegion> getPlayerWalkLeft() { return playerWalkLeft; }
     public Animation<TextureRegion> getPlayerWalkUp() { return playerWalkUp; }
     public Animation<TextureRegion> getPlayerWalkDown() { return playerWalkDown; }
+    public TextureRegion getDaselFrame() { return daselFrame; }
 
-    /**
-     * Libère les ressources
-     */
     public void dispose() {
-        background.dispose();
-        daselTexture.dispose();
-        for (Texture t : playerFrames) {
-            t.dispose();
+        if (background != null) {
+            background.dispose();
+        }
+        if (playerFrames != null) {
+            for (Texture frame : playerFrames) {
+                if (frame != null) {
+                    frame.dispose();
+                }
+            }
         }
     }
 }
