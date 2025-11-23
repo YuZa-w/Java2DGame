@@ -1,24 +1,7 @@
-package io.github.epitale.screens;
-
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Pixmap;
-import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.scenes.scene2d.InputEvent;
-import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
-import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
-import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
-import com.badlogic.gdx.utils.viewport.ScreenViewport;
-import io.github.epitale.GameState;
-import io.github.epitale.Main;
-import io.github.epitale.utils.GameStateManager;
-
 /**
- * Menu pause
+ * menu pause
+ * gere l affichage du menu pause avec options pour reprendre le jeu ou retourner au menu principal
+ * gere la visibilite, l input et le rendu du menu
  */
 public class PauseMenu {
 
@@ -29,23 +12,25 @@ public class PauseMenu {
     private boolean visible;
     private Runnable onResume;
 
+    /**
+     * constructeur
+     * @param game instance principale du jeu
+     * @param onResume action a executer quand le menu est ferme
+     */
     public PauseMenu(Main game, Runnable onResume) {
         this.game = game;
         this.onResume = onResume;
         this.visible = false;
-
         stage = new Stage(new ScreenViewport());
-
         font = new BitmapFont();
         font.getData().setScale(2f);
-        font.getRegion().getTexture().setFilter(
-            Texture.TextureFilter.Linear,
-            Texture.TextureFilter.Linear
-        );
-
+        font.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
         createUI();
     }
 
+    /**
+     * cree l interface du menu pause avec titre et boutons
+     */
     private void createUI() {
         menuTable = new Table();
         menuTable.setFillParent(true);
@@ -87,6 +72,10 @@ public class PauseMenu {
         stage.addActor(menuTable);
     }
 
+    /**
+     * cree un fond semi-transparent pour le menu
+     * @return background drawable
+     */
     private TextureRegionDrawable createBackground() {
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         pixmap.setColor(0, 0, 0, 0.7f);
@@ -96,12 +85,18 @@ public class PauseMenu {
         return new TextureRegionDrawable(new TextureRegion(texture));
     }
 
+    /**
+     * affiche le menu et active le stage pour recevoir l input
+     */
     public void show() {
         visible = true;
         menuTable.setVisible(true);
         Gdx.input.setInputProcessor(stage);
     }
 
+    /**
+     * masque le menu et execute l action onResume si presente
+     */
     public void hide() {
         visible = false;
         menuTable.setVisible(false);
@@ -110,34 +105,49 @@ public class PauseMenu {
         }
     }
 
+    /**
+     * bascule la visibilite du menu
+     */
     public void toggle() {
-        if (visible) {
-            hide();
-        } else {
-            show();
-        }
+        if (visible) hide();
+        else show();
     }
 
+    /**
+     * met a jour le menu si il est visible
+     * @param delta temps ecoule depuis la derniere frame
+     */
     public void update(float delta) {
-        if (visible) {
-            stage.act(delta);
-        }
+        if (visible) stage.act(delta);
     }
 
+    /**
+     * rend le menu si il est visible
+     */
     public void render() {
-        if (visible) {
-            stage.draw();
-        }
+        if (visible) stage.draw();
     }
 
+    /**
+     * redimensionne le menu
+     * @param width largeur
+     * @param height hauteur
+     */
     public void resize(int width, int height) {
         stage.getViewport().update(width, height, true);
     }
 
+    /**
+     * retourne true si le menu est visible
+     * @return visibilite du menu
+     */
     public boolean isVisible() {
         return visible;
     }
 
+    /**
+     * libere les ressources utilisees par le menu
+     */
     public void dispose() {
         stage.dispose();
         font.dispose();
