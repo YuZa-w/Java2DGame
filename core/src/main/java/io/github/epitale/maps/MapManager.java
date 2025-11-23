@@ -58,8 +58,6 @@ public class MapManager {
         player.setPosition(spawn);
 
         currentMap.loopSound();
-
-        System.out.println("Map chargée : spawn à " + spawn);
     }
 
     /**
@@ -78,7 +76,7 @@ public class MapManager {
                     try {
                         doorMapTargets.put(rect, MapEnum.valueOf(targetName));
                     } catch (IllegalArgumentException e) {
-                        System.err.println("⚠️ Map cible invalide : " + targetName);
+                        System.err.println("Map cible invalide : " + targetName);
                     }
                 }
             }
