@@ -10,6 +10,9 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 
+import javax.sound.sampled.*;
+import java.io.IOException;
+import java.net.URL;
 
 public abstract class AbstractMap {
 
@@ -21,12 +24,21 @@ public abstract class AbstractMap {
 
     protected Vector2 spawnPoint = new Vector2(100, 100); // valeur par défaut
 
-    public AbstractMap(String path) {
-        map = new TmxMapLoader().load(path);
+    // Son de la map
+    private Clip clip;
+    private String soundPath;
+
+    public AbstractMap(String mapPath, String soundPath) {
+        // Chargement de la map
+        map = new TmxMapLoader().load(mapPath);
         renderer = new OrthogonalTiledMapRenderer(map);
 
         loadCollisionObjects();
         loadDoorObjects();
+
+        // Chargement du son
+        this.soundPath = soundPath;
+        loadSound();
     }
 
     private void loadCollisionObjects() {
@@ -80,11 +92,50 @@ public abstract class AbstractMap {
         return new Vector2(spawnPoint); // fallback
     }
 
+    // --- Gestion du son ---
+    private void loadSound() {
+        try {
+            URL url = getClass().getResource("/" + soundPath);
+            if (url == null) {
+                System.out.println("Fichier son non trouvé : " + soundPath);
+                return;
+            }
 
+            AudioInputStream audioInputStream = AudioSystem.getAudioInputStream(url);
+            clip = AudioSystem.getClip();
+            clip.open(audioInputStream);
+        } catch (UnsupportedAudioFileException | IOException | LineUnavailableException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void playSound() {
+        if (clip != null) {
+            clip.setFramePosition(0);
+            clip.start();
+        }
+    }
+
+    public void loopSound() {
+        if (clip != null) {
+            clip.loop(Clip.LOOP_CONTINUOUSLY);
+        }
+    }
+
+    public void stopSound() {
+        if (clip != null) {
+            clip.stop();
+        }
+    }
+
+    // --- Méthodes abstraites ---
     public abstract void update(float delta);
 
     public void dispose() {
         map.dispose();
         renderer.dispose();
+        if (clip != null) {
+            clip.close();
+        }
     }
 }
