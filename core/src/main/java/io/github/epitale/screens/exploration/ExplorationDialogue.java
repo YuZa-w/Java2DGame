@@ -19,8 +19,9 @@ import io.github.epitale.dialogues.DialogueChoice;
 import java.util.List;
 
 /**
- * Système de dialogues affiché sur la map
- * Utilise DialogueManager pour charger depuis JSON
+ * systeme de dialogues sur la map
+ * gere l affichage du texte lettre par lettre, les dialogues npc et les choix
+ * utilise DialogueManager pour recuperer les dialogues depuis JSON
  */
 public class ExplorationDialogue {
 
@@ -42,31 +43,21 @@ public class ExplorationDialogue {
     private boolean waitingForChoice = false;
     private String pendingNextDialogue = null;
     private boolean shouldCloseAfterText = false;
-    private static final String[] DIALOGUE_STOPS = {
-        "spawn",
-        "meet_dasel",
-        "path_to_boss",
-        "boss_battle",
-        "victory",
-        "boss1",
-        "boss2"
-    };
+    private static final String[] DIALOGUE_STOPS = {"spawn", "meet_dasel", "path_to_boss", "boss_battle", "victory"};
 
     /**
-     * Initialise le système
-     * @param stage le stage pour l'affichage
+     * initialise le systeme de dialogue
+     * @param stage stage pour l affichage
      */
     public void initialize(Stage stage) {
         this.stage = stage;
-
         font = new BitmapFont();
         font.getData().setScale(1.5f);
-
         createDialogueUI();
     }
 
     /**
-     * Crée l'UI du dialogue
+     * cree l interface du dialogue
      */
     private void createDialogueUI() {
         dialogueTable = new Table();
@@ -106,7 +97,8 @@ public class ExplorationDialogue {
     }
 
     /**
-     * Crée le fond noir
+     * cree le fond noir du dialogue
+     * @return drawable pour le fond
      */
     private TextureRegionDrawable createBoxBackground() {
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
@@ -118,14 +110,12 @@ public class ExplorationDialogue {
     }
 
     /**
-     * Démarre un dialogue depuis son ID
-     * @param dialogueId l'ID du dialogue dans le JSON
+     * demarre un dialogue depuis son id
+     * @param dialogueId id du dialogue
      */
     public void startDialogue(String dialogueId) {
-        // Utilise DialogueManager au lieu de DialogueDatabase
         Dialogue dialogue = io.github.epitale.dialogues.DialogueManager.getInstance()
             .getDialogue(dialogueId);
-
         if (dialogue == null) {
             Gdx.app.error("ExplorationDialogue", "Dialogue introuvable : " + dialogueId);
             return;
@@ -148,7 +138,8 @@ public class ExplorationDialogue {
     }
 
     /**
-     * Met à jour l'effet lettre par lettre
+     * met a jour l effet lettre par lettre
+     * @param delta temps ecoule depuis la derniere frame
      */
     public void update(float delta) {
         if (!dialogueVisible || waitingForChoice) return;
@@ -165,8 +156,8 @@ public class ExplorationDialogue {
     }
 
     /**
-     * Avance dans le dialogue
-     * @return true si terminé
+     * avance dans le dialogue
+     * @return true si le dialogue est termine
      */
     public boolean advance() {
         if (waitingForChoice) return false;
@@ -178,7 +169,6 @@ public class ExplorationDialogue {
         }
 
         lineIndex++;
-
         if (lineIndex < textLines.length) {
             currentText = textLines[lineIndex];
             currentCharIndex = 0;
@@ -199,7 +189,6 @@ public class ExplorationDialogue {
             return false;
         }
 
-        // Sinon vérifier s'il y a des choix
         if (hasChoices() && !showingChoices) {
             showChoices();
             return false;
@@ -210,15 +199,15 @@ public class ExplorationDialogue {
     }
 
     /**
-     * Vérifie si le dialogue a des choix
+     * verifie si le dialogue contient des choix
+     * @return true si des choix sont presents
      */
     private boolean hasChoices() {
-        return currentDialogue.getChoices() != null &&
-            !currentDialogue.getChoices().isEmpty();
+        return currentDialogue.getChoices() != null && !currentDialogue.getChoices().isEmpty();
     }
 
     /**
-     * Affiche les choix
+     * affiche les choix a l ecran
      */
     private void showChoices() {
         showingChoices = true;
@@ -245,18 +234,17 @@ public class ExplorationDialogue {
                     handleChoice(choice);
                 }
             });
-
             choicesBox.add(btn).width(400).height(60).pad(10);
             choicesBox.row();
         }
 
         choicesTable.add(choicesBox);
-
         choicesTable.setVisible(true);
     }
 
     /**
-     * Gère le choix et enchaîne au dialogue suivant si nécessaire
+     * gere le choix et passe au dialogue suivant si necessaire
+     * @param choice choix selectionne
      */
     private void handleChoice(DialogueChoice choice) {
         choicesTable.setVisible(false);
@@ -278,25 +266,25 @@ public class ExplorationDialogue {
             currentText = response;
             currentCharIndex = 0;
             dialogueLabel.setText("");
-            this.pendingNextDialogue = null;
-            this.shouldCloseAfterText = true;
+            pendingNextDialogue = null;
+            shouldCloseAfterText = true;
         } else if (nextDialogueId != null && !nextDialogueId.isEmpty()) {
             currentText = response;
             currentCharIndex = 0;
             dialogueLabel.setText("");
-            this.pendingNextDialogue = nextDialogueId;
-            this.shouldCloseAfterText = false;
+            pendingNextDialogue = nextDialogueId;
+            shouldCloseAfterText = false;
         } else {
             currentText = response;
             currentCharIndex = 0;
             dialogueLabel.setText("");
-            this.pendingNextDialogue = null;
-            this.shouldCloseAfterText = false;
+            pendingNextDialogue = null;
+            shouldCloseAfterText = false;
         }
     }
 
     /**
-     * Cache le dialogue
+     * cache le dialogue
      */
     private void hideDialogue() {
         dialogueVisible = false;
@@ -304,8 +292,17 @@ public class ExplorationDialogue {
         choicesTable.setVisible(false);
     }
 
-    public boolean isDialogueVisible() { return dialogueVisible; }
+    /**
+     * retourne true si un dialogue est visible
+     * @return dialogue visible
+     */
+    public boolean isDialogueVisible() {
+        return dialogueVisible;
+    }
 
+    /**
+     * libere les ressources
+     */
     public void dispose() {
         if (font != null) font.dispose();
     }
