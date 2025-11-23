@@ -1,6 +1,7 @@
 package io.github.epitale.core;
 
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Matrix4;
@@ -73,4 +74,6 @@ public interface IRenderer {
      * dessine un rectangle blanc par defaut
      */
     void drawRect(float x, float y, float width, float height);
+
+    Batch getSpriteBatch();
 }

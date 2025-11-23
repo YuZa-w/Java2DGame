@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
@@ -51,12 +52,42 @@ public class ExplorationScreen extends BaseScreen {
     private MapEnum currentMapEnum;
     private Set<MapEnum> dialoguesVus;
 
+    private Vector2 customSpawnPosition = null;
+    private String defeatedBossId = null;
+
+    /**
+     * Constructeur de l'écran d'exploration.
+     *
+     * @param game        référence à l'objet principal du jeu
+     * @param renderer    renderer utilisé pour dessiner les éléments
+     * @param startingMap map de départ pour le joueur
+     */
     public ExplorationScreen(Main game, IRenderer renderer, MapEnum startingMap) {
         super(renderer);
         this.game = game;
         this.currentMapEnum = startingMap;
     }
 
+    /**
+     * Constructeur avec position de spawn personnalisée (pour retour après victoire)
+     *
+     * @param game instance du jeu
+     * @param renderer renderer
+     * @param startingMap map de départ
+     * @param playerPosition position custom du joueur
+     * @param defeatedBossId ID du boss vaincu à ne pas recharger
+     */
+    public ExplorationScreen(Main game, IRenderer renderer, MapEnum startingMap, Vector2 playerPosition, String defeatedBossId) {
+        super(renderer);
+        this.game = game;
+        this.currentMapEnum = startingMap;
+        this.customSpawnPosition = playerPosition;
+        this.defeatedBossId = defeatedBossId;
+    }
+
+    /**
+     * initialisation de l'ecran apres son entree, config la camera, dialogue et menu de pause
+     */
     @Override
     public void onEnter() {
         super.onEnter();
@@ -74,6 +105,12 @@ public class ExplorationScreen extends BaseScreen {
 
         playerAnimations = new PlayerAnimations();
         player = new Player(100, 100, playerAnimations.getIdleFrame(), playerAnimations.getWalkRight());
+
+        if (customSpawnPosition != null) {
+            System.out.println("[EXPLORATION] Position custom : " + customSpawnPosition.x + ", " + customSpawnPosition.y);
+            player.setPosition(customSpawnPosition.x, customSpawnPosition.y);
+            customSpawnPosition = null;
+        }
 
         mapManager = new MapManager(player);
         mapManager.loadMap(currentMapEnum);
