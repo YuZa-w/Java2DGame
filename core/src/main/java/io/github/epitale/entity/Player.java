@@ -52,10 +52,6 @@ public class Player extends Entity {
         renderer.draw(frame, x, y, width, height);
     }
 
-    /**
-     * Déplace le joueur selon les inputs
-     * @param delta temps écoulé
-     */
     public void move(float delta) {
         direction = getDirectionFromInput();
 
@@ -89,10 +85,6 @@ public class Player extends Entity {
         hitbox.setPosition(x, y);
     }
 
-    /**
-     * Lit les touches et retourne la direction correspondante
-     * Utilise InputManager pour les touches personnalisables
-     */
     private Direction getDirectionFromInput() {
         if (Gdx.input.isKeyPressed(inputManager.getMoveUp())) {
             return Direction.UP;
@@ -109,9 +101,6 @@ public class Player extends Entity {
         return Direction.NONE;
     }
 
-    /**
-     * Résout les collisions avec les obstacles
-     */
     private float[] resolveCollisions(float dx, float dy) {
         Rectangle nextX = new Rectangle(hitbox);
         nextX.x += dx;
@@ -138,18 +127,10 @@ public class Player extends Entity {
         this.collisions = collisions;
     }
 
-    /**
-     * Change la vitesse du joueur
-     * @param speed nouvelle vitesse
-     */
     public void setSpeed(float speed) {
         this.speed = speed;
     }
 
-    /**
-     * Récupère la vitesse actuelle
-     * @return vitesse
-     */
     public float getSpeed() {
         return speed;
     }
