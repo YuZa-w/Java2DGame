@@ -22,7 +22,8 @@ import io.github.epitale.screens.options.ResolutionSection;
 import io.github.epitale.utils.GameStateManager;
 
 /**
- * Écran des options
+ * ecran des options
+ * permet de gerer les parametres du jeu comme la resolution, le son et les controles
  */
 public class OptionsScreen extends BaseScreen {
 
@@ -32,11 +33,19 @@ public class OptionsScreen extends BaseScreen {
     private ControlsSection controlsSection;
     private AudioSection audioSection;
 
+    /**
+     * constructeur
+     * @param game instance principale du jeu
+     * @param renderer moteur de rendu abstrait
+     */
     public OptionsScreen(Main game, IRenderer renderer) {
         super(renderer);
         this.game = game;
     }
 
+    /**
+     * initialise l ecran, cree l interface et configure l input
+     */
     @Override
     public void onEnter() {
         super.onEnter();
@@ -55,11 +64,17 @@ public class OptionsScreen extends BaseScreen {
         setupInput();
     }
 
+    /**
+     * restaure le processeur d input
+     */
     @Override
     protected void resumeInputProcessor() {
         Gdx.input.setInputProcessor(stage);
     }
 
+    /**
+     * cree l interface graphique des options
+     */
     private void createUI() {
         Table mainTable = new Table();
         mainTable.setFillParent(true);
@@ -84,6 +99,9 @@ public class OptionsScreen extends BaseScreen {
         stage.addActor(mainTable);
     }
 
+    /**
+     * configure l input clavier pour les controles
+     */
     private void setupInput() {
         stage.addListener(new InputListener() {
             @Override
@@ -94,6 +112,10 @@ public class OptionsScreen extends BaseScreen {
         Gdx.input.setInputProcessor(stage);
     }
 
+    /**
+     * ajoute le bouton retour vers le menu principal
+     * @param table table principale de l interface
+     */
     private void addBackButton(Table table) {
         TextButton.TextButtonStyle style = new TextButton.TextButtonStyle();
         style.font = font;
@@ -111,22 +133,37 @@ public class OptionsScreen extends BaseScreen {
         table.add(backBtn).width(250).height(60).padBottom(30);
     }
 
+    /**
+     * met a jour l ecran
+     * @param deltaTime temps ecoule depuis la derniere frame
+     */
     @Override
     public void update(float deltaTime) {
         stage.act(deltaTime);
     }
 
+    /**
+     * rend l ecran
+     */
     @Override
     public void render() {
         renderer.clear(0, 0, 0, 1);
         stage.draw();
     }
 
+    /**
+     * redimensionne l ecran
+     * @param width nouvelle largeur
+     * @param height nouvelle hauteur
+     */
     @Override
     public void resize(int width, int height) {
         stage.getViewport().update(width, height, true);
     }
 
+    /**
+     * libere les ressources utilisees
+     */
     @Override
     public void cleanup() {
         if (stage != null) stage.dispose();
