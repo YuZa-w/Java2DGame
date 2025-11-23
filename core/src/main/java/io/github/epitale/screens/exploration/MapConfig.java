@@ -13,11 +13,11 @@ public class MapConfig {
 
     public enum MapType {
         SPAWN,
-        UNDERGROUND,
-        CONNEXION_PATH,
-        VILLAGE,
-        HOUSE1,
-        HOUSE2,
+        COULOIR_1,
+        SALLE_CLASSE,
+        COULOIR_2,
+        BOSS_1,
+        BOSS_2
     }
 
     /**
@@ -26,63 +26,53 @@ public class MapConfig {
     public static String getBackgroundPath(MapType map) {
         switch (map) {
             case SPAWN:
-                return "maps/Spawn.tmx";
-            case UNDERGROUND:
-                return "maps/Underground.tmx";
-            case CONNEXION_PATH:
-                return "maps/Connexion_path.tmx";
-            case VILLAGE:
-                return "maps/Village.tmx";
-            case HOUSE1:
-                return "maps/House1.tmx";
-            case HOUSE2:
-                return "maps/House2.tmx";
+                return "images/dasel/Spawn.png";
+            case COULOIR_1:
+                return "images/maps/couloir1.png";
+            case SALLE_CLASSE:
+                return "images/maps/salle_classe.png";
+            case COULOIR_2:
+                return "images/maps/couloir2.png";
+            case BOSS_1:
+                return "images/maps/boss1.png";
+            case BOSS_2:
+                return "images/maps/boss2.png";
             default:
-                return "maps/Spawn.tmx";
+                return "images/dasel/Spawn.png";
         }
     }
 
     /**
-     * Crée une LISTE d'enemies pour la map
+     * Crée une liste d'enemies pour la map
      */
     public static List<Enemy> createEnemies(MapType map) {
         List<Enemy> enemies = new ArrayList<>();
 
         switch (map) {
             case SPAWN:
-                Texture texBoss1 = new Texture("entities/boss1_face.png");
-                enemies.add(new Enemy(300, 300, texBoss1, 50, "boss1", 0.5f));
+                Texture texBoss1 = new Texture("images/dasel/dasel de devant qui bouge pas.png");
+                enemies.add(new Enemy(300, 300, texBoss1, 50, "boss1"));
 
-                Texture texBoss2 = new Texture("entities/boss2_face.png");
-                enemies.add(new Enemy(500, 300, texBoss2, 75, "boss2", 0.6f));
+                Texture texBoss2 = new Texture("images/dasel/dasel de devant qui bouge pas.png");
+                enemies.add(new Enemy(500, 300, texBoss2, 75, "boss2"));
                 break;
 
             case BOSS_1:
-                Texture tex1 = new Texture("entities/boss1_face.png");
-                enemies.add(new Enemy(500, 300, tex1, 50, "boss1", 1.5f));
+                Texture tex1 = new Texture("images/dasel/dasel de devant qui bouge pas.png");
+                enemies.add(new Enemy(500, 300, tex1, 50, "boss1"));
                 break;
 
             case BOSS_2:
-                Texture tex2 = new Texture("entities/boss2_face.png");
-                enemies.add(new Enemy(400, 250, tex2, 75, "boss2", 1.5f));
-                break;
-            case HOUSE1:
-                Texture tex1 = new Texture("images/dasel/dasel de devant qui bouge pas.png");
-                return new Enemy(500, 300, tex1, 50);
-
-            case HOUSE2:
                 Texture tex2 = new Texture("images/dasel/dasel de devant qui bouge pas.png");
-                return new Enemy(400, 250, tex2, 75);
-
-            default:
-                return null;
+                enemies.add(new Enemy(400, 250, tex2, 75, "boss2"));
+                break;
         }
 
         return enemies;
     }
 
     /**
-     * Pour compatibilité (retourne le premier enemy)
+     * ✅ ANCIEN : Pour compatibilité (retourne le premier enemy)
      */
     public static Enemy createEnemy(MapType map) {
         List<Enemy> enemies = createEnemies(map);
