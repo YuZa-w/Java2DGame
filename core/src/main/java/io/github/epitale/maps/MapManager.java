@@ -35,8 +35,6 @@ public class MapManager {
             case CONNEXION_PATH -> currentMap = new Connexion_path();
             case HOUSE1 -> currentMap = new House1();
             case HOUSE2 -> currentMap = new House2();
-            //TODO : bossroom à faire demain et a implémenter
-            //case BOSS -> currentMap = new BossRoom(); // si implémentée
         }
 
         // Configure les portes
@@ -63,7 +61,11 @@ public class MapManager {
                 Rectangle rect = rectObj.getRectangle();
                 String targetName = obj.getName();
                 if (targetName != null) {
-                    doorMapTargets.put(rect, MapEnum.valueOf(targetName));
+                    try {
+                        doorMapTargets.put(rect, MapEnum.valueOf(targetName));
+                    } catch (IllegalArgumentException e) {
+                        System.err.println("⚠️ Map cible invalide : " + targetName);
+                    }
                 }
             }
         }
@@ -78,23 +80,11 @@ public class MapManager {
         for (Rectangle rect : doorMapTargets.keys()) {
             if (rect.overlaps(playerRect)) {
                 MapEnum targetMap = doorMapTargets.get(rect);
+                System.out.println("🚪 Transition vers : " + targetMap);
                 loadMap(targetMap);
                 break; // Une seule transition par frame
             }
         }
-        for (Rectangle rect : doorMapTargets.keys()) {
-            if (rect.overlaps(player.getHitbox())) {
-                MapEnum targetMap = doorMapTargets.get(rect);
-                loadMap(targetMap);
-
-                // positionne le joueur devant la porte
-                Vector2 spawn = currentMap.getDoorSpawn(rect.toString()); // ou name du rect
-                player.setPosition(spawn);
-
-                break;
-            }
-        }
-
     }
 
     public AbstractMap getCurrentMap() {

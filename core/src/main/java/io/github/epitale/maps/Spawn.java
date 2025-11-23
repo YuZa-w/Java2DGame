@@ -1,9 +1,13 @@
 package io.github.epitale.maps;
 
-public class Spawn extends io.github.epitale.maps.AbstractMap {
+import com.badlogic.gdx.math.Vector2;
+
+public class Spawn extends AbstractMap {
 
     public Spawn() {
         super(MapEnum.SPAWN.getPath());
+
+        spawnPoint = new Vector2(750, 150);
     }
 
     @Override
