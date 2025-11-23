@@ -5,7 +5,7 @@ import com.badlogic.gdx.math.Vector2;
 public class Boss extends AbstractMap {
 
     public Boss() {
-        super(MapEnum.BOSS.getPath(), "sounds/boss.wav");
+        super(MapEnum.BOSS.getPath());
 
         defaultSpawnPoint = new Vector2(640, 360);
 
