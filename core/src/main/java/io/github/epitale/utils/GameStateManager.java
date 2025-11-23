@@ -1,5 +1,6 @@
 package io.github.epitale.utils;
 
+import com.badlogic.gdx.math.Vector2;
 import io.github.epitale.GameState;
 import io.github.epitale.Main;
 import io.github.epitale.adapters.LibGDXRenderer;
@@ -21,12 +22,16 @@ public class GameStateManager {
     private final IRenderer renderer;
     private GameState currentState;
     private Enemy currentEnemy;
+    private MapEnum currentBossMap;
+    private Vector2 playerPositionBeforeFight;
 
     private GameStateManager(Main game) {
         this.game = game;
         this.renderer = new LibGDXRenderer();
         this.currentState = GameState.MENU;
         this.currentEnemy = null;
+        this.currentBossMap = null;
+        this.playerPositionBeforeFight = null;
     }
 
     /**
@@ -51,6 +56,80 @@ public class GameStateManager {
      */
     public Enemy getCurrentEnemy() {
         return currentEnemy;
+    }
+
+    /**
+     * definit la map ou se trouve le boss
+     */
+    public void setCurrentBossMap(MapEnum map) {
+        this.currentBossMap = map;
+    }
+
+    /**
+     * recupere la map du boss
+     */
+    public MapEnum getCurrentBossMap() {
+        return currentBossMap;
+    }
+
+    /**
+     * sauvegarde la position du joueur avant le combat
+     */
+    public void setPlayerPositionBeforeFight(float x, float y) {
+        this.playerPositionBeforeFight = new Vector2(x, y);
+        System.out.println("[GSM] Position joueur sauvegardée : " + x + ", " + y);
+    }
+
+    /**
+     * retourne a l exploration sur la map du boss (pour game over)
+     * retourne au spawn point par defaut
+     * LE BOSS RESTE PRESENT
+     */
+    public void returnToExploration() {
+        MapEnum mapToLoad = (currentBossMap != null) ? currentBossMap : MapEnum.SPAWN;
+        System.out.println("[GSM] returnToExploration() GAME OVER - Map: " + mapToLoad);
+
+        com.badlogic.gdx.Screen currentScreen = game.getScreen();
+        if (currentScreen != null && currentScreen instanceof LibGDXScreenAdapter) {
+            currentScreen.hide();
+        }
+
+        IScreen newScreen = new ExplorationScreen(game, renderer, mapToLoad);
+        LibGDXScreenAdapter adapter = new LibGDXScreenAdapter(newScreen);
+        game.setScreen(adapter);
+        currentState = GameState.EXPLORATION;
+
+        // NE PAS RESET currentEnemy - le boss reste présent
+        // Reset seulement la position
+        playerPositionBeforeFight = null;
+
+        System.out.println("[GSM] Retour après Game Over - Boss toujours présent");
+    }
+
+    /**
+     * retourne a l exploration apres victoire
+     * retourne a la position exacte du joueur
+     * LE BOSS EST SUPPRIME
+     */
+    public void returnToExplorationAfterVictory() {
+        MapEnum mapToLoad = (currentBossMap != null) ? currentBossMap : MapEnum.SPAWN;
+        System.out.println("[GSM] returnToExplorationAfterVictory() VICTOIRE - Map: " + mapToLoad);
+
+        com.badlogic.gdx.Screen currentScreen = game.getScreen();
+        if (currentScreen != null && currentScreen instanceof LibGDXScreenAdapter) {
+            currentScreen.hide();
+        }
+
+        String defeatedBossId = (currentEnemy != null) ? currentEnemy.getBossId() : null;
+
+        IScreen newScreen = new ExplorationScreen(game, renderer, mapToLoad, playerPositionBeforeFight, defeatedBossId);
+        LibGDXScreenAdapter adapter = new LibGDXScreenAdapter(newScreen);
+        game.setScreen(adapter);
+        currentState = GameState.EXPLORATION;
+
+        // Reset tout après victoire
+        playerPositionBeforeFight = null;
+        currentEnemy = null;
     }
 
     /**

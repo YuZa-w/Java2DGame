@@ -52,6 +52,22 @@ public abstract class Entity {
         bounds.setPosition(x, y);
     }
 
+    /**
+     * inflige des degats a l entite
+     * @param damage degats a infliger
+     */
+    public void takeDamage(int damage) {
+        currentHp = Math.max(0, currentHp - damage);
+    }
+
+    /**
+     * verifie si l entite est morte
+     * @return true si hp = 0
+     */
+    public boolean isDead() {
+        return currentHp <= 0;
+    }
+
     public int getCurrentHp() {
         return currentHp;
     }

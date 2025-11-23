@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.FitViewport;
@@ -51,8 +52,10 @@ public class ExplorationScreen extends BaseScreen {
     private List<NPC> npcs;
 
     private MapEnum currentMapEnum;
-
     private Set<MapEnum> dialoguesVus;
+
+    private Vector2 customSpawnPosition = null;
+    private String defeatedBossId = null;
 
     /**
      * Constructeur de l'écran d'exploration.
@@ -65,6 +68,23 @@ public class ExplorationScreen extends BaseScreen {
         super(renderer);
         this.game = game;
         this.currentMapEnum = startingMap;
+    }
+
+    /**
+     * Constructeur avec position de spawn personnalisée (pour retour après victoire)
+     *
+     * @param game instance du jeu
+     * @param renderer renderer
+     * @param startingMap map de départ
+     * @param playerPosition position custom du joueur
+     * @param defeatedBossId ID du boss vaincu à ne pas recharger
+     */
+    public ExplorationScreen(Main game, IRenderer renderer, MapEnum startingMap, Vector2 playerPosition, String defeatedBossId) {
+        super(renderer);
+        this.game = game;
+        this.currentMapEnum = startingMap;
+        this.customSpawnPosition = playerPosition;
+        this.defeatedBossId = defeatedBossId;
     }
 
     /**
@@ -88,6 +108,12 @@ public class ExplorationScreen extends BaseScreen {
 
         playerAnimations = new PlayerAnimations();
         player = new Player(100, 100, playerAnimations.getIdleFrame(), playerAnimations.getWalkRight());
+
+        if (customSpawnPosition != null) {
+            System.out.println("[EXPLORATION] Position custom : " + customSpawnPosition.x + ", " + customSpawnPosition.y);
+            player.setPosition(customSpawnPosition.x, customSpawnPosition.y);
+            customSpawnPosition = null;
+        }
 
         mapManager = new MapManager(player);
         mapManager.loadMap(currentMapEnum);
@@ -126,9 +152,9 @@ public class ExplorationScreen extends BaseScreen {
                 dialogue.startDialogue("path_to_boss");
                 break;
 
-            case BOSS_FIGHT:
-                dialogue.startDialogue("boss_battle");
-                break;
+//            case BOSS:
+//                dialogue.startDialogue("boss_battle");
+//                break;
         }
     }
 
@@ -149,8 +175,21 @@ public class ExplorationScreen extends BaseScreen {
                 break;
 
             case UNDERGROUND:
-                Texture texBoss1 = new Texture("entities/boss1_face.png");
-                enemies.add(new Enemy(878, 404, texBoss1, 50, "boss1", 0.5f));
+                if (defeatedBossId == null || !defeatedBossId.equals("boss1")) {
+                    Texture texBoss1 = new Texture("entities/boss1_face.png");
+                    enemies.add(new Enemy(878, 404, texBoss1, 50, "boss1", 0.5f));
+                } else {
+                    System.out.println("[EXPLORATION] Boss1 (Kevin) vaincu - ne pas recharger");
+                }
+                break;
+
+            case BOSS_FIGHT:
+                if (defeatedBossId == null || !defeatedBossId.equals("boss2")) {
+                    Texture texBoss2 = new Texture("entities/boss2_face.png");
+                    enemies.add(new Enemy(780, 500, texBoss2, 100, "boss2", 0.7f));
+                } else {
+                    System.out.println("[EXPLORATION] Boss2 (Ludovaik) vaincu - ne pas recharger");
+                }
                 break;
 
             case VILLAGE:
@@ -167,16 +206,11 @@ public class ExplorationScreen extends BaseScreen {
                 Texture npcHouse2Tex = new Texture("images/dasel/dasel de devant qui bouge pas.png");
                 npcs.add(new NPC(665, 190, npcHouse2Tex, "npc_house2", 1.4f));
                 break;
-
-            case BOSS_FIGHT:
-            Texture texBoss2 = new Texture("entities/boss2_face.png");
-            enemies.add(new Enemy(775, 500, texBoss2, 75, "boss2", 0.6f));
-            break;
         }
     }
 
     /**
-     *recois les entrées utilisateur.
+     * recois les entrées utilisateur.
      */
     @Override
     protected void resumeInputProcessor() {
@@ -241,6 +275,8 @@ public class ExplorationScreen extends BaseScreen {
             for (Enemy enemy : enemies) {
                 if (enemy.isInRange(player.getX(), player.getY())) {
                     GameStateManager.getInstance(game).setCurrentEnemy(enemy);
+                    GameStateManager.getInstance(game).setCurrentBossMap(currentMapEnum);
+                    GameStateManager.getInstance(game).setPlayerPositionBeforeFight(player.getX(), player.getY());
                     GameStateManager.getInstance(game).setState(GameState.COMBAT);
                     return;
                 }
