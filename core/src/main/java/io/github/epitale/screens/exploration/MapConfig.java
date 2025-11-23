@@ -2,6 +2,9 @@ package io.github.epitale.screens.exploration;
 
 import com.badlogic.gdx.graphics.Texture;
 import io.github.epitale.entity.Enemy;
+import io.github.epitale.entity.NPC;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Configuration des maps du jeu
@@ -26,7 +29,7 @@ public class MapConfig {
     public static String getBackgroundPath(MapType map) {
         switch (map) {
             case SPAWN:
-                return "maps/Spawn.tmx";
+                return "images/dasel/Spawn.png";
             case UNDERGROUND:
                 return "maps/Underground.tmx";
             case CONNEXION_PATH:
@@ -57,18 +60,6 @@ public class MapConfig {
                 enemies.add(new Enemy(500, 300, texBoss2, 75, "boss2", 0.6f));
                 break;
             }
-
-            case BOSS_1: {
-                Texture texBoss1 = new Texture("entities/boss1_face.png");
-                enemies.add(new Enemy(500, 300, texBoss1, 50, "boss1, 0.5f"));
-                break;
-            }
-
-            case BOSS_2: {
-                Texture texBoss2 = new Texture("entities/boss2_face.png");
-                enemies.add(new Enemy(500, 300, texBoss2, 75, "boss2", 0.6f));
-                break;
-            }
         }
         return enemies;
     }
@@ -83,14 +74,6 @@ public class MapConfig {
             case SPAWN: {
                 Texture daselTex = new Texture("images/dasel/dasel de devant qui bouge pas.png");
                 npcs.add(new NPC(300, 250, daselTex, "intro"));
-                break;
-            }
-
-            case COULOIR_1: {
-                break;
-            }
-
-            case SALLE_CLASSE: {
                 break;
             }
         }
