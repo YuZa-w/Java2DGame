@@ -12,7 +12,6 @@ public class MenuAssets {
 
     private Texture logoTexture;
     private Texture buttonNewGameTexture;
-    private Texture buttonLoadGameTexture;
     private Texture buttonOptionsTexture;
     private Texture buttonQuitTexture;
     private Texture cursorTexture;
@@ -33,7 +32,6 @@ public class MenuAssets {
     public void load() {
         logoTexture = new Texture(Gdx.files.internal("images/logo_epitale.png"));
         buttonNewGameTexture = new Texture(Gdx.files.internal("images/button_newgame.png"));
-        buttonLoadGameTexture = new Texture(Gdx.files.internal("images/button_continue.png"));
         buttonOptionsTexture = new Texture(Gdx.files.internal("images/button_options.png"));
         buttonQuitTexture = new Texture(Gdx.files.internal("images/button_quit.png"));
         cursorTexture = new Texture(Gdx.files.internal("images/cursor.png"));
@@ -62,9 +60,6 @@ public class MenuAssets {
     /** Retourne la texture du bouton nouvelle partie */
     public Texture getButtonNewGame() { return buttonNewGameTexture; }
 
-    /** Retourne la texture du bouton charger */
-    public Texture getButtonLoadGame() { return buttonLoadGameTexture; }
-
     /** Retourne la texture du bouton options */
     public Texture getButtonOptions() { return buttonOptionsTexture; }
 
@@ -78,12 +73,11 @@ public class MenuAssets {
      * Libère toutes les ressources de la mémoire
      */
     public void dispose() {
-        logoTexture.dispose();
-        buttonNewGameTexture.dispose();
-        buttonLoadGameTexture.dispose();
-        buttonOptionsTexture.dispose();
-        buttonQuitTexture.dispose();
-        cursorTexture.dispose();
-        menuMusic.dispose();
+        if (logoTexture != null) logoTexture.dispose();
+        if (buttonNewGameTexture != null) buttonNewGameTexture.dispose();
+        if (buttonOptionsTexture != null) buttonOptionsTexture.dispose();
+        if (buttonQuitTexture != null) buttonQuitTexture.dispose();
+        if (cursorTexture != null) cursorTexture.dispose();
+        if (menuMusic != null) menuMusic.dispose();
     }
 }

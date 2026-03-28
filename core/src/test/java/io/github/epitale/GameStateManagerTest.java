@@ -89,10 +89,10 @@ class GameStateManagerTest {
     @DisplayName("GameState enum doit contenir tous les états nécessaires")
     void testGameStateEnum() {
         assertTrue(java.util.Arrays.asList(GameState.values()).contains(GameState.MENU));
-        assertTrue(java.util.Arrays.asList(GameState.values()).contains(GameState.TUTORIAL));
         assertTrue(java.util.Arrays.asList(GameState.values()).contains(GameState.EXPLORATION));
         assertTrue(java.util.Arrays.asList(GameState.values()).contains(GameState.COMBAT));
         assertTrue(java.util.Arrays.asList(GameState.values()).contains(GameState.OPTIONS));
+        assertTrue(java.util.Arrays.asList(GameState.values()).contains(GameState.END));
     }
 
     @Test

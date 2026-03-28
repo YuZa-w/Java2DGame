@@ -16,20 +16,20 @@
       ],
       "responses": {
         "approach_dasel": { "text": "Une jeune créature panique te voit et recule d'un pas.", "next": "meet_dasel" },
-        "explore_cave": { "text": "Tu avances vers la grotte…", "next": "meet_dasel" }
+        "explore_cave": { "text": "Tu avances vers la grotte...", "next": "meet_dasel" }
       }
     },
     {
       "id": "meet_dasel",
       "npc": "Dasel",
-      "text": "AHHHHHHH… Aide-moi…",
+      "text": "AHHHHHHH... Aide-moi...",
       "choices": [
         { "id": "help_dasel", "text": "Oui, je vais t'aider à sauver Valentine." },
         { "id": "ignore_dasel", "text": "Je ne peux pas m'impliquer." }
       ],
       "responses": {
-        "help_dasel": { "text": "Merci ! Vas dans l'Under…", "next": "felipe_encounter" },
-        "ignore_dasel": { "text": "Quoi ?!…", "next": "spawn" }
+        "help_dasel": { "text": "Merci ! Vas dans l'Under...", "next": "felipe_encounter" },
+        "ignore_dasel": { "text": "Quoi ?!...", "next": "spawn" }
       }
     },
     {
@@ -42,7 +42,7 @@
       ],
       "responses": {
         "fight_felipe": { "text": "Le combat commence !", "next": "combat_felipe" },
-        "talk_felipe": { "text": "'Tu ne comprends rien…'", "next": "combat_felipe" }
+        "talk_felipe": { "text": "'Tu ne comprends rien...'", "next": "combat_felipe" }
       }
     },
     {
@@ -70,12 +70,12 @@
     {
       "id": "ghost_warning",
       "npc": "Ghost",
-      "text": "Le fantôme te met en garde…",
+      "text": "Le fantôme te met en garde...",
       "choices": [
         { "id": "proceed_boss", "text": "Se diriger vers la salle du boss" }
       ],
       "responses": {
-        "proceed_boss": { "text": "Les couloirs deviennent sombres…", "next": "path_to_boss" }
+        "proceed_boss": { "text": "Les couloirs deviennent sombres...", "next": "path_to_boss" }
       }
     },
     {
@@ -100,7 +100,7 @@
         { "id": "spare_ludovick", "text": "Essayer de raisonner" }
       ],
       "responses": {
-        "fight_ludovick": { "text": "Tu engages le combat…", "next": "victory" },
+        "fight_ludovick": { "text": "Tu engages le combat...", "next": "victory" },
         "spare_ludovick": { "text": "Il attaque !", "next": "boss_battle" }
       }
     },
@@ -110,6 +110,52 @@
       "text": "Ludovick reprend forme humaine. Valentine est libre.",
       "choices": [],
       "responses": {}
+    },
+    {
+      "id": "boss_ludovick_intro",
+      "npc": "Ludovick",
+      "text": "Tu oses t'aventurer jusqu'ici ? Valentine ne sera jamais libre. Cet Under m'appartient.",
+      "choices": [
+        { "id": "fight_ludovick_intro", "text": "Je suis venu la libérer." },
+        { "id": "threaten_ludovick", "text": "Ton règne s'arrête ici." }
+      ],
+      "responses": {
+        "fight_ludovick_intro": { "text": "Alors tu mourras comme les autres !", "next": null },
+        "threaten_ludovick":    { "text": "Insolent... Prépare-toi à souffrir.", "next": null }
+      }
+    },
+    {
+      "id": "npc_village",
+      "npc": "Villageois",
+      "text": "Je t'ai vu arriver... Tu cherches quelque chose dans cet endroit ?",
+      "choices": [
+        { "id": "ask_boss", "text": "Où est le roi Ludovick ?" }
+      ],
+      "responses": {
+        "ask_boss": { "text": "Il se cache plus loin, dans les profondeurs. Fais attention à toi.", "next": null }
+      }
+    },
+    {
+      "id": "npc_house1",
+      "npc": "Chat",
+      "text": "Miaou...",
+      "choices": [
+        { "id": "pet_cat", "text": "Caresser le chat" }
+      ],
+      "responses": {
+        "pet_cat": { "text": "Le chat ronronne doucement et se rendort.", "next": null }
+      }
+    },
+    {
+      "id": "npc_house2",
+      "npc": "Fantôme",
+      "text": "Je suis piégé ici depuis des années... Le roi Ludovick a tout pris.",
+      "choices": [
+        { "id": "listen", "text": "Écouter le fantôme" }
+      ],
+      "responses": {
+        "listen": { "text": "Bats-le pour nous tous... S'il te plaît.", "next": null }
+      }
     }
   ]
 }

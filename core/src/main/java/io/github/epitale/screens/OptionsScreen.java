@@ -1,7 +1,6 @@
 package io.github.epitale.screens;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
@@ -18,7 +17,9 @@ import io.github.epitale.core.BaseScreen;
 import io.github.epitale.core.IRenderer;
 import io.github.epitale.screens.options.AudioSection;
 import io.github.epitale.screens.options.ControlsSection;
+import io.github.epitale.screens.options.OptionsSection;
 import io.github.epitale.screens.options.ResolutionSection;
+import io.github.epitale.screens.ui.UiStyles;
 import io.github.epitale.utils.GameStateManager;
 
 /**
@@ -27,7 +28,6 @@ import io.github.epitale.utils.GameStateManager;
  */
 public class OptionsScreen extends BaseScreen {
 
-    private final Main game;
     private Stage stage;
     private BitmapFont font;
     private ControlsSection controlsSection;
@@ -40,7 +40,6 @@ public class OptionsScreen extends BaseScreen {
      */
     public OptionsScreen(Main game, IRenderer renderer) {
         super(renderer);
-        this.game = game;
     }
 
     /**
@@ -81,7 +80,7 @@ public class OptionsScreen extends BaseScreen {
 
         Table contentTable = new Table();
 
-        ResolutionSection resolutionSection = new ResolutionSection(font);
+        OptionsSection resolutionSection = new ResolutionSection(font);
         audioSection = new AudioSection(font);
         controlsSection = new ControlsSection(font, stage);
 
@@ -117,16 +116,11 @@ public class OptionsScreen extends BaseScreen {
      * @param table table principale de l interface
      */
     private void addBackButton(Table table) {
-        TextButton.TextButtonStyle style = new TextButton.TextButtonStyle();
-        style.font = font;
-        style.fontColor = Color.WHITE;
-        style.overFontColor = Color.RED;
-
-        TextButton backBtn = new TextButton("RETOUR", style);
+        TextButton backBtn = new TextButton("RETOUR", UiStyles.button(font));
         backBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                GameStateManager.getInstance(game).setState(GameState.MENU);
+                GameStateManager.getInstance().setState(GameState.MENU);
             }
         });
 

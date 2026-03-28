@@ -10,76 +10,66 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import io.github.epitale.screens.ui.UiStyles;
 import io.github.epitale.utils.InputManager;
+import io.github.epitale.utils.PlayerAction;
 
 /**
- * Section pour configurer les touches du clavier
+ * section de configuration des touches clavier
  */
-public class ControlsSection {
+public class ControlsSection implements OptionsSection {
+
+    private static final PlayerAction[] ACTIONS = {
+        PlayerAction.MOVE_UP,
+        PlayerAction.MOVE_DOWN,
+        PlayerAction.MOVE_LEFT,
+        PlayerAction.MOVE_RIGHT,
+        PlayerAction.ACTION
+    };
+
+    private static final String[] ACTION_LABELS = {
+        "Haut", "Bas", "Gauche", "Droite", "Action"
+    };
 
     private final InputManager inputManager;
     private final BitmapFont font;
     private final Stage stage;
     private TextButton waitingButton;
-    private KeyBindingInfo waitingBinding;
+    private PlayerAction waitingAction;
 
-    /**
-     * Constructeur
-     * @param font la police pour afficher le texte
-     * @param stage le stage pour gérer les inputs
-     */
     public ControlsSection(BitmapFont font, Stage stage) {
         this.font = font;
         this.stage = stage;
         this.inputManager = InputManager.getInstance();
     }
 
-    /**
-     * Construit l'interface pour changer les touches
-     * @param parentTable table où on met nos boutons
-     */
+    @Override
     public void build(Table parentTable) {
         Label.LabelStyle labelStyle = new Label.LabelStyle(font, Color.WHITE);
-        TextButton.TextButtonStyle btnStyle = createButtonStyle();
+        TextButton.TextButtonStyle btnStyle = UiStyles.button(font);
 
         parentTable.add(new Label("CONTROLES", labelStyle)).padTop(30).padBottom(20);
         parentTable.row();
 
-        addKeyButton(parentTable, btnStyle, "Haut",
-            inputManager.getMoveUp(), KeyBindingType.UP);
-        addKeyButton(parentTable, btnStyle, "Bas",
-            inputManager.getMoveDown(), KeyBindingType.DOWN);
-        addKeyButton(parentTable, btnStyle, "Gauche",
-            inputManager.getMoveLeft(), KeyBindingType.LEFT);
-        addKeyButton(parentTable, btnStyle, "Droite",
-            inputManager.getMoveRight(), KeyBindingType.RIGHT);
-        addKeyButton(parentTable, btnStyle, "Action",
-            inputManager.getActionKey(), KeyBindingType.ACTION);
+        for (int i = 0; i < ACTIONS.length; i++) {
+            addKeyButton(parentTable, btnStyle, ACTION_LABELS[i], ACTIONS[i]);
+        }
     }
 
-    /**
-     * Ajoute un bouton pour changer une touche
-     * @param table la table
-     * @param style le style du bouton
-     * @param actionName le nom de l'action
-     * @param currentKey la touche actuelle
-     * @param type le type de liaison
-     */
     private void addKeyButton(Table table, TextButton.TextButtonStyle style,
-                              String actionName, int currentKey, KeyBindingType type) {
+                              String actionName, PlayerAction action) {
         Label label = new Label(actionName + " :", new Label.LabelStyle(font, Color.WHITE));
-        TextButton btn = new TextButton(inputManager.getKeyName(currentKey), style);
+        TextButton btn = new TextButton(inputManager.getKeyName(inputManager.getKey(action)), style);
 
         btn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 if (waitingButton != null) {
-                    waitingButton.setText(inputManager.getKeyName(getCurrentKey(waitingBinding.type)));
+                    waitingButton.setText(inputManager.getKeyName(inputManager.getKey(waitingAction)));
                 }
                 btn.setText("Appuyez...");
                 waitingButton = btn;
-                waitingBinding = new KeyBindingInfo(type);
-
+                waitingAction = action;
                 stage.setKeyboardFocus(null);
                 Gdx.input.setInputProcessor(stage);
             }
@@ -91,74 +81,17 @@ public class ControlsSection {
     }
 
     /**
-     * Récupère la touche actuelle selon le type
-     * @param type le type de touche (UP, DOWN, etc)
-     * @return le code de la touche
-     */
-    private int getCurrentKey(KeyBindingType type) {
-        switch (type) {
-            case UP: return inputManager.getMoveUp();
-            case DOWN: return inputManager.getMoveDown();
-            case LEFT: return inputManager.getMoveLeft();
-            case RIGHT: return inputManager.getMoveRight();
-            case ACTION: return inputManager.getActionKey();
-            default: return Input.Keys.UNKNOWN;
-        }
-    }
-
-    /**
-     * Gère quand le joueur appuie sur une touche pour la changer
-     * @param keycode le code de la touche pressée
-     * @return true si on a géré l'input, false sinon
+     * gere la saisie d une nouvelle touche
+     * @return true si l input a ete consomme
      */
     public boolean handleKeyInput(int keycode) {
-        if (waitingButton != null && keycode != Input.Keys.ESCAPE) {
-            switch (waitingBinding.type) {
-                case UP: inputManager.setMoveUp(keycode); break;
-                case DOWN: inputManager.setMoveDown(keycode); break;
-                case LEFT: inputManager.setMoveLeft(keycode); break;
-                case RIGHT: inputManager.setMoveRight(keycode); break;
-                case ACTION: inputManager.setActionKey(keycode); break;
-            }
+        if (waitingButton != null && waitingAction != null && keycode != Input.Keys.ESCAPE) {
+            inputManager.setKey(waitingAction, keycode);
             waitingButton.setText(inputManager.getKeyName(keycode));
             waitingButton = null;
-            waitingBinding = null;
+            waitingAction = null;
             return true;
         }
         return false;
-    }
-
-    /**
-     * Crée le style des boutons
-     * @return le style créé
-     */
-    private TextButton.TextButtonStyle createButtonStyle() {
-        TextButton.TextButtonStyle style = new TextButton.TextButtonStyle();
-        style.font = font;
-        style.fontColor = Color.WHITE;
-        style.overFontColor = Color.RED;
-        return style;
-    }
-
-    /**
-     * Enum pour savoir quel type de touche on configure
-     */
-    private enum KeyBindingType {
-        UP, DOWN, LEFT, RIGHT, ACTION
-    }
-
-    /**
-     * Classe pour stocker les infos sur la touche qu'on est en train de changer
-     */
-    private static class KeyBindingInfo {
-        KeyBindingType type;
-
-        /**
-         * Constructeur
-         * @param type le type de binding
-         */
-        KeyBindingInfo(KeyBindingType type) {
-            this.type = type;
-        }
     }
 }

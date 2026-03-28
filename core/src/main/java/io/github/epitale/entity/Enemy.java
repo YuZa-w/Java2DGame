@@ -3,11 +3,10 @@ package io.github.epitale.entity;
 import com.badlogic.gdx.graphics.Texture;
 import io.github.epitale.core.IRenderer;
 
-public class Enemy extends Entity implements Interactable {
+public class Enemy extends InteractableEntity {
 
     private Texture texture;
-    private float interactionRange;
-    private String bossId; // utilisé comme dialogueId
+    private String bossId;
     private boolean isDefeated = false;
 
     public boolean isDefeated() {
@@ -18,7 +17,6 @@ public class Enemy extends Entity implements Interactable {
         this.isDefeated = defeated;
     }
 
-
     public Enemy(float x, float y, Texture texture, int hp, String bossId) {
         this(x, y, texture, hp, bossId, 2f);
     }
@@ -27,12 +25,7 @@ public class Enemy extends Entity implements Interactable {
         super(x, y, texture.getWidth() * scale,
             texture.getHeight() * scale, hp, EntityType.ENEMY);
         this.texture = texture;
-        this.interactionRange = 80f;
-        this.bossId = bossId; // ⚡ ici on initialise correctement
-    }
-
-    public String getDialogueId() {
-        return bossId; // renvoie bossId comme identifiant de dialogue
+        this.bossId = bossId;
     }
 
     public String getBossId() {
@@ -46,19 +39,11 @@ public class Enemy extends Entity implements Interactable {
 
     @Override
     public void render(IRenderer renderer) {
-        renderer.draw(texture, x, y, width, height);
+        renderer.draw(texture, getX(), getY(), getWidth(), getHeight());
     }
 
     @Override
     public void interact() {
-        System.out.println("Combat lancé !");
-    }
-
-    @Override
-    public boolean isInRange(float playerX, float playerY) {
-        float dx = playerX - this.x;
-        float dy = playerY - this.y;
-        float distance = (float) Math.sqrt(dx * dx + dy * dy);
-        return distance <= interactionRange;
+        // L'interaction est gérée par ExplorationScreen
     }
 }

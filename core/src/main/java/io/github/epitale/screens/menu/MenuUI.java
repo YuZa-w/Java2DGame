@@ -33,11 +33,10 @@ public class MenuUI {
     /**
      * Construit l'interface avec les boutons et leurs actions
      * @param onNewGame action pour nouvelle partie
-     * @param onLoadGame action pour charger
      * @param onOptions action pour les options
      * @param onQuit action pour quitter
      */
-    public void build(Runnable onNewGame, Runnable onLoadGame, Runnable onOptions, Runnable onQuit) {
+    public void build(Runnable onNewGame, Runnable onOptions, Runnable onQuit) {
         buttons.clear(); // éviter duplication si resize
 
         Table mainTable = new Table();
@@ -48,7 +47,7 @@ public class MenuUI {
 
         addLogo(mainTable, screenWidth, screenHeight);
         addNewGameButton(mainTable, screenWidth, screenHeight, onNewGame);
-        addLoadGameButton(mainTable, screenWidth, screenHeight, onLoadGame);
+        // Le bouton "Charger" est retire car la fonctionnalite n'est pas implementee
         addOptionsButton(mainTable, screenWidth, screenHeight, onOptions);
         addQuitButton(mainTable, screenWidth, screenHeight, onQuit);
 
@@ -83,6 +82,25 @@ public class MenuUI {
     }
 
     /**
+     * Helper pour ajouter un bouton a la table
+     * @param table la table ou ajouter
+     * @param texture la texture du bouton
+     * @param screenWidth largeur de l ecran
+     * @param screenHeight hauteur de l ecran
+     * @param action ce qui se passe au clic
+     * @param addRow true si on ajoute une nouvelle ligne apres le bouton
+     */
+    private void addButton(Table table, com.badlogic.gdx.graphics.Texture texture, float screenWidth, float screenHeight, Runnable action, boolean addRow) {
+        HoverButton button = new HoverButton(texture, action);
+        buttons.add(button);
+        table.add(button.getImage())
+            .width(screenWidth * 0.3f)
+            .height(screenHeight * 0.1f)
+            .padBottom(addRow ? screenHeight * 0.025f : 0f);
+        if (addRow) table.row();
+    }
+
+    /**
      * Ajoute le bouton nouvelle partie
      * @param table la table où ajouter
      * @param screenWidth largeur de l'écran
@@ -90,30 +108,7 @@ public class MenuUI {
      * @param action ce qui se passe au clic
      */
     private void addNewGameButton(Table table, float screenWidth, float screenHeight, Runnable action) {
-        HoverButton button = new HoverButton(assets.getButtonNewGame(), action);
-        buttons.add(button);
-        table.add(button.getImage())
-            .width(screenWidth * 0.3f)
-            .height(screenHeight * 0.1f)
-            .padBottom(screenHeight * 0.025f);
-        table.row();
-    }
-
-    /**
-     * Ajoute le bouton charger partie
-     * @param table la table où ajouter
-     * @param screenWidth largeur de l'écran
-     * @param screenHeight hauteur de l'écran
-     * @param action ce qui se passe au clic
-     */
-    private void addLoadGameButton(Table table, float screenWidth, float screenHeight, Runnable action) {
-        HoverButton button = new HoverButton(assets.getButtonLoadGame(), action);
-        buttons.add(button);
-        table.add(button.getImage())
-            .width(screenWidth * 0.3f)
-            .height(screenHeight * 0.1f)
-            .padBottom(screenHeight * 0.025f);
-        table.row();
+        addButton(table, assets.getButtonNewGame(), screenWidth, screenHeight, action, true);
     }
 
     /**
@@ -124,13 +119,7 @@ public class MenuUI {
      * @param action ce qui se passe au clic
      */
     private void addOptionsButton(Table table, float screenWidth, float screenHeight, Runnable action) {
-        HoverButton button = new HoverButton(assets.getButtonOptions(), action);
-        buttons.add(button);
-        table.add(button.getImage())
-            .width(screenWidth * 0.3f)
-            .height(screenHeight * 0.1f)
-            .padBottom(screenHeight * 0.025f);
-        table.row();
+        addButton(table, assets.getButtonOptions(), screenWidth, screenHeight, action, true);
     }
 
     /**
@@ -141,10 +130,6 @@ public class MenuUI {
      * @param action ce qui se passe au clic
      */
     private void addQuitButton(Table table, float screenWidth, float screenHeight, Runnable action) {
-        HoverButton button = new HoverButton(assets.getButtonQuit(), action);
-        buttons.add(button);
-        table.add(button.getImage())
-            .width(screenWidth * 0.3f)
-            .height(screenHeight * 0.1f);
+        addButton(table, assets.getButtonQuit(), screenWidth, screenHeight, action, false);
     }
 }

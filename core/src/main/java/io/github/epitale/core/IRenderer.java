@@ -75,5 +75,6 @@ public interface IRenderer {
      */
     void drawRect(float x, float y, float width, float height);
 
+    // Note: exposes LibGDX Batch directly, breaking framework abstraction. Required by BitmapFont rendering.
     Batch getSpriteBatch();
 }

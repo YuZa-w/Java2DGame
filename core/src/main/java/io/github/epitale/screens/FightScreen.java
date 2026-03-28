@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.viewport.FitViewport;
@@ -14,18 +15,19 @@ import io.github.epitale.Main;
 import io.github.epitale.core.BaseScreen;
 import io.github.epitale.core.IRenderer;
 import io.github.epitale.entity.Enemy;
-import io.github.epitale.screens.exploration.ExplorationDialogue;
-import io.github.epitale.screens.fight.*;
+import io.github.epitale.screens.ui.DialogueBox;
+import io.github.epitale.screens.fight.BattleBox;
+import io.github.epitale.screens.fight.BossConfig;
+import io.github.epitale.screens.fight.CombatManager;
+import io.github.epitale.screens.fight.HealthBar;
+import io.github.epitale.screens.fight.Projectile;
+import io.github.epitale.utils.DisplayConstants;
 import io.github.epitale.utils.GameStateManager;
-
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
 
 /**
  * ecran de combat undertale
- * affiche le boss, sa barre de vie et le mini-jeu d esquive
- * gere les degats, le game over et la victoire
+ * gere le rendu du boss, des barres de vie et du mini-jeu d'esquive
+ * la logique de combat est deleguee a CombatManager
  */
 public class FightScreen extends BaseScreen {
 
@@ -36,6 +38,7 @@ public class FightScreen extends BaseScreen {
     private ShapeRenderer shapeRenderer;
     private BitmapFont font;
     private BitmapFont smallFont;
+    private final GlyphLayout glyphLayout = new GlyphLayout();
 
     private Enemy boss;
     private Texture bossTexture;
@@ -43,35 +46,22 @@ public class FightScreen extends BaseScreen {
     private float bossWidth, bossHeight;
     private String bossName;
 
-    private ExplorationDialogue dialogue;
+    private DialogueBox dialogue;
     private boolean dialogueLaunched = false;
-    private boolean combatStarted = false;
+    private boolean combatStarted    = false;
 
-    // Elements de combat
-    private BattleBox battleBox;
-    private PlayerHeart playerHeart;
-    private BossHealthBar bossHealthBar;
-    private PlayerHealthBar playerHealthBar;
-    private ProjectilePattern pattern;
-    private List<Projectile> projectiles;
+    private CombatManager combatManager;
+    private HealthBar bossHealthBar;
+    private HealthBar playerHealthBar;
 
-    // Resolution virtuelle fixe
-    private static final float VIRTUAL_WIDTH = 1280f;
-    private static final float VIRTUAL_HEIGHT = 720f;
+    private boolean gameOver    = false;
+    private boolean victory     = false;
+    private float   endTimer    = 0f;
+    private boolean endHandled  = false;
+    private boolean cleanedUp   = false;
 
-    // Statistiques de combat
-    private int playerMaxHp = 100;
-    private int playerCurrentHp = 100;
-
-    // Timer pour degats auto au boss
-    private float survivalTimer = 0f;
-    private float survivalRequired = 5f;
-    private int survivalDamage = 10;
-
-    // Etats de fin
-    private boolean gameOver = false;
-    private boolean victory = false;
-    private float endTimer = 0f;
+    private static final float VIRTUAL_WIDTH  = DisplayConstants.VIRTUAL_WIDTH;
+    private static final float VIRTUAL_HEIGHT = DisplayConstants.VIRTUAL_HEIGHT;
 
     public FightScreen(Main game, IRenderer renderer) {
         super(renderer);
@@ -86,7 +76,6 @@ public class FightScreen extends BaseScreen {
         Gdx.input.setInputProcessor(stage);
         shapeRenderer = new ShapeRenderer();
 
-        // Camera et viewport pour resolution virtuelle fixe
         gameCamera = new OrthographicCamera();
         gameViewport = new FitViewport(VIRTUAL_WIDTH, VIRTUAL_HEIGHT, gameCamera);
         gameCamera.position.set(VIRTUAL_WIDTH / 2f, VIRTUAL_HEIGHT / 2f, 0);
@@ -94,94 +83,74 @@ public class FightScreen extends BaseScreen {
 
         font = new BitmapFont();
         font.getData().setScale(2f);
-        font.getRegion().getTexture().setFilter(
-            Texture.TextureFilter.Linear,
-            Texture.TextureFilter.Linear
-        );
+        font.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
 
         smallFont = new BitmapFont();
         smallFont.getData().setScale(1.3f);
-        smallFont.getRegion().getTexture().setFilter(
-            Texture.TextureFilter.Linear,
-            Texture.TextureFilter.Linear
-        );
+        smallFont.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
 
-        boss = GameStateManager.getInstance(game).getCurrentEnemy();
+        boss = GameStateManager.getInstance().getCurrentEnemy();
 
         if (boss != null) {
-            // Definir le nom du boss
-            if (boss.getBossId().equals("boss1")) {
-                bossName = "Kevin";
-            } else if (boss.getBossId().equals("boss2")) {
-                bossName = "Ludovaik";
-            } else {
-                bossName = "Boss";
+            BossConfig config = BossConfig.forId(boss.getBossId());
+            bossName = config.name;
+
+            try {
+                bossTexture = new Texture(Gdx.files.internal(config.texturePath));
+            } catch (Exception e) {
+                Gdx.app.error("FightScreen", "Texture boss introuvable : " + config.texturePath);
             }
 
-            String texturePath = "entities/" + boss.getBossId() + ".png";
-            bossTexture = new Texture(Gdx.files.internal(texturePath));
-
-            // Position selon le boss (utilise resolution virtuelle)
-            if (boss.getBossId().equals("boss2")) {
-                // Boss2 (Ludovaik) : plus petit et plus haut
-                float maxBossHeight = VIRTUAL_HEIGHT * 0.25f;
-                float ratio = maxBossHeight / bossTexture.getHeight();
-                bossWidth = bossTexture.getWidth() * ratio;
-                bossHeight = bossTexture.getHeight() * ratio;
-                bossX = (VIRTUAL_WIDTH - bossWidth) / 2f;
-                bossY = VIRTUAL_HEIGHT - bossHeight - 30f;
-            } else {
-                // Boss1 (Kevin) : position normale
-                float maxBossHeight = VIRTUAL_HEIGHT * 0.3f;
-                float ratio = maxBossHeight / bossTexture.getHeight();
-                bossWidth = bossTexture.getWidth() * ratio;
-                bossHeight = bossTexture.getHeight() * ratio;
-                bossX = (VIRTUAL_WIDTH - bossWidth) / 2f;
-                bossY = VIRTUAL_HEIGHT - bossHeight - 80f;
+            if (bossTexture != null) {
+                positionBoss();
             }
 
             initCombatElements();
         }
 
-        dialogue = new ExplorationDialogue();
+        dialogue = new DialogueBox();
         dialogue.initialize(stage);
 
         initPauseMenu(game);
     }
 
     /**
-     * initialise les elements du combat
+     * calcule la position et la taille d'affichage du boss
+     */
+    private void positionBoss() {
+        float maxHeight = boss.getBossId().equals(BossConfig.BOSS_ID_2)
+            ? VIRTUAL_HEIGHT * 0.25f
+            : VIRTUAL_HEIGHT * 0.3f;
+        float yOffset = boss.getBossId().equals(BossConfig.BOSS_ID_2) ? 30f : 80f;
+
+        float ratio = maxHeight / bossTexture.getHeight();
+        bossWidth  = bossTexture.getWidth()  * ratio;
+        bossHeight = bossTexture.getHeight() * ratio;
+        bossX = (VIRTUAL_WIDTH  - bossWidth)  / 2f;
+        bossY = VIRTUAL_HEIGHT  - bossHeight  - yOffset;
+    }
+
+    /**
+     * initialise la battle box, le gestionnaire de combat et les barres de vie
      */
     private void initCombatElements() {
-        // Battle box au centre-bas
-        float boxWidth = 400f;
+        float boxWidth  = 400f;
         float boxHeight = 200f;
         float boxX = (VIRTUAL_WIDTH - boxWidth) / 2f;
         float boxY = 100f;
-        battleBox = new BattleBox(boxX, boxY, boxWidth, boxHeight);
+        BattleBox battleBox = new BattleBox(boxX, boxY, boxWidth, boxHeight);
 
-        // Coeur au centre de la box
-        float heartX = boxX + boxWidth / 2f - 8f;
-        float heartY = boxY + boxHeight / 2f - 8f;
-        playerHeart = new PlayerHeart(heartX, heartY);
+        combatManager = new CombatManager(boss, battleBox);
 
-        // Barre de vie du boss (TOUJOURS centrée pour tous les boss)
-        float bossBarWidth = 300f;
-        float bossBarHeight = 20f;
-        float bossBarX = (VIRTUAL_WIDTH - bossBarWidth) / 2f; // Centré
-        float bossBarY = bossY - 40f;
-        bossHealthBar = new BossHealthBar(bossBarX, bossBarY, bossBarWidth, bossBarHeight, boss.getMaxHp());
+        float bossBarWidth = 300f, bossBarHeight = 20f;
+        bossHealthBar = new HealthBar(
+            (VIRTUAL_WIDTH - bossBarWidth) / 2f, bossY - 40f,
+            bossBarWidth, bossBarHeight, boss.getMaxHp(), Color.YELLOW);
 
-        // Barre de vie du joueur
-        float playerBarWidth = 200f;
-        float playerBarHeight = 20f;
-        float playerBarX = 50f;
-        float playerBarY = VIRTUAL_HEIGHT - 50f;
-        playerHealthBar = new PlayerHealthBar(playerBarX, playerBarY, playerBarWidth, playerBarHeight, playerMaxHp);
-
-        // Pattern de projectiles
-        pattern = new ProjectilePattern(boss.getBossId(), battleBox);
-        projectiles = new ArrayList<>();
+        float playerBarWidth = 200f, playerBarHeight = 20f;
+        playerHealthBar = new HealthBar(
+            50f, VIRTUAL_HEIGHT - 50f,
+            playerBarWidth, playerBarHeight, combatManager.getPlayerMaxHp(), Color.GREEN);
     }
 
     @Override
@@ -191,20 +160,17 @@ public class FightScreen extends BaseScreen {
 
     @Override
     public void update(float deltaTime) {
-        // Game Over ou Victoire - TOUJOURS traiter en premier
         if (gameOver || victory) {
             handleEndState(deltaTime);
             return;
         }
 
         handlePauseInput();
-
         if (isPaused()) {
             pauseMenu.update(deltaTime);
             return;
         }
 
-        // Lancer le dialogue au debut
         if (!dialogueLaunched && boss != null) {
             dialogue.startDialogue(boss.getBossId());
             dialogueLaunched = true;
@@ -212,183 +178,82 @@ public class FightScreen extends BaseScreen {
 
         dialogue.update(deltaTime);
 
-        // Dialogue visible
         if (dialogue.isDialogueVisible()) {
-            if (Gdx.input.justTouched()) {
-                dialogue.advance();
-            }
+            if (Gdx.input.justTouched()) dialogue.advance();
             stage.act(deltaTime);
             return;
         }
 
-        // Demarrer le combat apres le dialogue
-        if (!combatStarted) {
-            combatStarted = true;
-        }
+        if (!combatStarted) combatStarted = true;
 
-        // Logique de combat
-        updateCombat(deltaTime);
+        combatManager.update(deltaTime);
+        bossHealthBar.setCurrentHp(combatManager.getBossHp());
+        playerHealthBar.setCurrentHp(combatManager.getPlayerHp());
+        gameOver = combatManager.isGameOver();
+        victory  = combatManager.isVictory();
+
         stage.act(deltaTime);
     }
 
     /**
-     * met a jour la logique du combat
-     */
-    private void updateCombat(float deltaTime) {
-        playerHeart.update(deltaTime, battleBox);
-        pattern.update(deltaTime, projectiles);
-
-        // Timer de survie (pour degats auto au boss)
-        survivalTimer += deltaTime;
-
-        // Si on survit 5 secondes sans etre touche, degats au boss
-        if (survivalTimer >= survivalRequired) {
-            boss.takeDamage(survivalDamage);
-            survivalTimer = 0f;
-            System.out.println("Survie parfaite ! Boss prend " + survivalDamage + " degats ! HP : " + boss.getCurrentHp());
-        }
-
-        // Mise a jour des projectiles
-        Iterator<Projectile> iter = projectiles.iterator();
-        while (iter.hasNext()) {
-            Projectile proj = iter.next();
-            proj.update(deltaTime);
-
-            // Collision avec le coeur
-            if (proj.collidesWith(playerHeart)) {
-                int damage = getDamageFromBoss();
-                takeDamage(damage);
-                survivalTimer = 0f;
-                iter.remove();
-                continue;
-            }
-
-            // Retirer si hors de la box
-            if (proj.getY() < battleBox.getY() - 50) {
-                iter.remove();
-            }
-        }
-
-        bossHealthBar.setCurrentHp(boss.getCurrentHp());
-        playerHealthBar.setCurrentHp(playerCurrentHp);
-
-        // Verifier victoire ou defaite
-        if (playerCurrentHp <= 0) {
-            gameOver = true;
-        }
-        if (boss.getCurrentHp() <= 0) {
-            victory = true;
-        }
-    }
-
-    /**
-     * retourne les degats infliges par le boss actuel
-     */
-    private int getDamageFromBoss() {
-        if (boss.getBossId().equals("boss1")) {
-            return 20; // Kevin
-        } else if (boss.getBossId().equals("boss2")) {
-            return 50; // Ludovaik
-        }
-        return 10; // Par defaut
-    }
-
-    /**
-     * le joueur prend des degats
-     */
-    private void takeDamage(int damage) {
-        playerCurrentHp = Math.max(0, playerCurrentHp - damage);
-        playerHealthBar.takeDamage(damage);
-        System.out.println("HIT ! Joueur HP : " + playerCurrentHp);
-    }
-
-    /**
-     * gere l etat de fin (game over ou victoire)
+     * gere l'attente avant retour a l'exploration (game over ou victoire)
      */
     private void handleEndState(float deltaTime) {
+        if (endHandled) return;
         endTimer += deltaTime;
-
-        // Attendre 2 secondes puis retourner
         if (endTimer >= 2f) {
-            Gdx.app.postRunnable(new Runnable() {
-                @Override
-                public void run() {
-                    cleanup();
-                    if (victory) {
-                        GameStateManager.getInstance(game).returnToExplorationAfterVictory();
-                    } else {
-                        GameStateManager.getInstance(game).returnToExploration();
-                    }
+            endHandled = true;
+            Gdx.app.postRunnable(() -> {
+                if (victory) {
+                    GameStateManager.getInstance().returnToExplorationAfterVictory();
+                } else {
+                    GameStateManager.getInstance().returnToExploration();
                 }
             });
-            endTimer = -999f;
         }
     }
 
     @Override
     public void render() {
+        if (cleanedUp) return;
         renderer.clear(0, 0, 0, 1);
 
-        // Appliquer la viewport du jeu
         gameViewport.apply();
         renderer.setProjectionMatrix(gameCamera.combined);
         shapeRenderer.setProjectionMatrix(gameCamera.combined);
 
-        // 1. DESSINER LE BOSS (Texture)
         renderer.begin();
-        if (bossTexture != null) {
-            renderer.draw(bossTexture, bossX, bossY, bossWidth, bossHeight);
-        }
+        if (bossTexture != null) renderer.draw(bossTexture, bossX, bossY, bossWidth, bossHeight);
         renderer.end();
 
-        // 2. DESSINER LES FORMES (ShapeRenderer) - si combat actif
         if (combatStarted && !gameOver && !victory) {
             bossHealthBar.render(shapeRenderer);
             playerHealthBar.render(shapeRenderer);
-            battleBox.render(shapeRenderer);
-            playerHeart.render(shapeRenderer);
-
-            for (Projectile proj : projectiles) {
-                proj.render(shapeRenderer);
-            }
-
+            combatManager.getBattleBox().render(shapeRenderer);
+            combatManager.getPlayerHeart().render(shapeRenderer);
+            for (Projectile proj : combatManager.getProjectiles()) proj.render(shapeRenderer);
             renderSurvivalBar();
-        }
-
-        // 3. DESSINER LES TEXTES (Renderer/SpriteBatch)
-        if (combatStarted && !gameOver && !victory) {
             renderLabels();
         }
 
-        // 4. GAME OVER / VICTOIRE
-        if (gameOver) {
-            renderGameOver();
-        } else if (victory) {
-            renderVictory();
-        }
+        if (gameOver)        renderEndScreen("GAME OVER",  Color.RED);
+        else if (victory)    renderEndScreen("VICTOIRE !", Color.YELLOW);
 
-        // 5. STAGE (Dialogues) - utilise sa propre viewport
         stage.draw();
-
-        // 6. PAUSE MENU
-        if (pauseMenu != null) {
-            pauseMenu.render();
-        }
+        if (pauseMenu != null) pauseMenu.render();
     }
 
     /**
      * affiche la barre de progression de survie
      */
     private void renderSurvivalBar() {
-        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
-        shapeRenderer.setColor(Color.CYAN);
-
-        float barWidth = 150f;
-        float barHeight = 10f;
+        float barWidth = 150f, barHeight = 10f;
         float barX = VIRTUAL_WIDTH - barWidth - 50f;
         float barY = VIRTUAL_HEIGHT - 70f;
+        float progress = combatManager.getSurvivalTimer() / combatManager.getSurvivalRequired();
 
-        float progress = survivalTimer / survivalRequired;
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+        shapeRenderer.setColor(Color.CYAN);
         shapeRenderer.rect(barX, barY, barWidth * progress, barHeight);
         shapeRenderer.end();
 
@@ -404,118 +269,63 @@ public class FightScreen extends BaseScreen {
     private void renderLabels() {
         renderer.begin();
 
-        // Nom du boss (TOUJOURS centré)
         smallFont.setColor(Color.RED);
-        com.badlogic.gdx.graphics.g2d.GlyphLayout bossLayout =
-            new com.badlogic.gdx.graphics.g2d.GlyphLayout(smallFont, bossName);
-        float bossNameX = (VIRTUAL_WIDTH - bossLayout.width) / 2f; // Centré pour tous
-        float bossNameY = bossHealthBar.getY() + 40;
-        smallFont.draw(renderer.getSpriteBatch(), bossName, bossNameX, bossNameY);
+        glyphLayout.setText(smallFont, bossName);
+        smallFont.draw(renderer.getSpriteBatch(), bossName,
+            (VIRTUAL_WIDTH - glyphLayout.width) / 2f,
+            bossHealthBar.getY() + 40f);
 
-        // Nom du joueur (au-dessus de sa barre)
         smallFont.setColor(Color.GREEN);
-        float playerNameX = playerHealthBar.getX() + 5;
-        float playerNameY = playerHealthBar.getY() + 40;
-        smallFont.draw(renderer.getSpriteBatch(), "Voyageur", playerNameX, playerNameY);
+        smallFont.draw(renderer.getSpriteBatch(), "Voyageur",
+            playerHealthBar.getX() + 5f,
+            playerHealthBar.getY() + 40f);
 
-        // Timer d'esquive (EN DESSOUS de la barre bleue)
         smallFont.setColor(Color.CYAN);
-        float timeRemaining = survivalRequired - survivalTimer;
+        float timeRemaining = combatManager.getSurvivalRequired() - combatManager.getSurvivalTimer();
         String timerText = String.format("Esquive : %.1fs", timeRemaining);
-        com.badlogic.gdx.graphics.g2d.GlyphLayout timerLayout =
-            new com.badlogic.gdx.graphics.g2d.GlyphLayout(smallFont, timerText);
-        float timerX = VIRTUAL_WIDTH - timerLayout.width - 50;
-        float timerY = VIRTUAL_HEIGHT - 95;
-        smallFont.draw(renderer.getSpriteBatch(), timerText, timerX, timerY);
+        glyphLayout.setText(smallFont, timerText);
+        smallFont.draw(renderer.getSpriteBatch(), timerText,
+            VIRTUAL_WIDTH - glyphLayout.width - 50f,
+            VIRTUAL_HEIGHT - 95f);
 
         renderer.end();
     }
 
     /**
-     * affiche l ecran de game over
+     * affiche un ecran de fin (game over ou victoire) avec le texte et la couleur donnee
      */
-    private void renderGameOver() {
+    private void renderEndScreen(String text, Color color) {
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
         shapeRenderer.setColor(0, 0, 0, 0.9f);
         shapeRenderer.rect(0, 0, VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
         shapeRenderer.end();
 
         renderer.begin();
-
-        String text = "GAME OVER";
-        font.setColor(Color.RED);
-
-        float textX = (VIRTUAL_WIDTH - 240) / 2f;
-        float textY = (VIRTUAL_HEIGHT / 2f) + 20f;
-
-        font.draw(renderer.getSpriteBatch(), text, textX, textY);
-        renderer.end();
-    }
-
-    /**
-     * affiche l ecran de victoire
-     */
-    private void renderVictory() {
-        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
-        shapeRenderer.setColor(0, 0, 0, 0.9f);
-        shapeRenderer.rect(0, 0, VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
-        shapeRenderer.end();
-
-        renderer.begin();
-
-        String text = "VICTOIRE !";
-        font.setColor(Color.YELLOW);
-
-        float textX = (VIRTUAL_WIDTH - 280) / 2f;
-        float textY = (VIRTUAL_HEIGHT / 2f) + 20f;
-
-        font.draw(renderer.getSpriteBatch(), text, textX, textY);
+        font.setColor(color);
+        glyphLayout.setText(font, text);
+        font.draw(renderer.getSpriteBatch(), text,
+            (VIRTUAL_WIDTH  - glyphLayout.width)  / 2f,
+            (VIRTUAL_HEIGHT / 2f) + glyphLayout.height / 2f);
         renderer.end();
     }
 
     @Override
     public void resize(int width, int height) {
         super.resize(width, height);
-
-        if (stage != null) {
-            stage.getViewport().update(width, height, true);
-        }
-
-        if (gameViewport != null) {
-            gameViewport.update(width, height, true);
-            gameCamera.update();
-        }
+        if (stage != null)        stage.getViewport().update(width, height, true);
+        if (gameViewport != null) { gameViewport.update(width, height, true); gameCamera.update(); }
     }
 
     @Override
     public void cleanup() {
-        if (bossTexture != null) {
-            bossTexture.dispose();
-            bossTexture = null;
-        }
-        if (dialogue != null) {
-            dialogue.dispose();
-            dialogue = null;
-        }
-        if (stage != null) {
-            stage.dispose();
-            stage = null;
-        }
-        if (shapeRenderer != null) {
-            shapeRenderer.dispose();
-            shapeRenderer = null;
-        }
-        if (font != null) {
-            font.dispose();
-            font = null;
-        }
-        if (smallFont != null) {
-            smallFont.dispose();
-            smallFont = null;
-        }
-        if (pauseMenu != null) {
-            pauseMenu.dispose();
-            pauseMenu = null;
-        }
+        if (cleanedUp) return;
+        cleanedUp = true;
+        if (bossTexture != null)  { bossTexture.dispose();  bossTexture = null; }
+        if (dialogue != null)     { dialogue.dispose();     dialogue    = null; }
+        if (stage != null)        { stage.dispose();        stage       = null; }
+        if (shapeRenderer != null){ shapeRenderer.dispose(); shapeRenderer = null; }
+        if (font != null)         { font.dispose();         font        = null; }
+        if (smallFont != null)    { smallFont.dispose();    smallFont   = null; }
+        pauseMenu = null;
     }
 }

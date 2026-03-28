@@ -3,13 +3,12 @@ package io.github.epitale.utils;
 import com.badlogic.gdx.math.Vector2;
 import io.github.epitale.GameState;
 import io.github.epitale.Main;
-import io.github.epitale.adapters.LibGDXRenderer;
 import io.github.epitale.adapters.LibGDXScreenAdapter;
 import io.github.epitale.core.IRenderer;
 import io.github.epitale.core.IScreen;
 import io.github.epitale.entity.Enemy;
 import io.github.epitale.maps.MapEnum;
-import io.github.epitale.screens.*;
+import io.github.epitale.screens.ExplorationScreen;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -26,11 +25,12 @@ public class GameStateManager {
     private Enemy currentEnemy;
     private MapEnum currentBossMap;
     private Vector2 playerPositionBeforeFight;
-    private Set<MapEnum> dialoguesVus;
+    private Set<MapEnum> seenDialogues = new HashSet<>();
+    private Set<String> defeatedBossIds = new HashSet<>();
 
-    private GameStateManager(Main game) {
+    private GameStateManager(Main game, IRenderer renderer) {
         this.game = game;
-        this.renderer = new LibGDXRenderer();
+        this.renderer = renderer;
         this.currentState = GameState.MENU;
         this.currentEnemy = null;
         this.currentBossMap = null;
@@ -40,9 +40,19 @@ public class GameStateManager {
     /**
      * recupere l'instance unique
      */
-    public static GameStateManager getInstance(Main game) {
+    public static GameStateManager getInstance() {
         if (instance == null) {
-            instance = new GameStateManager(game);
+            throw new IllegalStateException("GameStateManager not initialized. Call getInstance(game, renderer) first.");
+        }
+        return instance;
+    }
+
+    /**
+     * initialise et recupere l'instance unique avec un renderer
+     */
+    public static GameStateManager getInstance(Main game, IRenderer renderer) {
+        if (instance == null) {
+            instance = new GameStateManager(game, renderer);
         }
         return instance;
     }
@@ -51,18 +61,13 @@ public class GameStateManager {
      * reinitialise tout pour une nouvelle partie
      */
     public void startNewGame() {
-        // Réinitialiser tous les états
-        currentState = GameState.TUTORIAL;
+        // Réinitialiser tous les états pour une nouvelle partie propre
+        currentState = GameState.EXPLORATION;
         currentEnemy = null;
         currentBossMap = null;
         playerPositionBeforeFight = null;
-
-        // Réinitialiser les dialogues vus
-        if (dialoguesVus == null) {
-            dialoguesVus = new HashSet<>();
-        } else {
-            dialoguesVus.clear();
-        }
+        seenDialogues.clear();
+        defeatedBossIds.clear();
 
         // Créer le nouvel écran
         IScreen newScreen = new ExplorationScreen(game, renderer, MapEnum.SPAWN);
@@ -71,17 +76,31 @@ public class GameStateManager {
     }
 
     /**
+     * marque un boss comme vaincu
+     */
+    public void markBossDefeated(String bossId) {
+        defeatedBossIds.add(bossId);
+    }
+
+    /**
+     * verifie si un boss a deja ete vaincu
+     */
+    public boolean isBossDefeated(String bossId) {
+        return defeatedBossIds.contains(bossId);
+    }
+
+    /**
      * marque un dialogue comme vu pour une map
      */
     public void markDialogueAsSeen(MapEnum map) {
-        dialoguesVus.add(map);
+        seenDialogues.add(map);
     }
 
     /**
      * verifie si le dialogue d une map a deja ete vu
      */
     public boolean hasSeenDialogue(MapEnum map) {
-        return dialoguesVus.contains(map);
+        return seenDialogues.contains(map);
     }
 
     /**
@@ -115,9 +134,8 @@ public class GameStateManager {
     /**
      * sauvegarde la position du joueur avant le combat
      */
-    public void setPlayerPositionBeforeFight(float x, float y) {
-        this.playerPositionBeforeFight = new Vector2(x, y);
-        System.out.println("[GSM] Position joueur sauvegardée : " + x + ", " + y);
+    public void setPlayerPositionBeforeFight(Vector2 position) {
+        this.playerPositionBeforeFight = new Vector2(position);
     }
 
     /**
@@ -127,12 +145,6 @@ public class GameStateManager {
      */
     public void returnToExploration() {
         MapEnum mapToLoad = (currentBossMap != null) ? currentBossMap : MapEnum.SPAWN;
-        System.out.println("[GSM] returnToExploration() GAME OVER - Map: " + mapToLoad);
-
-        com.badlogic.gdx.Screen currentScreen = game.getScreen();
-        if (currentScreen != null && currentScreen instanceof LibGDXScreenAdapter) {
-            currentScreen.hide();
-        }
 
         IScreen newScreen = new ExplorationScreen(game, renderer, mapToLoad);
         LibGDXScreenAdapter adapter = new LibGDXScreenAdapter(newScreen);
@@ -142,8 +154,6 @@ public class GameStateManager {
         // NE PAS RESET currentEnemy - le boss reste présent
         // Reset seulement la position
         playerPositionBeforeFight = null;
-
-        System.out.println("[GSM] Retour après Game Over - Boss toujours présent");
     }
 
     /**
@@ -153,29 +163,20 @@ public class GameStateManager {
      */
     public void returnToExplorationAfterVictory() {
         MapEnum mapToLoad = (currentBossMap != null) ? currentBossMap : MapEnum.SPAWN;
-        String defeatedBossId = (currentEnemy != null) ? currentEnemy.getBossId() : null;
 
-        System.out.println("[GSM] returnToExplorationAfterVictory()");
-        System.out.println("[GSM] Map: " + mapToLoad);
-        System.out.println("[GSM] Position sauvegardée: " + playerPositionBeforeFight);
-        System.out.println("[GSM] Boss vaincu: " + defeatedBossId);
-
-        com.badlogic.gdx.Screen currentScreen = game.getScreen();
-        if (currentScreen != null && currentScreen instanceof LibGDXScreenAdapter) {
-            currentScreen.hide();
+        // Marquer le boss comme vaincu AVANT de créer le nouvel écran
+        // (setScreen appelle onEnter/loadEntities immédiatement)
+        if (currentEnemy != null) {
+            defeatedBossIds.add(currentEnemy.getBossId());
         }
 
-        // IMPORTANT : Passer la position ET le boss vaincu
-        IScreen newScreen = new ExplorationScreen(game, renderer, mapToLoad, playerPositionBeforeFight, defeatedBossId);
+        IScreen newScreen = new ExplorationScreen(game, renderer, mapToLoad, playerPositionBeforeFight);
         LibGDXScreenAdapter adapter = new LibGDXScreenAdapter(newScreen);
         game.setScreen(adapter);
         currentState = GameState.EXPLORATION;
 
-        // Reset
         playerPositionBeforeFight = null;
         currentEnemy = null;
-
-        System.out.println("[GSM] Retour après victoire effectué");
     }
 
     /**
@@ -183,44 +184,13 @@ public class GameStateManager {
      */
     public void setState(GameState newState) {
         this.currentState = newState;
-        IScreen newScreen = createScreen(newState);
+        IScreen newScreen = ScreenFactory.create(newState, game, renderer);
 
         if (newScreen != null) {
             LibGDXScreenAdapter adapter = new LibGDXScreenAdapter(newScreen);
             game.setScreen(adapter);
         }
     }
-
-    /**
-     * cree l'ecran correspondant a l'etat
-     */
-    private IScreen createScreen(GameState state) {
-        switch (state) {
-            case MENU:
-                return new MenuScreen(game, renderer);
-            case TUTORIAL:
-                return new ExplorationScreen(game, renderer, MapEnum.SPAWN);
-            case OPTIONS:
-                return new OptionsScreen(game, renderer);
-            case EXPLORATION:
-                return new GameScreen(game, renderer);
-            case COMBAT:
-                return new FightScreen(game, renderer);
-            default:
-                return null;
-        }
-    }
-
-    private ExplorationScreen explorationScreen;
-
-    public void setExplorationScreen(ExplorationScreen screen) {
-        this.explorationScreen = screen;
-    }
-
-    public ExplorationScreen getExplorationScreen() {
-        return this.explorationScreen;
-    }
-
 
     /**
      * recupere l'etat actuel

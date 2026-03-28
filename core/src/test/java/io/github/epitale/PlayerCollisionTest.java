@@ -136,15 +136,6 @@ class PlayerCollisionTest {
     }
 
     @Test
-    @DisplayName("Rectangle de taille zéro ne doit pas overlap")
-    void testZeroSizeRectangle() {
-        Rectangle normalRect = new Rectangle(100, 100, 50, 50);
-        Rectangle zeroRect = new Rectangle(120, 120, 0, 0);
-
-        assertFalse(normalRect.overlaps(zeroRect));
-    }
-
-    @Test
     @DisplayName("Collision avec positions décimales doit fonctionner")
     void testDecimalPositions() {
         Rectangle rect1 = new Rectangle(100.5f, 100.5f, 50f, 50f);

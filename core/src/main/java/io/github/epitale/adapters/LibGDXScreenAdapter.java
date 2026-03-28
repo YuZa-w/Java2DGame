@@ -64,7 +64,6 @@ public class LibGDXScreenAdapter implements Screen {
     @Override
     public void hide() {
         screen.onExit();
-        screen.cleanup();
     }
 
     /**

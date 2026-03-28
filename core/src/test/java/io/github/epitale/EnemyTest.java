@@ -37,7 +37,6 @@ class EnemyTest {
     @DisplayName("Enemy doit être créé avec le bon bossId")
     void testEnemyCreation() {
         assertEquals("boss1", enemy.getBossId());
-        assertEquals("boss1", enemy.getDialogueId());
         assertEquals(50, enemy.getCurrentHp());
         assertEquals(EntityType.ENEMY, enemy.getType());
     }

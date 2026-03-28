@@ -33,6 +33,7 @@ public class MenuScreen extends BaseScreen {
     private MenuUI ui;
     private List<HoverButton> buttons;
     private int selectedIndex = 0;
+    private TextureRegion cursorRegion;
 
     /**
      * constructeur
@@ -57,9 +58,10 @@ public class MenuScreen extends BaseScreen {
         Gdx.input.setInputProcessor(stage);
         assets = new MenuAssets();
         assets.load();
+        cursorRegion = new TextureRegion(assets.getCursor());
         assets.playMusic();
         ui = new MenuUI(stage, assets);
-        ui.build(this::startNewGame, this::loadGame, this::openOptions, this::quitGame);
+        ui.build(this::startNewGame, this::openOptions, this::quitGame);
         buttons = ui.getButtons();
         selectedIndex = 0;
         updateButtonHover();
@@ -75,15 +77,11 @@ public class MenuScreen extends BaseScreen {
 
     private void startNewGame() {
         assets.stopMusic();
-        GameStateManager.getInstance(game).startNewGame();
-    }
-
-    private void loadGame() {
-        // implementation a venir
+        GameStateManager.getInstance().startNewGame();
     }
 
     private void openOptions() {
-        GameStateManager.getInstance(game).setState(GameState.OPTIONS);
+        GameStateManager.getInstance().setState(GameState.OPTIONS);
     }
 
     private void quitGame() {
@@ -120,8 +118,7 @@ public class MenuScreen extends BaseScreen {
 
             renderer.setProjectionMatrix(stage.getCamera().combined);
             renderer.begin();
-            TextureRegion cursorTex = new TextureRegion(assets.getCursor());
-            renderer.draw(cursorTex, cursorX, cursorY, cursorWidth, cursorHeight);
+            renderer.draw(cursorRegion, cursorX, cursorY, cursorWidth, cursorHeight);
             renderer.end();
         }
     }
@@ -159,12 +156,12 @@ public class MenuScreen extends BaseScreen {
             buttons.get(selectedIndex).click();
         }
 
-        float mouseX = Gdx.input.getX();
-        float mouseY = Gdx.graphics.getHeight() - Gdx.input.getY();
+        Vector2 stageCoords = stage.screenToStageCoordinates(new Vector2(Gdx.input.getX(), Gdx.input.getY()));
         for (int i = 0; i < buttons.size(); i++) {
             Image img = buttons.get(i).getImage();
-            if (img.getX() <= mouseX && mouseX <= img.getX() + img.getWidth()
-                && img.getY() <= mouseY && mouseY <= img.getY() + img.getHeight()) {
+            Vector2 imgPos = img.localToStageCoordinates(new Vector2(0, 0));
+            if (imgPos.x <= stageCoords.x && stageCoords.x <= imgPos.x + img.getWidth()
+                && imgPos.y <= stageCoords.y && stageCoords.y <= imgPos.y + img.getHeight()) {
                 selectedIndex = i;
                 updateButtonHover();
             }
@@ -178,9 +175,9 @@ public class MenuScreen extends BaseScreen {
      */
     @Override
     public void resize(int width, int height) {
-        stage.getViewport().update(width, height, true);
         stage.clear();
-        ui.build(this::startNewGame, this::loadGame, this::openOptions, this::quitGame);
+        stage.getViewport().update(width, height, true);
+        ui.build(this::startNewGame, this::openOptions, this::quitGame);
         buttons = ui.getButtons();
         selectedIndex = 0;
         updateButtonHover();

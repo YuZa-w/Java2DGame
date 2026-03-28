@@ -1,5 +1,6 @@
 package io.github.epitale.maps;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.maps.MapObject;
@@ -17,6 +18,8 @@ public class MapManager {
     private ObjectMap<Rectangle, MapEnum> doorMapTargets = new ObjectMap<>();
     private Player player;
 
+    private static final String DOORS_LAYER = "Doors";
+
     private MapEnum pendingTransition = null;
 
     public MapManager(Player player) {
@@ -27,7 +30,6 @@ public class MapManager {
      * Charge une map et initialise collisions et portes
      */
     public void loadMap(MapEnum mapEnum) {
-        System.out.println("Chargement de la map : " + mapEnum);
 
         MapEnum previousMap = currentMapEnum;
 
@@ -41,11 +43,11 @@ public class MapManager {
             case SPAWN -> currentMap = new Spawn();
             case VILLAGE -> currentMap = new Village();
             case UNDERGROUND -> currentMap = new Underground();
-            case CONNEXION_PATH -> currentMap = new Connexion_path();
+            case CONNEXION_PATH -> currentMap = new ConnexionPath();
             case HOUSE1 -> currentMap = new House1();
             case HOUSE2 -> currentMap = new House2();
             case BOSS -> currentMap = new Boss();
-            case BOSS_FIGHT -> currentMap = new Boss_fight();
+            case BOSS_FIGHT -> currentMap = new BossFight();
         }
 
         currentMapEnum = mapEnum;
@@ -75,9 +77,9 @@ public class MapManager {
     private void setupDoorTargets() {
         doorMapTargets.clear();
 
-        if (currentMap.getMap().getLayers().get("Doors") == null) return;
+        if (currentMap.getMap().getLayers().get(DOORS_LAYER) == null) return;
 
-        for (MapObject obj : currentMap.getMap().getLayers().get("Doors").getObjects()) {
+        for (MapObject obj : currentMap.getMap().getLayers().get(DOORS_LAYER).getObjects()) {
             if (obj instanceof RectangleMapObject rectObj) {
                 Rectangle rect = rectObj.getRectangle();
                 String targetName = obj.getName();
@@ -85,7 +87,7 @@ public class MapManager {
                     try {
                         doorMapTargets.put(rect, MapEnum.valueOf(targetName));
                     } catch (IllegalArgumentException e) {
-                        System.err.println("Map cible invalide : " + targetName);
+                        Gdx.app.error("MapManager", "Map cible invalide : " + targetName);
                     }
                 }
             }
@@ -126,11 +128,30 @@ public class MapManager {
         return pendingTransition;
     }
 
+    public void clearPendingTransition() {
+        pendingTransition = null;
+    }
+
     public boolean hasTransition() {
         return pendingTransition != null;
     }
 
     public AbstractMap getCurrentMap() {
         return currentMap;
+    }
+
+    public MapEnum getCurrentMapEnum() {
+        return currentMapEnum;
+    }
+
+    /**
+     * Dispose la map courante et libere ses ressources (TiledMap, Music, renderer)
+     */
+    public void dispose() {
+        if (currentMap != null) {
+            currentMap.stopSound();
+            currentMap.dispose();
+            currentMap = null;
+        }
     }
 }

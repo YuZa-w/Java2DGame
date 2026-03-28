@@ -36,14 +36,12 @@ public class DialogueManager {
             Json json = new Json();
             DialogueData data = json.fromJson(DialogueData.class, file);
 
+            if (data.getDialogues() == null) return;
             for (Dialogue dialogue : data.getDialogues()) {
                 dialogues.put(dialogue.getId(), dialogue);
             }
-
-            System.out.println(dialogues.size() + " dialogues chargés");
         } catch (Exception e) {
-            System.err.println("Erreur chargement dialogues : " + e.getMessage());
-            e.printStackTrace();
+            Gdx.app.error("DialogueManager", "Erreur chargement dialogues : " + e.getMessage(), e);
         }
     }
 

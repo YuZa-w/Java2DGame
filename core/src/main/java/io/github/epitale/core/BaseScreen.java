@@ -4,7 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import io.github.epitale.Main;
-import io.github.epitale.screens.PauseMenu;
+import io.github.epitale.screens.ui.PauseMenu;
 
 /**
  * classe de base pour tous les ecrans du jeu

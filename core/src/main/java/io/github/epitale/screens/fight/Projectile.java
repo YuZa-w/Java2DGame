@@ -14,7 +14,6 @@ public class Projectile {
     private float radius;
     private float speedX, speedY;
     private Rectangle hitbox;
-    private boolean active;
 
     /**
      * cree un projectile
@@ -30,7 +29,6 @@ public class Projectile {
         this.radius = radius;
         this.speedX = speedX;
         this.speedY = speedY;
-        this.active = true;
         this.hitbox = new Rectangle(x - radius, y - radius, radius * 2, radius * 2);
     }
 
@@ -64,7 +62,5 @@ public class Projectile {
         return hitbox.overlaps(heart.getHitbox());
     }
 
-    public boolean isActive() { return active; }
-    public void setActive(boolean active) { this.active = active; }
     public float getY() { return y; }
 }

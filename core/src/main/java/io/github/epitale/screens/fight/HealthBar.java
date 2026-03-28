@@ -4,38 +4,41 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 
 /**
- * barre de vie du joueur
- * affichee en bas a gauche
+ * barre de vie generique, utilisable pour le joueur ou le boss
+ * la couleur de la barre (hp restants) est definie au constructeur
  */
-public class PlayerHealthBar {
+public class HealthBar {
 
     private float x, y;
     private float width, height;
     private int maxHp;
     private int currentHp;
+    private final Color barColor;
+
     public float getX() { return x; }
     public float getY() { return y; }
 
     /**
-     * cree la barre de vie du joueur
+     * cree la barre de vie
      * @param x position x
      * @param y position y
      * @param width largeur max
      * @param height hauteur
-     * @param maxHp hp maximum du joueur
+     * @param maxHp hp maximum
+     * @param barColor couleur de la barre de hp restants
      */
-    public PlayerHealthBar(float x, float y, float width, float height, int maxHp) {
+    public HealthBar(float x, float y, float width, float height, int maxHp, Color barColor) {
         this.x = x;
         this.y = y;
         this.width = width;
         this.height = height;
         this.maxHp = maxHp;
         this.currentHp = maxHp;
-
+        this.barColor = barColor;
     }
 
     /**
-     * met a jour les hp du joueur
+     * met a jour les hp courants
      * @param currentHp hp actuels
      */
     public void setCurrentHp(int currentHp) {
@@ -43,20 +46,23 @@ public class PlayerHealthBar {
     }
 
     /**
-     * reduit les hp du joueur
+     * reduit les hp
      * @param damage degats subis
      */
     public void takeDamage(int damage) {
-        currentHp = Math.max(0, currentHp - damage);
+        setCurrentHp(currentHp - damage);
     }
 
     /**
-     * verifie si le joueur est mort
+     * verifie si les hp sont a zero
      * @return true si hp = 0
      */
     public boolean isDead() {
         return currentHp <= 0;
     }
+
+    public int getCurrentHp() { return currentHp; }
+    public int getMaxHp() { return maxHp; }
 
     /**
      * dessine la barre de vie
@@ -71,8 +77,8 @@ public class PlayerHealthBar {
         shapeRenderer.setColor(Color.RED);
         shapeRenderer.rect(x, y, width, height);
 
-        // Barre verte (hp restants)
-        shapeRenderer.setColor(Color.GREEN);
+        // Barre coloree (hp restants)
+        shapeRenderer.setColor(barColor);
         shapeRenderer.rect(x, y, width * hpRatio, height);
 
         shapeRenderer.end();
@@ -83,7 +89,4 @@ public class PlayerHealthBar {
         shapeRenderer.rect(x, y, width, height);
         shapeRenderer.end();
     }
-
-    public int getCurrentHp() { return currentHp; }
-    public int getMaxHp() { return maxHp; }
 }

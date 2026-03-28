@@ -8,14 +8,14 @@ import io.github.epitale.core.IRenderer;
  */
 public abstract class Entity {
 
-    protected float x;
-    protected float y;
-    protected float width;
-    protected float height;
-    protected Rectangle bounds;
-    protected int maxHp;
-    protected int currentHp;
-    protected EntityType type;
+    private float x;
+    private float y;
+    private float width;
+    private float height;
+    private Rectangle bounds;
+    private int maxHp;
+    private int currentHp;
+    private EntityType type;
 
     /**
      * construit une entite generique
@@ -50,6 +50,14 @@ public abstract class Entity {
         this.x = x;
         this.y = y;
         bounds.setPosition(x, y);
+    }
+
+    protected void setX(float x) {
+        this.x = x;
+    }
+
+    protected void setY(float y) {
+        this.y = y;
     }
 
     /**
