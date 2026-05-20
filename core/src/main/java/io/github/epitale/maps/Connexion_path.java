@@ -5,17 +5,17 @@ import com.badlogic.gdx.math.Vector2;
  * map representing the connexion_path zone
  * loads the tmx map and its music
  */
-public class ConnexionPath extends AbstractMap {
+public class Connexion_path extends AbstractMap {
 
     /**
      * creates the connexion_path map
      * loads the map file and its associated music
      */
-    public ConnexionPath() {
+    public Connexion_path() {
         super(MapEnum.CONNEXION_PATH.getPath(),"sounds/connexion_path.wav");
-        setDefaultSpawnPoint(new Vector2(95, 470));
+        defaultSpawnPoint = new Vector2(95, 470);
 
-        addSpawnPoint(MapEnum.VILLAGE, new Vector2(1520, 470));
+        spawnPoints.put(MapEnum.VILLAGE, new Vector2(1520, 470));
     }
 
     /**

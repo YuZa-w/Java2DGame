@@ -90,16 +90,16 @@ class BaseScreenTest {
         public void drawRect(float x, float y, float width, float height) {}
 
         @Override
-        public Batch getSpriteBatch() {
-            return null;
-        }
-
-        @Override
         public void setProjectionMatrix(Matrix4 combined) {}
 
         @Override
         public void dispose() {
             disposed = true;
+        }
+
+        @Override
+        public Batch getSpriteBatch() {
+            return null;
         }
     }
 

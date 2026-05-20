@@ -10,8 +10,6 @@ public class Dialogue {
     private List<DialogueChoice> choices;
     private HashMap<String, ResponseData> responses;
 
-
-    // Getters
     public String getId() { return id; }
     public String getNpc() { return npc != null ? npc : ""; }
     public String getText() { return text; }
@@ -22,7 +20,7 @@ public class Dialogue {
      */
     public String getResponse(String responseId) {
         if (responses != null && responses.containsKey(responseId)) {
-            return responses.get(responseId).getText();
+            return responses.get(responseId).text;
         }
         return "";
     }
@@ -32,7 +30,24 @@ public class Dialogue {
      */
     public String getNextDialogue(String responseId) {
         if (responses != null && responses.containsKey(responseId)) {
-            return responses.get(responseId).getNext();
+            return responses.get(responseId).next;
+        }
+        return null;
+    }
+
+    /**
+     * @param responseId gère la première fin
+     */
+    public boolean isEnd(String responseId) {
+        if (responses != null && responses.containsKey(responseId)) {
+            return responses.get(responseId).end;
+        }
+        return false;
+    }
+
+    public String getEnding(String responseId) {
+        if (responses != null && responses.containsKey(responseId)) {
+            return responses.get(responseId).ending;
         }
         return null;
     }
@@ -41,10 +56,9 @@ public class Dialogue {
      * Classe interne pour les réponses
      */
     public static class ResponseData {
-        private String text;
-        private String next;
-
-        public String getText() { return text; }
-        public String getNext() { return next; }
+        public String text;
+        public String next;
+        public String ending;
+        public boolean end;
     }
 }

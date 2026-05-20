@@ -14,9 +14,7 @@ public class House1 extends AbstractMap {
      */
     public House1() {
         super(MapEnum.HOUSE1.getPath(), "sounds/house.wav");
-        setDefaultSpawnPoint(new Vector2(1177, 263));
-        // Retour vers le village : devant l'entree de house1
-        addSpawnPoint(MapEnum.VILLAGE, new Vector2(1150, 440));
+        defaultSpawnPoint = new Vector2(1177, 263);
     }
 
     /**

@@ -4,12 +4,10 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import io.github.epitale.GameState;
 import io.github.epitale.Main;
@@ -20,26 +18,22 @@ import io.github.epitale.entity.NPC;
 import io.github.epitale.entity.Player;
 import io.github.epitale.maps.MapEnum;
 import io.github.epitale.maps.MapManager;
-import io.github.epitale.screens.exploration.EntityLoader;
-import io.github.epitale.screens.ui.DialogueBox;
-import io.github.epitale.screens.fight.BossConfig;
-import io.github.epitale.utils.DialogueIds;
-import io.github.epitale.utils.DisplayConstants;
+import io.github.epitale.screens.exploration.ExplorationDialogue;
 import io.github.epitale.utils.GameStateManager;
 import io.github.epitale.utils.InputManager;
-import io.github.epitale.utils.PlayerAction;
 import io.github.epitale.utils.PlayerAnimations;
-import io.github.epitale.utils.SettingsManager;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
- * Écran d'exploration complet avec gestion des PNJ, ennemis et dialogues
+ * ecran d'exploiration du jeu, gere la map, le joueur et les pnj
+ * implemente le systeme de dialogue et les interactions
+ * camera qui suit le joueur
  */
 public class ExplorationScreen extends BaseScreen {
-
-    private static final boolean DEBUG_COLLISIONS = false;
 
     private final Main game;
     private Stage stage;
@@ -50,18 +44,16 @@ public class ExplorationScreen extends BaseScreen {
     private Player player;
     private MapManager mapManager;
     private PlayerAnimations playerAnimations;
-    private DialogueBox dialogue;
+    private ExplorationDialogue dialogue;
 
     private List<Enemy> enemies;
     private List<NPC> npcs;
 
-    private MapEnum initialMapEnum;
+    private MapEnum currentMapEnum;
+    private Set<MapEnum> dialoguesVus;
 
     private Vector2 customSpawnPosition = null;
-
-    private ShapeRenderer shapeRenderer;
-    private List<Texture> entityTextures = new ArrayList<>();
-    private Runnable volumeListener;
+    private String defeatedBossId = null;
 
     /**
      * Constructeur de l'écran d'exploration.
@@ -73,17 +65,24 @@ public class ExplorationScreen extends BaseScreen {
     public ExplorationScreen(Main game, IRenderer renderer, MapEnum startingMap) {
         super(renderer);
         this.game = game;
-        this.initialMapEnum = startingMap;
+        this.currentMapEnum = startingMap;
     }
 
     /**
      * Constructeur avec position de spawn personnalisée (pour retour après victoire)
+     *
+     * @param game instance du jeu
+     * @param renderer renderer
+     * @param startingMap map de départ
+     * @param playerPosition position custom du joueur
+     * @param defeatedBossId ID du boss vaincu à ne pas recharger
      */
-    public ExplorationScreen(Main game, IRenderer renderer, MapEnum startingMap, Vector2 playerPosition) {
+    public ExplorationScreen(Main game, IRenderer renderer, MapEnum startingMap, Vector2 playerPosition, String defeatedBossId) {
         super(renderer);
         this.game = game;
-        this.initialMapEnum = startingMap;
+        this.currentMapEnum = startingMap;
         this.customSpawnPosition = playerPosition;
+        this.defeatedBossId = defeatedBossId;
     }
 
     /**
@@ -97,115 +96,125 @@ public class ExplorationScreen extends BaseScreen {
         stage = new Stage(new ScreenViewport());
         Gdx.input.setInputProcessor(stage);
 
-        // Caméra
+        dialoguesVus = new HashSet<>();
+
         camera = new OrthographicCamera();
-        gameViewport = new FitViewport(DisplayConstants.DEFAULT_WIDTH, DisplayConstants.DEFAULT_HEIGHT, camera);
-        camera.position.set(DisplayConstants.DEFAULT_WIDTH / 2f, DisplayConstants.DEFAULT_HEIGHT / 2f, 0);
+        gameViewport = new FitViewport(1280, 720, camera);
+        camera.position.set(640, 360, 0);
 
         playerAnimations = new PlayerAnimations();
-        player = new Player(100, 100, playerAnimations);
+        player = new Player(100, 100, playerAnimations.getIdleFrame(), playerAnimations.getWalkRight());
 
-// CHARGER LA MAP D'ABORD (avant de positionner le joueur)
-        mapManager = new MapManager(player);
-        mapManager.loadMap(initialMapEnum);
-
-// ENSUITE appliquer la position custom (APRÈS le chargement de la map)
         if (customSpawnPosition != null) {
-            player.setPosition(customSpawnPosition);
+            System.out.println("[EXPLORATION] Position custom : " + customSpawnPosition.x + ", " + customSpawnPosition.y);
+            player.setPosition(customSpawnPosition.x, customSpawnPosition.y);
             customSpawnPosition = null;
         }
 
-        if (DEBUG_COLLISIONS) {
-            if (shapeRenderer != null) shapeRenderer.dispose();
-            shapeRenderer = new ShapeRenderer();
-        }
+        mapManager = new MapManager(player);
+        mapManager.loadMap(currentMapEnum);
 
-        volumeListener = () -> {
-            if (mapManager.getCurrentMap() != null) {
-                mapManager.getCurrentMap().setMusicVolume(SettingsManager.getInstance().getVolume());
-            }
-        };
-        SettingsManager.getInstance().addVolumeListener(volumeListener);
-
-        dialogue = new DialogueBox();
+        dialogue = new ExplorationDialogue();
         dialogue.initialize(stage);
+        dialogue.setEndingHandler(text -> game.setScreen(new BadEndScreen(game, text)));
 
-        loadEntities(initialMapEnum);
-        startMapDialogue(initialMapEnum);
+        loadEntities(currentMapEnum);
+
+        if (defeatedBossId == null) {
+            startMapDialogue(currentMapEnum);
+        }
 
         initPauseMenu(game);
     }
 
     /**
      * Lance le dialogue d'introduction selon la map
-     * Utilise le tracker global du GameStateManager
+     * Chaque dialogue ne se lance qu'une seule fois
      */
     private void startMapDialogue(MapEnum map) {
-        // Vérifier dans le GameStateManager si déjà vu
-        if (GameStateManager.getInstance().hasSeenDialogue(map)) {
+        if (dialoguesVus.contains(map)) {
             return;
         }
 
-        // Marquer comme vu dans le GameStateManager
-        GameStateManager.getInstance().markDialogueAsSeen(map);
+        dialoguesVus.add(map);
 
         switch (map) {
             case SPAWN:
-                dialogue.startDialogue(DialogueIds.SPAWN);
+                dialogue.startDialogue("spawn");
                 break;
+
             case UNDERGROUND:
-                dialogue.startDialogue(DialogueIds.PATH_TO_BOSS);
+                dialogue.startDialogue("path_to_boss");
                 break;
-            case BOSS_FIGHT:
-                dialogue.startDialogue(BossConfig.BOSS_ID_2);
-                break;
-            default:
-                break;
+
         }
     }
 
+    /**
+     * Charge les enemies et NPCs selon la map
+     * Charge les ennemis et pnj en fonction de la map.
+     *
+     * @param map map actuelle
+     */
     private void loadEntities(MapEnum map) {
-        for (Texture t : entityTextures) t.dispose();
-        entityTextures.clear();
         enemies = new ArrayList<>();
         npcs = new ArrayList<>();
-        EntityLoader.load(map, enemies, npcs, entityTextures);
-    }
 
-    private void handleInteractions() {
-        // Interaction avec les NPC uniquement si le joueur appuie sur la touche
-        if (Gdx.input.isKeyJustPressed(inputManager.getKey(PlayerAction.ACTION))) {
-            for (NPC npc : npcs) {
-                if (npc.isInRange(player.getX(), player.getY())) {
-                    String dialogueId = npc.getDialogueId();
-                    if (dialogueId != null && !dialogueId.isEmpty()) {
-                        dialogue.startDialogue(dialogueId);
-                        return;
-                    }
+        switch (map) {
+            case SPAWN:
+                Texture daselTex = new Texture("images/dasel/dasel de devant qui bouge pas.png");
+                npcs.add(new NPC(800, 535, daselTex, "meet_dasel", 1.4f));
+                break;
+
+            case UNDERGROUND:
+                if (defeatedBossId == null || !defeatedBossId.equals("boss1")) {
+                    Texture texBoss1 = new Texture("entities/boss1_face.png");
+                    enemies.add(new Enemy(878, 404, texBoss1, 50, "boss1", 0.5f));
+                } else {
+                    System.out.println("[EXPLORATION] Boss1 (Felipe) vaincu - ne pas recharger");
                 }
-            }
-        }
+                break;
 
-        // Interaction avec les ennemis / boss : automatique au contact
-        for (Enemy enemy : enemies) {
-            if (enemy.isInRange(player.getX(), player.getY())) {
-                mapManager.stopCurrentMapMusic();
+            case BOSS_FIGHT:
+                if (defeatedBossId == null || !defeatedBossId.equals("boss2")) {
+                    Texture texBoss2 = new Texture("entities/boss2_face.png");
+                    enemies.add(new Enemy(780, 500, texBoss2, 100, "boss2", 0.7f));
+                } else {
+                    System.out.println("[EXPLORATION] Boss2 (Roi Ludovick) vaincu - ne pas recharger");
+                }
+                break;
 
-                GameStateManager gsm = GameStateManager.getInstance();
-                gsm.setCurrentEnemy(enemy);
-                gsm.setCurrentBossMap(mapManager.getCurrentMapEnum());
-                gsm.setPlayerPositionBeforeFight(new Vector2(player.getX(), player.getY()));
-                gsm.setState(GameState.COMBAT);
-                return;
-            }
+            case VILLAGE:
+                Texture npcVillageTex = new Texture("images/npc/fantom.png");
+                npcs.add(new NPC(800, 450, npcVillageTex, "npc_village_1", 0.06f));
+                npcs.add(new NPC(1030, 520, npcVillageTex, "npc_village_2", 0.06f));
+                npcs.add(new NPC(1360, 520, npcVillageTex, "npc_village_3", 0.06f));
+                break;
+
+            case HOUSE1:
+                Texture npcHouse1Tex = new Texture("images/npc/cat.png");
+                npcs.add(new NPC(613, 156, npcHouse1Tex, "npc_house1", 0.08f));
+                break;
+
+            case HOUSE2:
+                Texture npcHouse2Tex = new Texture("images/npc/fantom.png");
+                npcs.add(new NPC(665, 190, npcHouse2Tex, "npc_house2", 0.08f));
+                break;
         }
     }
 
+    /**
+     * recois les entrées utilisateur.
+     */
     @Override
     protected void resumeInputProcessor() {
         Gdx.input.setInputProcessor(stage);
     }
 
+    /**
+     * met a jour la logique de l'écran
+     * @param deltaTime temps ecoulé depuis al derniere frame
+     */
     @Override
     public void update(float deltaTime) {
         handlePauseInput();
@@ -215,10 +224,13 @@ public class ExplorationScreen extends BaseScreen {
             return;
         }
 
+        playerAnimations.update(deltaTime);
         dialogue.update(deltaTime);
 
         if (dialogue.isDialogueVisible()) {
-            if (Gdx.input.justTouched()) dialogue.advance();
+            if (Gdx.input.justTouched()) {
+                dialogue.advance();
+            }
             stage.act(deltaTime);
             return;
         }
@@ -229,15 +241,16 @@ public class ExplorationScreen extends BaseScreen {
         MapEnum targetMap = mapManager.getPendingTransition();
         boolean hadTransition = (targetMap != null);
 
-        if (targetMap == MapEnum.END) {
-            mapManager.clearPendingTransition();
-            GameStateManager.getInstance().setState(GameState.END);
-            return;
+        if (isUndergroundExitBlocked(targetMap)) {
+            mapManager.cancelPendingTransition();
+            hadTransition = false;
+            targetMap = null;
         }
 
         mapManager.executePendingTransition();
 
         if (hadTransition && targetMap != null) {
+            currentMapEnum = targetMap;
             loadEntities(targetMap);
             startMapDialogue(targetMap);
         }
@@ -247,13 +260,47 @@ public class ExplorationScreen extends BaseScreen {
         stage.act(deltaTime);
     }
 
+    private boolean isUndergroundExitBlocked(MapEnum targetMap) {
+        return currentMapEnum == MapEnum.UNDERGROUND
+            && targetMap == MapEnum.CONNEXION_PATH
+            && defeatedBossId == null;
+    }
+
+    /**
+     * gere les interactions entre le joueur, les pnj et les ennemis
+     * lance le dialogue ou combat
+     */
+    private void handleInteractions() {
+        if (Gdx.input.isKeyJustPressed(inputManager.getActionKey())) {
+            for (NPC npc : npcs) {
+                if (npc.isInRange(
+                    player.getX() + player.getWidth() / 2f,
+                    player.getY() + player.getHeight() / 2f
+                )) {
+                    dialogue.startDialogue(npc.getDialogueId());
+                    return;
+                }
+            }
+            for (Enemy enemy : enemies) {
+                if (enemy.isInRange(player.getX(), player.getY())) {
+                    GameStateManager.getInstance(game).setCurrentEnemy(enemy);
+                    GameStateManager.getInstance(game).setCurrentBossMap(currentMapEnum);
+                    GameStateManager.getInstance(game).setPlayerPositionBeforeFight(player.getX(), player.getY());
+                    GameStateManager.getInstance(game).setState(GameState.COMBAT);
+                    return;
+                }
+            }
+        }
+    }
+
+    /**
+     * met a jour la cam pour suivre le joueur sans depasser les limites
+     */
     private void updateCamera() {
         if (mapManager.getCurrentMap() == null) return;
 
-        int tileW = mapManager.getCurrentMap().getTileWidth();
-        int tileH = mapManager.getCurrentMap().getTileHeight();
-        float mapWidth  = mapManager.getCurrentMap().getMap().getProperties().get("width",  Integer.class) * tileW;
-        float mapHeight = mapManager.getCurrentMap().getMap().getProperties().get("height", Integer.class) * tileH;
+        float mapWidth = mapManager.getCurrentMap().getMap().getProperties().get("width", Integer.class) * 32;
+        float mapHeight = mapManager.getCurrentMap().getMap().getProperties().get("height", Integer.class) * 32;
 
         float targetX = player.getX() + player.getWidth() / 2;
         float targetY = player.getY() + player.getHeight() / 2;
@@ -268,6 +315,9 @@ public class ExplorationScreen extends BaseScreen {
         camera.update();
     }
 
+    /**
+     * dessine tous les elem de l'ecran
+     */
     @Override
     public void render() {
         renderer.clear(0, 0, 0, 1);
@@ -290,26 +340,17 @@ public class ExplorationScreen extends BaseScreen {
 
         renderer.end();
 
-        if (DEBUG_COLLISIONS) renderCollisions();
         stage.draw();
 
         if (pauseMenu != null) pauseMenu.render();
     }
 
-    private void renderCollisions() {
-        if (mapManager.getCurrentMap() == null) return;
-
-        shapeRenderer.setProjectionMatrix(camera.combined);
-        shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
-        shapeRenderer.setColor(1, 0, 0, 1);
-
-        for (Rectangle rect : mapManager.getCurrentMap().getCollisionRectangles()) {
-            shapeRenderer.rect(rect.x, rect.y, rect.width, rect.height);
-        }
-
-        shapeRenderer.end();
-    }
-
+    /**
+     * redimensionne la viewport et le stage lors d'un changement de taille.
+     *
+     * @param width  nouvelle largeur
+     * @param height nouvelle hauteur
+     */
     @Override
     public void resize(int width, int height) {
         super.resize(width, height);
@@ -317,34 +358,22 @@ public class ExplorationScreen extends BaseScreen {
         if (gameViewport != null) gameViewport.update(width, height, true);
     }
 
+    /**
+     * libère les ressources de l'écran.
+     */
     @Override
-    public void onExit() {
-        super.onExit();
-        // Retirer le volume listener immédiatement pour éviter son accumulation
-        // sans disposer les ressources audio (évite le timeout ALSA/PulseAudio sur WSL2)
-        if (volumeListener != null) {
-            SettingsManager.getInstance().removeVolumeListener(volumeListener);
-            volumeListener = null;
-        }
-        if (mapManager != null) {
+    public void hide() {
+        super.hide();
+        if (mapManager != null && GameStateManager.getInstance(game).getCurrentState() != GameState.COMBAT) {
             mapManager.stopCurrentMapMusic();
         }
     }
 
     @Override
     public void cleanup() {
-        if (volumeListener != null) {
-            SettingsManager.getInstance().removeVolumeListener(volumeListener);
-            volumeListener = null;
-        }
-        if (mapManager != null) mapManager.dispose();
+        if (mapManager != null) mapManager.disposeCurrentMap();
         if (stage != null) stage.dispose();
         if (dialogue != null) dialogue.dispose();
-        if (playerAnimations != null) playerAnimations.dispose();
-        if (shapeRenderer != null) shapeRenderer.dispose();
-        for (Texture t : entityTextures) {
-            t.dispose();
-        }
-        entityTextures.clear();
+        if (pauseMenu != null) pauseMenu.dispose();
     }
 }

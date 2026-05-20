@@ -11,6 +11,11 @@ public enum GameState {
     MENU,
 
     /**
+     * État du tutoriel
+     */
+    TUTORIAL,
+
+    /**
      * État des options (résolutions, volume, contrôles)
      */
     OPTIONS,
@@ -21,12 +26,12 @@ public enum GameState {
     EXPLORATION,
 
     /**
-     * État de combat
+     * État de dialogue avec un PNJ
      */
-    COMBAT,
+    DIALOGUE,
 
     /**
-     * Écran de fin de jeu
+     * État de combat
      */
-    END
+    COMBAT
 }

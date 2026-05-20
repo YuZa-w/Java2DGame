@@ -100,19 +100,14 @@ public class LibGDXRenderer implements IRenderer {
     public void drawRect(float x, float y, float width, float height,
                          float r, float g, float b, float a) {
 
-        boolean wasBatchDrawing = batch.isDrawing();
-        if (wasBatchDrawing) {
-            batch.end(); // arrete le batch avant d utiliser le shape renderer
-        }
+        batch.end();
 
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
         shapeRenderer.setColor(r, g, b, a);
         shapeRenderer.rect(x, y, width, height);
         shapeRenderer.end();
 
-        if (wasBatchDrawing) {
-            batch.begin(); // relance le batch apres dessin seulement s il etait actif
-        }
+        batch.begin();
     }
 
     /**

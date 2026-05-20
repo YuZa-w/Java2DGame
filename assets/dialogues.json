@@ -3,7 +3,7 @@
     {
       "id": "spawn",
       "npc": null,
-      "text": "Tu apparais dans une vaste cour. L'air est froid et silencieux. Devant toi, une silhouette tremblante s'avance.",
+      "text": "Tu te réveilles dans une grande cour silencieuse.\nTu ne sais pas comment tu es arrivé ici.\nAu loin, une petite silhouette tremble et regarde autour d'elle.",
       "choices": [
         {
           "id": "approach_dasel",
@@ -11,151 +11,191 @@
         },
         {
           "id": "explore_cave",
-          "text": "Explorer la grotte d'abord"
+          "text": "Observer la cour avant d'approcher"
         }
       ],
       "responses": {
-        "approach_dasel": { "text": "Une jeune créature panique te voit et recule d'un pas.", "next": "meet_dasel" },
-        "explore_cave": { "text": "Tu avances vers la grotte...", "next": "meet_dasel" }
+        "approach_dasel": {
+          "text": "La jeune créature te voit approcher et sursaute. Elle semble effrayée, mais pas hostile."
+        },
+        "explore_cave": {
+          "text": "La cour est propre, presque trop calme.\nRien ne bouge, jusqu'à ce que la silhouette te remarque et appelle à l'aide."
+        }
       }
     },
+
     {
       "id": "meet_dasel",
       "npc": "Dasel",
-      "text": "AHHHHHHH... Aide-moi...",
+      "text": "Toi... tu n'es pas d'ici, mais tu peux m'aider.\nJe m'appelle Dasel. Valentine vient d'être emmenée par le Roi Ludovick.\nJe n'ai pas réussi à l'arrêter. Aide-moi, je t'en supplie.",
       "choices": [
-        { "id": "help_dasel", "text": "Oui, je vais t'aider à sauver Valentine." },
-        { "id": "ignore_dasel", "text": "Je ne peux pas m'impliquer." }
+        {
+          "id": "help_dasel",
+          "text": "Explique-moi où je suis, puis je t'aiderai."
+        },
+        {
+          "id": "ignore_dasel",
+          "text": "Je ne peux pas m'impliquer."
+        }
       ],
       "responses": {
-        "help_dasel": { "text": "Merci ! Vas dans l'Under...", "next": "felipe_encounter" },
-        "ignore_dasel": { "text": "Quoi ?!...", "next": "spawn" }
+        "help_dasel": {
+          "text": "Merci. Nous sommes à Epitale, près de l'entrée de l'Under.\nFelipe garde le passage, mais c'est le Roi Ludovick qui détient Valentine plus au nord. Suis le chemin, mais reste prudent.",
+          "end": true
+        },
+        "ignore_dasel": {
+          "text": "Dasel baisse les yeux. Sans ton aide, Valentine restera prisonnière.",
+          "ending": "Bah bravo...\nSans votre aide, le Roi Ludovick a transformé Valentine en monstre surpuissant.\nElle a anéanti le village et tous les habitants aux alentours.",
+          "end": true
+        }
       }
     },
+
     {
-      "id": "felipe_encounter",
+      "id": "boss1",
       "npc": "Felipe",
-      "text": "Un monstre apparaît, se tenant droit et fier.",
+      "text": "Tu as suivi Dasel jusqu'ici ? Je suis Felipe, garde du sous-terrain.\nPersonne ne passe tant que le roi ne l'ordonne pas.",
       "choices": [
-        { "id": "fight_felipe", "text": "Combattre Felipe" },
-        { "id": "talk_felipe", "text": "Essayer de parler" }
+        {
+          "id": "fight",
+          "text": "Combattre"
+        },
+        {
+          "id": "mercy",
+          "text": "Épargner"
+        }
       ],
       "responses": {
-        "fight_felipe": { "text": "Le combat commence !", "next": "combat_felipe" },
-        "talk_felipe": { "text": "'Tu ne comprends rien...'", "next": "combat_felipe" }
+        "fight": {
+          "text": "Felipe serre les poings. Le combat commence."
+        },
+        "mercy": {
+          "text": "Felipe détourne le regard. Il refuse d'écouter et se prépare à attaquer."
+        }
       }
     },
     {
-      "id": "combat_felipe",
-      "npc": "Felipe",
-      "text": "Combat obligatoire contre Felipe !",
-      "choices": [],
-      "responses": {
-        "victory": { "text": "Felipe est vaincu. Tu peux maintenant continuer vers le village.", "next": null }
-      }
-    },
-    {
-      "id": "village",
-      "npc": null,
-      "text": "Tu arrives dans un petit village caché dans l'Under. Les maisons sont silencieuses mais accueillantes.",
+      "id": "boss2",
+      "npc": "Roi Ludovick",
+      "text": "Tu as traversé l'Under et suivi les habitants jusqu'à mon antre.\nValentine reste avec moi. Je ne te laisserai pas l'emmener.",
       "choices": [
-        { "id": "enter_house", "text": "Entrer dans une maison" },
-        { "id": "talk_ghost", "text": "Chercher quelqu'un à parler" }
+        {
+          "id": "fight",
+          "text": "Combattre"
+        },
+        {
+          "id": "talk",
+          "text": "Raisonner"
+        }
       ],
       "responses": {
-        "enter_house": { "text": "Un chat curieux s'approche.", "next": "ghost_warning" },
-        "talk_ghost": { "text": "Un fantôme apparaît.", "next": "path_to_boss" }
+        "fight": {
+          "text": "Le Roi Ludovick lève son arme. Le combat commence."
+        },
+        "talk": {
+          "text": "Le Roi Ludovick refuse d'écouter. Derrière lui, Valentine tente de t'appeler."
+        }
       }
     },
-    {
-      "id": "ghost_warning",
-      "npc": "Ghost",
-      "text": "Le fantôme te met en garde...",
-      "choices": [
-        { "id": "proceed_boss", "text": "Se diriger vers la salle du boss" }
-      ],
-      "responses": {
-        "proceed_boss": { "text": "Les couloirs deviennent sombres...", "next": "path_to_boss" }
-      }
-    },
+
     {
       "id": "path_to_boss",
       "npc": null,
-      "text": "Vous avancez dans l'Under.",
+      "text": "Tu entres dans l'Under.\nL'air devient plus lourd et la sortie est juste devant toi, mais Felipe bloque le passage.",
       "choices": [
-        { "id": "confront_ludovick", "text": "Avancer vers le Roi Ludovick" },
-        { "id": "wait_cautious", "text": "Observer la zone" }
+        {
+          "id": "confront_felipe",
+          "text": "Avancer vers Felipe"
+        },
+        {
+          "id": "wait_cautious",
+          "text": "Observer les alentours"
+        }
       ],
       "responses": {
-        "confront_ludovick": { "text": "Le Roi Ludovick apparaît.", "next": "boss_battle" },
-        "wait_cautious": { "text": "Tu observes le Roi Ludovick.", "next": "boss_battle" }
+        "confront_felipe": {
+          "text": "Felipe reste immobile devant la sortie. Si tu veux continuer, il faudra aller lui faire face.",
+          "end": true
+        },
+        "wait_cautious": {
+          "text": "Les murs de l'Under étouffent les sons. Aucun passage ne semble libre tant que Felipe garde la sortie.",
+          "end": true
+        }
       }
     },
+
     {
       "id": "boss_battle",
       "npc": null,
-      "text": "Le combat commence !",
+      "text": "Le Roi Ludovick lève la main et l'énergie noire envahit la salle.\nValentine tente de résister à ses liens.\nTu dois tenir bon.",
       "choices": [
-        { "id": "fight_ludovick", "text": "Combattre Ludovick" },
-        { "id": "spare_ludovick", "text": "Essayer de raisonner" }
+        {
+          "id": "fight_ludovick",
+          "text": "Combattre le Roi Ludovick"
+        },
+        {
+          "id": "spare_ludovick",
+          "text": "Essayer de raisonner avec lui"
+        }
       ],
       "responses": {
-        "fight_ludovick": { "text": "Tu engages le combat...", "next": "victory" },
-        "spare_ludovick": { "text": "Il attaque !", "next": "boss_battle" }
+        "fight_ludovick": {
+          "text": "Tu engages le combat avec courage. Après un échange intense, le Roi Ludovick tombe à genoux et la magie autour de Valentine se fissure.",
+          "next": "victory"
+        },
+        "spare_ludovick": {
+          "text": "Tu tentes de lui parler, mais sa colère couvre ta voix. Il attaque de nouveau : tu dois d'abord survivre au combat.",
+          "next": "boss_battle"
+        }
       }
     },
+
     {
       "id": "victory",
       "npc": null,
-      "text": "Ludovick reprend forme humaine. Valentine est libre.",
+      "text": "La magie se dissipe. Valentine est libre et le Roi Ludovick retrouve enfin ses esprits.\nIl ne comprend pas encore tout ce qu'il a fait, mais le danger immédiat est passé.",
       "choices": [],
       "responses": {}
     },
+
     {
-      "id": "boss_ludovick_intro",
-      "npc": "Ludovick",
-      "text": "Tu oses t'aventurer jusqu'ici ? Valentine ne sera jamais libre. Cet Under m'appartient.",
-      "choices": [
-        { "id": "fight_ludovick_intro", "text": "Je suis venu la libérer." },
-        { "id": "threaten_ludovick", "text": "Ton règne s'arrête ici." }
-      ],
-      "responses": {
-        "fight_ludovick_intro": { "text": "Alors tu mourras comme les autres !", "next": null },
-        "threaten_ludovick":    { "text": "Insolent... Prépare-toi à souffrir.", "next": null }
-      }
+      "id": "npc_village_1",
+      "npc": "Habitant",
+      "text": "Si tu cherches Valentine, prends la route du nord.\nL'antre du roi est au-dessus du village.",
+      "choices": [],
+      "responses": {}
     },
+
     {
-      "id": "npc_village",
-      "npc": "Villageois",
-      "text": "Je t'ai vu arriver... Tu cherches quelque chose dans cet endroit ?",
-      "choices": [
-        { "id": "ask_boss", "text": "Où est le roi Ludovick ?" }
-      ],
-      "responses": {
-        "ask_boss": { "text": "Il se cache plus loin, dans les profondeurs. Fais attention à toi.", "next": null }
-      }
+      "id": "npc_village_2",
+      "npc": "Habitante",
+      "text": "Personne ne va plus au nord depuis que le Roi Ludovick s'y est installé.\nSon antre est là-bas, derrière le village.",
+      "choices": [],
+      "responses": {}
     },
+
+    {
+      "id": "npc_village_3",
+      "npc": "Habitant",
+      "text": "Tu ne trouveras pas le roi dans les maisons.\nContinue vers le nord : son antre bloque la route.",
+      "choices": [],
+      "responses": {}
+    },
+
     {
       "id": "npc_house1",
       "npc": "Chat",
-      "text": "Miaou...",
-      "choices": [
-        { "id": "pet_cat", "text": "Caresser le chat" }
-      ],
-      "responses": {
-        "pet_cat": { "text": "Le chat ronronne doucement et se rendort.", "next": null }
-      }
+      "text": "Le chat te fixe longuement, puis tourne la tête vers la sortie.\nMême lui semble te conseiller de reprendre la route.",
+      "choices": [],
+      "responses": {}
     },
+
     {
       "id": "npc_house2",
-      "npc": "Fantôme",
-      "text": "Je suis piégé ici depuis des années... Le roi Ludovick a tout pris.",
-      "choices": [
-        { "id": "listen", "text": "Écouter le fantôme" }
-      ],
-      "responses": {
-        "listen": { "text": "Bats-le pour nous tous... S'il te plaît.", "next": null }
-      }
+      "npc": "Habitant",
+      "text": "Je ne sais pas ce que le roi prépare, mais son antre est au nord du village.\nSi tu cherches Valentine, c'est là-bas qu'il faut aller.",
+      "choices": [],
+      "responses": {}
     }
   ]
 }

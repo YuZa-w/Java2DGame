@@ -15,7 +15,7 @@ import io.github.epitale.utils.SettingsManager;
 /**
  * Section pour gérer les paramètres audio du jeu
  */
-public class AudioSection implements OptionsSection {
+public class AudioSection {
 
     private final SettingsManager settings;
     private final BitmapFont font;

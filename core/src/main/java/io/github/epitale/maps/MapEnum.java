@@ -12,8 +12,7 @@ public enum MapEnum {
     HOUSE1("maps/House1.tmx"),
     HOUSE2("maps/House2.tmx"),
     BOSS("maps/Boss.tmx"),
-    BOSS_FIGHT("maps/Boss_fight.tmx"),
-    END("");
+    BOSS_FIGHT("maps/Boss_fight.tmx");
 
     private final String path;
 

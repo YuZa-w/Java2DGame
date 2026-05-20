@@ -1,7 +1,6 @@
 package io.github.epitale.entity;
 
 import io.github.epitale.core.IRenderer;
-import io.github.epitale.utils.GameMathUtils;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -47,26 +46,20 @@ public class EntityManager {
     }
 
     /**
-     * Trouve l'entité interactable la plus proche dans le rayon d'interaction
-     * @return l'entité la plus proche, ou null si aucune dans le rayon
+     * Trouve l'entité interactable la plus proche
+     * @return l'entité ou null
      */
     public Interactable getNearestInteractable() {
-        Interactable nearest = null;
-        float minDistance = Float.MAX_VALUE;
-
         for (Entity entity : entities) {
             if (entity instanceof Interactable) {
                 Interactable interactable = (Interactable) entity;
+
                 if (interactable.isInRange(player.getX(), player.getY())) {
-                    float distance = GameMathUtils.distance(player.getX(), player.getY(), entity.getX(), entity.getY());
-                    if (distance < minDistance) {
-                        minDistance = distance;
-                        nearest = interactable;
-                    }
+                    return interactable;
                 }
             }
         }
-        return nearest;
+        return null;
     }
 
     public void clear() {

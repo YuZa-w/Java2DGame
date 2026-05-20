@@ -15,8 +15,8 @@ public class Underground extends AbstractMap {
     public Underground() {
         super(MapEnum.UNDERGROUND.getPath(), "sounds/underground.wav");
 
-        setDefaultSpawnPoint(new Vector2(140, 275));
-        addSpawnPoint(MapEnum.CONNEXION_PATH, new Vector2(875, 405));
+        defaultSpawnPoint = new Vector2(140, 275);
+        spawnPoints.put(MapEnum.CONNEXION_PATH, new Vector2(875, 405));
     }
 
     /**

@@ -1,11 +1,11 @@
 package io.github.epitale;
 
 import com.badlogic.gdx.Game;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import io.github.epitale.adapters.LibGDXRenderer;
 import io.github.epitale.adapters.LibGDXScreenAdapter;
 import io.github.epitale.core.IRenderer;
 import io.github.epitale.screens.MenuScreen;
-import io.github.epitale.utils.GameStateManager;
 import io.github.epitale.utils.SettingsManager;
 
 /**
@@ -14,6 +14,7 @@ import io.github.epitale.utils.SettingsManager;
  */
 public class Main extends Game {
 
+    public SpriteBatch batch;
     private IRenderer renderer;
 
     /**
@@ -22,10 +23,8 @@ public class Main extends Game {
      */
     @Override
     public void create() {
+        batch = new SpriteBatch();
         renderer = new LibGDXRenderer();
-
-        // Initialiser le GameStateManager avec le renderer partagé
-        GameStateManager.getInstance(this, renderer);
 
         SettingsManager.getInstance().applyResolution();
 
@@ -41,7 +40,6 @@ public class Main extends Game {
      */
     @Override
     public void dispose() {
-        if (getScreen() != null) getScreen().dispose();
         renderer.dispose();
     }
 }

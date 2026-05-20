@@ -2,7 +2,6 @@ package io.github.epitale.maps;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.audio.Music;
-import io.github.epitale.utils.SettingsManager;
 import com.badlogic.gdx.maps.MapObject;
 import com.badlogic.gdx.maps.MapObjects;
 import com.badlogic.gdx.maps.objects.RectangleMapObject;
@@ -20,15 +19,16 @@ import com.badlogic.gdx.utils.ObjectMap;
  */
 public abstract class AbstractMap {
 
-    private static final String COLLISIONS_LAYER = "Collisions";
+    protected TiledMap map;
+    protected OrthogonalTiledMapRenderer renderer;
+    protected Vector2 defaultSpawnPoint;
+    protected ObjectMap<MapEnum, Vector2> spawnPoints;
+    protected Array<Rectangle> collisionRectangles;
 
-    private TiledMap map;
-    private OrthogonalTiledMapRenderer renderer;
-    private Vector2 defaultSpawnPoint;
-    private ObjectMap<MapEnum, Vector2> spawnPoints;
-    private Array<Rectangle> collisionRectangles;
-
+    private static Music activeMapMusic;
+    private static String activeMapSoundPath;
     private Music mapMusic;
+    private String soundPath;
 
     /**
      * creates a map with an optional music track
@@ -44,23 +44,20 @@ public abstract class AbstractMap {
 
         loadCollisions();
 
+        this.soundPath = soundPath;
+
         if (soundPath != null) {
             try {
                 mapMusic = Gdx.audio.newMusic(Gdx.files.internal(soundPath));
+                System.out.println("sound loaded: " + soundPath);
             } catch (Exception e) {
-                Gdx.app.error("AbstractMap", "error loading sound: " + soundPath, e);
+                System.err.println("error loading sound: " + soundPath);
+                e.printStackTrace();
             }
         }
 
-        // default spawn at map center
-        Integer tileWidthProp = map.getProperties().get("tilewidth", Integer.class);
-        Integer tileHeightProp = map.getProperties().get("tileheight", Integer.class);
-        int tileWidth = (tileWidthProp != null) ? tileWidthProp : 32;
-        int tileHeight = (tileHeightProp != null) ? tileHeightProp : 32;
-        Integer widthProp  = map.getProperties().get("width",  Integer.class);
-        Integer heightProp = map.getProperties().get("height", Integer.class);
-        int mapWidth  = (widthProp  != null ? widthProp  : 0) * tileWidth;
-        int mapHeight = (heightProp != null ? heightProp : 0) * tileHeight;
+        int mapWidth = map.getProperties().get("width", Integer.class) * 32;
+        int mapHeight = map.getProperties().get("height", Integer.class) * 32;
         defaultSpawnPoint = new Vector2(mapWidth / 2f, mapHeight / 2f);
     }
 
@@ -77,12 +74,12 @@ public abstract class AbstractMap {
      * loads all collision rectangles from the "Collisions" layer of the map
      */
     private void loadCollisions() {
-        if (map.getLayers().get(COLLISIONS_LAYER) == null) {
+        if (map.getLayers().get("Collisions") == null) {
             Gdx.app.error("AbstractMap", "no 'Collisions' layer found");
             return;
         }
 
-        MapObjects objects = map.getLayers().get(COLLISIONS_LAYER).getObjects();
+        MapObjects objects = map.getLayers().get("Collisions").getObjects();
         for (MapObject obj : objects) {
             if (obj instanceof RectangleMapObject) {
                 Rectangle rect = ((RectangleMapObject) obj).getRectangle();
@@ -113,20 +110,46 @@ public abstract class AbstractMap {
         return defaultSpawnPoint;
     }
 
-    protected void setDefaultSpawnPoint(Vector2 point) {
-        this.defaultSpawnPoint = point;
-    }
-
-    protected void addSpawnPoint(MapEnum fromMap, Vector2 point) {
-        spawnPoints.put(fromMap, point);
+    /** plays the map music once */
+    public void playSound() {
+        if (mapMusic != null) {
+            activateMapMusic(false);
+        }
     }
 
     /** plays the map music looping */
     public void loopSound() {
         if (mapMusic != null) {
-            mapMusic.setLooping(true);
-            mapMusic.setVolume(SettingsManager.getInstance().getVolume());
+            activateMapMusic(true);
+        }
+    }
+
+    private void activateMapMusic(boolean looping) {
+        if (activeMapMusic != null && soundPath != null && soundPath.equals(activeMapSoundPath)) {
+            if (mapMusic != activeMapMusic) {
+                mapMusic.dispose();
+                mapMusic = activeMapMusic;
+            }
+            mapMusic.setLooping(looping);
+            return;
+        }
+
+        if (activeMapMusic != null && activeMapMusic != mapMusic) {
+            activeMapMusic.stop();
+        }
+
+        activeMapMusic = mapMusic;
+        activeMapSoundPath = soundPath;
+        mapMusic.setLooping(looping);
+        if (!mapMusic.isPlaying()) {
             mapMusic.play();
+        }
+    }
+
+    public static void restartActiveMapMusic() {
+        if (activeMapMusic != null) {
+            activeMapMusic.stop();
+            activeMapMusic.play();
         }
     }
 
@@ -134,13 +157,6 @@ public abstract class AbstractMap {
     public void stopSound() {
         if (mapMusic != null && mapMusic.isPlaying()) {
             mapMusic.stop();
-        }
-    }
-
-    /** applies the given volume to the current music */
-    public void setMusicVolume(float volume) {
-        if (mapMusic != null) {
-            mapMusic.setVolume(volume);
         }
     }
 
@@ -152,18 +168,6 @@ public abstract class AbstractMap {
     /** @return the map renderer */
     public OrthogonalTiledMapRenderer getRenderer() {
         return renderer;
-    }
-
-    /** @return tile width in pixels (read from map properties, default 32) */
-    public int getTileWidth() {
-        Integer v = map.getProperties().get("tilewidth", Integer.class);
-        return (v != null) ? v : 32;
-    }
-
-    /** @return tile height in pixels (read from map properties, default 32) */
-    public int getTileHeight() {
-        Integer v = map.getProperties().get("tileheight", Integer.class);
-        return (v != null) ? v : 32;
     }
 
     /** @return collision rectangles of the map */
@@ -180,8 +184,14 @@ public abstract class AbstractMap {
     /** disposes map resources and music */
     public void dispose() {
         stopSound();
+        if (activeMapMusic == mapMusic) {
+            activeMapMusic = null;
+            activeMapSoundPath = null;
+        }
         map.dispose();
-        if (renderer != null) renderer.dispose();
-        if (mapMusic != null) mapMusic.dispose();
+        if (mapMusic != null) {
+            mapMusic.dispose();
+            mapMusic = null;
+        }
     }
 }

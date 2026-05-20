@@ -2,8 +2,6 @@ package io.github.epitale.utils;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Preferences;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Gestionnaire des paramètres de jeu
@@ -14,7 +12,6 @@ public class SettingsManager {
 
     private static SettingsManager instance;
     private final Preferences prefs;
-    private final List<Runnable> volumeListeners = new ArrayList<>();
 
     private static final String PREF_NAME = "epitale_settings";
     private static final String KEY_WIDTH = "screen_width";
@@ -22,8 +19,8 @@ public class SettingsManager {
     private static final String KEY_FULLSCREEN = "fullscreen";
     private static final String KEY_VOLUME = "volume";
 
-    private static final int DEFAULT_WIDTH  = DisplayConstants.DEFAULT_WIDTH;
-    private static final int DEFAULT_HEIGHT = DisplayConstants.DEFAULT_HEIGHT;
+    private static final int DEFAULT_WIDTH = 1280;
+    private static final int DEFAULT_HEIGHT = 720;
     private static final float DEFAULT_VOLUME = 0.8f;
 
     /**
@@ -83,31 +80,12 @@ public class SettingsManager {
     }
 
     /**
-     * Sauvegarde le volume audio et notifie les listeners
+     * Sauvegarde le volume audio
      * @param volume le volume entre 0 et 1
      */
     public void saveVolume(float volume) {
         prefs.putFloat(KEY_VOLUME, volume);
         prefs.flush();
-        for (Runnable listener : volumeListeners) {
-            listener.run();
-        }
-    }
-
-    /**
-     * Ajoute un listener appelé quand le volume change
-     * @param listener le callback à appeler
-     */
-    public void addVolumeListener(Runnable listener) {
-        volumeListeners.add(listener);
-    }
-
-    /**
-     * Supprime un listener de changement de volume
-     * @param listener le callback à supprimer
-     */
-    public void removeVolumeListener(Runnable listener) {
-        volumeListeners.remove(listener);
     }
 
     /**

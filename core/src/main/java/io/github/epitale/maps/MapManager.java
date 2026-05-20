@@ -1,6 +1,5 @@
 package io.github.epitale.maps;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.maps.MapObject;
@@ -18,8 +17,6 @@ public class MapManager {
     private ObjectMap<Rectangle, MapEnum> doorMapTargets = new ObjectMap<>();
     private Player player;
 
-    private static final String DOORS_LAYER = "Doors";
-
     private MapEnum pendingTransition = null;
 
     public MapManager(Player player) {
@@ -30,6 +27,7 @@ public class MapManager {
      * Charge une map et initialise collisions et portes
      */
     public void loadMap(MapEnum mapEnum) {
+        System.out.println("Chargement de la map : " + mapEnum);
 
         MapEnum previousMap = currentMapEnum;
 
@@ -38,16 +36,15 @@ public class MapManager {
             currentMap.dispose();
         }
 
-        // Instancie la map correspondante
         switch (mapEnum) {
             case SPAWN -> currentMap = new Spawn();
             case VILLAGE -> currentMap = new Village();
             case UNDERGROUND -> currentMap = new Underground();
-            case CONNEXION_PATH -> currentMap = new ConnexionPath();
+            case CONNEXION_PATH -> currentMap = new Connexion_path();
             case HOUSE1 -> currentMap = new House1();
             case HOUSE2 -> currentMap = new House2();
             case BOSS -> currentMap = new Boss();
-            case BOSS_FIGHT -> currentMap = new BossFight();
+            case BOSS_FIGHT -> currentMap = new Boss_fight();
         }
 
         currentMapEnum = mapEnum;
@@ -72,14 +69,27 @@ public class MapManager {
     }
 
     /**
+     * Libere la map actuelle et sa musique.
+     */
+    public void disposeCurrentMap() {
+        if (currentMap != null) {
+            currentMap.dispose();
+            currentMap = null;
+            currentMapEnum = null;
+            doorMapTargets.clear();
+            pendingTransition = null;
+        }
+    }
+
+    /**
      * Récupère les rectangles des portes et les associe au MapEnum cible
      */
     private void setupDoorTargets() {
         doorMapTargets.clear();
 
-        if (currentMap.getMap().getLayers().get(DOORS_LAYER) == null) return;
+        if (currentMap.getMap().getLayers().get("Doors") == null) return;
 
-        for (MapObject obj : currentMap.getMap().getLayers().get(DOORS_LAYER).getObjects()) {
+        for (MapObject obj : currentMap.getMap().getLayers().get("Doors").getObjects()) {
             if (obj instanceof RectangleMapObject rectObj) {
                 Rectangle rect = rectObj.getRectangle();
                 String targetName = obj.getName();
@@ -87,7 +97,7 @@ public class MapManager {
                     try {
                         doorMapTargets.put(rect, MapEnum.valueOf(targetName));
                     } catch (IllegalArgumentException e) {
-                        Gdx.app.error("MapManager", "Map cible invalide : " + targetName);
+                        System.err.println("Map cible invalide : " + targetName);
                     }
                 }
             }
@@ -120,7 +130,6 @@ public class MapManager {
         }
     }
 
-
     /**
      * Récupère la transition en attente sans l'effacer
      */
@@ -128,7 +137,7 @@ public class MapManager {
         return pendingTransition;
     }
 
-    public void clearPendingTransition() {
+    public void cancelPendingTransition() {
         pendingTransition = null;
     }
 
@@ -138,20 +147,5 @@ public class MapManager {
 
     public AbstractMap getCurrentMap() {
         return currentMap;
-    }
-
-    public MapEnum getCurrentMapEnum() {
-        return currentMapEnum;
-    }
-
-    /**
-     * Dispose la map courante et libere ses ressources (TiledMap, Music, renderer)
-     */
-    public void dispose() {
-        if (currentMap != null) {
-            currentMap.stopSound();
-            currentMap.dispose();
-            currentMap = null;
-        }
     }
 }

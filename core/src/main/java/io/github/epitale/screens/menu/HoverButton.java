@@ -71,11 +71,9 @@ public class HoverButton {
      * Utile pour simuler un clic avec la touche ENTER
      */
     public void click() {
-        InputEvent event = new InputEvent();
-        event.setType(InputEvent.Type.touchUp);
         for (EventListener listener : image.getListeners()) {
             if (listener instanceof ClickListener) {
-                ((ClickListener) listener).clicked(event, 0, 0);
+                ((ClickListener) listener).clicked(null, 0, 0);
             }
         }
     }

@@ -4,9 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
-import io.github.epitale.utils.GameMathUtils;
 import io.github.epitale.utils.InputManager;
-import io.github.epitale.utils.PlayerAction;
 
 /**
  * coeur rouge du joueur
@@ -40,19 +38,22 @@ public class PlayerHeart {
     public void update(float delta, BattleBox box) {
         float dx = 0, dy = 0;
 
-        if (Gdx.input.isKeyPressed(inputManager.getKey(PlayerAction.MOVE_UP)))    dy =  speed * delta;
-        if (Gdx.input.isKeyPressed(inputManager.getKey(PlayerAction.MOVE_DOWN)))  dy = -speed * delta;
-        if (Gdx.input.isKeyPressed(inputManager.getKey(PlayerAction.MOVE_LEFT)))  dx = -speed * delta;
-        if (Gdx.input.isKeyPressed(inputManager.getKey(PlayerAction.MOVE_RIGHT))) dx =  speed * delta;
-
-        float[] normalized = GameMathUtils.normalizeMovement(dx, dy);
-        dx = normalized[0];
-        dy = normalized[1];
+        if (Gdx.input.isKeyPressed(inputManager.getMoveUp())) {
+            dy = speed * delta;
+        }
+        if (Gdx.input.isKeyPressed(inputManager.getMoveDown())) {
+            dy = -speed * delta;
+        }
+        if (Gdx.input.isKeyPressed(inputManager.getMoveLeft())) {
+            dx = -speed * delta;
+        }
+        if (Gdx.input.isKeyPressed(inputManager.getMoveRight())) {
+            dx = speed * delta;
+        }
 
         x += dx;
         y += dy;
 
-        // Limites de la box
         x = Math.max(box.getX() + 5, Math.min(x, box.getX() + box.getWidth() - size - 5));
         y = Math.max(box.getY() + 5, Math.min(y, box.getY() + box.getHeight() - size - 5));
 

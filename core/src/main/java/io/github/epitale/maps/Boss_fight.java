@@ -6,12 +6,12 @@ import com.badlogic.gdx.math.Vector2;
  * Map representing the boss fight arena
  * loads the tmx map and its combat music
  */
-public class BossFight extends AbstractMap {
+public class Boss_fight extends AbstractMap {
 
-    public BossFight() {
+    public Boss_fight() {
         super(MapEnum.BOSS_FIGHT.getPath(), "sounds/boss_fight.wav");
 
-        setDefaultSpawnPoint(new Vector2(785, 100));
+        defaultSpawnPoint = new Vector2(785, 100);
     }
 
     @Override

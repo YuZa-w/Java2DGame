@@ -15,11 +15,11 @@ public class Village extends AbstractMap {
     public Village() {
         super(MapEnum.VILLAGE.getPath(),"sounds/village.wav");
 
-        setDefaultSpawnPoint(new Vector2(100, 435));
+        defaultSpawnPoint = new Vector2(100, 435);
 
-        addSpawnPoint(MapEnum.HOUSE1, new Vector2(1132, 37));
-        addSpawnPoint(MapEnum.HOUSE2, new Vector2(263, 697));
-        addSpawnPoint(MapEnum.BOSS, new Vector2(420, 850));
+        spawnPoints.put(MapEnum.HOUSE1, new Vector2(1132, 37));
+        spawnPoints.put(MapEnum.HOUSE2, new Vector2(263, 697));
+        spawnPoints.put(MapEnum.BOSS, new Vector2(70, 850));
     }
 
     /**

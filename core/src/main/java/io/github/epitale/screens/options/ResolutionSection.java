@@ -8,13 +8,12 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
-import io.github.epitale.screens.ui.UiStyles;
 import io.github.epitale.utils.SettingsManager;
 
 /**
  * Section pour changer la résolution du jeu
  */
-public class ResolutionSection implements OptionsSection {
+public class ResolutionSection {
 
     private final SettingsManager settings;
     private final BitmapFont font;
@@ -34,7 +33,7 @@ public class ResolutionSection implements OptionsSection {
      */
     public void build(Table parentTable) {
         Label.LabelStyle labelStyle = new Label.LabelStyle(font, Color.WHITE);
-        TextButton.TextButtonStyle btnStyle = UiStyles.button(font);
+        TextButton.TextButtonStyle btnStyle = createButtonStyle();
 
         parentTable.add(new Label("RESOLUTION", labelStyle)).padBottom(20);
         parentTable.row();
@@ -85,4 +84,15 @@ public class ResolutionSection implements OptionsSection {
         table.row();
     }
 
+    /**
+     * Crée le style pour les boutons
+     * @return le style créé
+     */
+    private TextButton.TextButtonStyle createButtonStyle() {
+        TextButton.TextButtonStyle style = new TextButton.TextButtonStyle();
+        style.font = font;
+        style.fontColor = Color.WHITE;
+        style.overFontColor = Color.RED;
+        return style;
+    }
 }

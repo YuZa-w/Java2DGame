@@ -11,9 +11,9 @@ public class Boss extends AbstractMap {
     public Boss() {
         super(MapEnum.BOSS.getPath());
 
-        setDefaultSpawnPoint(new Vector2(700, 85));
+        defaultSpawnPoint = new Vector2(700, 85);
 
-        addSpawnPoint(MapEnum.BOSS_FIGHT, new Vector2(780, 400));
+        spawnPoints.put(MapEnum.BOSS_FIGHT, new Vector2(780, 400));
     }
 
     @Override
